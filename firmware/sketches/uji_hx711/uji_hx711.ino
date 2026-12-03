@@ -19,7 +19,9 @@ const uint8_t DT_PIN = 18, SCK_PIN = 19;
 const unsigned long T_TUNGGU_HX711_MS = 1000;   // alur §3.2
 const uint8_t T_TARE_SAMPEL = 10;               // alur §3.2
 const uint8_t SAMPEL_RATA = 5;                  // ukuran buffer plateau, alur §3.1
-const float SKALA_COUNTS_PER_KG = 53687.0f;     // nilai awal, alur §3.2 (diganti hasil kalibrasi)
+// Tanda minus (2 Des. 2026): pada susunan tekan telapak, beban ke bawah membuat hitungan turun.
+// Skala negatif membuat kolom "kg taksiran" positif. Hitungan mentah (perintah k) tidak terpengaruh.
+const float SKALA_COUNTS_PER_KG = -53687.0f;    // nilai awal, alur §3.2 (diganti hasil kalibrasi)
 const int32_t ADC_MAX = 8388607;                // alur §3.1
 const float SATURASI_FRAKSI = 0.95f;
 const uint16_t BATAS_MACET = 20;                // nilai identik berturut-turut dianggap macet
