@@ -54,7 +54,10 @@ const int32_t  OFFSET_WINDOW       = 20000;
 // -> READING_INVALID (E- terputus tetap ~+500 di setiap ulangan, jadi tetap tertangkap). Berbasis
 // waktu: 3 tare hanya ~1,7 s, terlalu singkat untuk tangan yang bertumpu sebentar.
 const uint32_t OFFSET_BAD_MS       = 10000;
-const float    SCALE_COUNTS_PER_KG = 53687.0f; // nilai awal; diganti hasil kalibrasi (Bagian 8)
+// Tanda minus (2 Des. 2026): pada susunan tekan telapak, tekanan ke bawah di ujung bebas membuat
+// hitungan HX711 turun (ke atas naik). Skala negatif membalik tanda supaya tekanan ke bawah = kg positif.
+// Besarnya masih nilai awal; diganti hasil kalibrasi (Bagian 8), tetap dengan tanda dari kalibrasi.
+const float    SCALE_COUNTS_PER_KG = -53687.0f;
 const int32_t  ADC_MAX             = 8388607;  // skala penuh ADC 24 bit bertanda
 const float    SATURATION_FRACTION = 0.95f;    // |raw| >= 0,95 x ADC_MAX = saturasi
 const uint32_t HX711_TIMEOUT_MS    = 1000;     // tanpa sampel baru selama ini = HX711_TIMEOUT
