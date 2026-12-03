@@ -5,7 +5,7 @@
   Core    : Arduino-ESP32 3.3.11 (build akhir dan flash demo, Arduino IDE)
             Pengembangan juga dikompilasi dengan PlatformIO (core 2.0.17).
   Library : LiquidCrystal_I2C 1.1.4 (Frank de Brabander, dirawat Marco Schwartz)
-            Wire (bawaan core Arduino-ESP32)
+            Wire, Preferences (bawaan core Arduino-ESP32, versi ikut core)
             HX711 tidak memakai library (bit-bang sendiri, sensor.cpp).
 
   Ringkasan perilaku (rincian per langkah: alur-program-hgd.md):
@@ -32,6 +32,9 @@
   - Tahan 15 s di state apa pun = reset total (hitung mundur di LCD mulai detik ke-3).
   - Rentang: kg > 80 kg live di GRIP, atau ref <= 0 / > 80 kg di COMPUTE -> FAULT OUT_OF_RANGE
     ("ERR:DI LUAR RNTG"). Keadaan aman, layar galat dan baris [E] di fault.cpp.
+  - Nomor sesi naik tiap sesi baru dan disimpan di flash, jadi tidak kembali ke 1 setelah alat mati
+    (session_no.cpp). Sesi baru = alat menyala, RESTART setelah data tersimpan, keluar dari GAGAL
+    SIMPAN, atau reset total.
   - Log: baris HGD,T/S/E,seq,boot,sesi,percobaan,nilai1,nilai2*CS (serial_log.cpp), tiap
     baris menunggu "ACK,<seq>" 500 ms (ACK_TIMEOUT_MS), NAK/tanpa balasan -> kirim
     ulang sekali; ringkasan gagal -> GAGAL SIMPAN.
@@ -41,7 +44,8 @@
     gagal hanya dibuang dengan peringatan, tidak pernah GAGAL SIMPAN.
   - Serial: [FSM] A -> B, [GRIP], [COMPUTE], [REST], [SUMMARY], [FAULT], [LOG]; 't' tare, 'p' nilai,
     'x' skala demo /40 bolak-balik (bertahan sampai sesi baru), 's' simulasi saturasi bolak-balik,
-    'u' uji ACK 100 baris (U9/E5), 'r' satu baris rusak (U10), 'w' uji watchdog.
+    hanya bila DEBUG_TEST_CMD = 1: 'u' uji ACK 100 baris (U9/E5), 'r' satu baris rusak (U10),
+    'w' uji watchdog.
   - Penjaga: watchdog loop() (enableLoopWDT), sinkron ulang LCD tanpa blocking tiap 2 s,
     kg di LCD dibatasi -9.99..99.99 dan tanpa "-0.00", log [TIMING] latensi LED (S5).
   - Jendela offset: offset tare di luar -39000 +- 20000 counts -> tare diulang ("Nol ulang: lepas");
@@ -84,6 +88,7 @@ static void serialCmd(char c) {
     // Tombol bolak-balik: s lagi = "kabel dipasang kembali", lalu TAHAN 1,5 s untuk keluar FAULT.
     sensorSimSaturateSet(!sensorSimSaturateActive());
     Serial.printf("[CMD] s: simulasi saturasi %s\n", sensorSimSaturateActive() ? "AKTIF" : "mati");
+#if DEBUG_TEST_CMD
   } else if (c == 'u') {
     // Uji U9 / E5: 100 baris uji ke logger.py, cetak waktu balasan ACK terlama dan rata-rata.
     logStartAckTest();
@@ -98,9 +103,10 @@ static void serialCmd(char c) {
     while (true) {
       // sengaja kosong: watchdog tidak diberi makan
     }
+#endif
   } else if (c == 'p') {
-    Serial.printf("[CMD] p: boot=%s raw=%ld offset=%ld kg=%+.3f state=%s skala=%.1f%s%s\n",
-                  logBootId(), (long)sensorRaw(), (long)sensorOffset(), sensorKg(), stateName(fsmState()),
+    Serial.printf("[CMD] p: v%s boot=%s raw=%ld offset=%ld kg=%+.3f state=%s skala=%.1f%s%s\n",
+                  FW_VERSION, logBootId(), (long)sensorRaw(), (long)sensorOffset(), sensorKg(), stateName(fsmState()),
                   sensorScale(), sensorDemoActive() ? " DEMO" : "",
                   sensorSimSaturateActive() ? " SIM-SAT" : "");
   }
@@ -126,9 +132,9 @@ void setup() {
 
   // Cetak versi core supaya jelas build mana yang sedang berjalan (PlatformIO atau Arduino IDE).
   Serial.println();
-  Serial.printf("HGD firmware, core %d.%d.%d\n",
+  Serial.printf("HGD firmware v%s, core %d.%d.%d\n", FW_VERSION,
                 ESP_ARDUINO_VERSION_MAJOR, ESP_ARDUINO_VERSION_MINOR, ESP_ARDUINO_VERSION_PATCH);
-  Serial.printf("Langkah 10c: baris log HGD + ACK, rekaman genggaman %s.\n",
+  Serial.printf("Baris log HGD + ACK, rekaman genggaman %s.\n",
                 LOG_RAW ? "aktif (LOG_RAW 1)" : "mati (LOG_RAW 0)");
   logInit();   // nomor boot acak, sebelum baris log pertama
 

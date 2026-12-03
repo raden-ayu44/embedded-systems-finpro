@@ -1,4 +1,4 @@
-"""Grafik tiga percobaan satu sesi dari hgd_genggam_YYYYMMDD.csv, dua gambar:
+"""Grafik tiga percobaan satu sesi dari hgd_genggam_*.csv, dua gambar:
 
 1. berurutan: tiga genggaman sesuai urutan waktu, satu panel per percobaan dengan sumbu gaya
    yang sama; jeda istirahat di antaranya ditulis (dari jam laptop, ketelitian ±1 s), tidak
@@ -9,18 +9,20 @@ Tiap sampel HX711 digambar sebagai titik; lima sampel jendela ref tiap percobaan
 Grafik per percobaan yang lebih rinci (strip LED, perbesaran jendela) ada di plot_grip.py.
 
 Cara pakai di laptop (butuh pandas dan matplotlib):
-    python laptop/plot_session.py ..\\data\\hgd_genggam_20261025.csv
+    python laptop/plot_session.py ..\\data\\20261203_1432_sesi012\\hgd_genggam_20261203_1432_sesi012.csv
     python laptop/plot_session.py ..\\data\\hgd_genggam_20261025.csv --boot 5068 --sesi 3
 
 Cara pakai di Google Colab (pandas dan matplotlib sudah ada):
     1. Sel 1: tempel seluruh isi berkas ini, jalankan (tidak ada keluaran).
     2. Sel 2:
            from google.colab import files
-           up = files.upload()                    # pilih hgd_genggam_YYYYMMDD.csv
+           up = files.upload()                    # pilih hgd_genggam_*.csv
            pngs = plot_overview(list(up)[0])      # atau plot_overview(..., boot="5068", sesi=3)
            for p in pngs: files.download(p)
 
-Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas.
+Judul memuat identitas sesi: kode peserta, nomor sesi, boot, tanggal, dan jam.
+logger.py menulis satu berkas per sesi, jadi boot/sesi hanya perlu untuk CSV lama (satu berkas per
+hari). Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas.
 Nilai kg memakai skala firmware; sebelum kalibrasi itu skala nominal.
 """
 
@@ -56,15 +58,29 @@ def kg2(x):
 
 
 def load(path):
-    # boot dibaca sebagai teks: "5068" dan "29B9" sama-sama ID heksadesimal.
-    df = pd.read_csv(path, dtype={"boot": str})
+    # boot dibaca sebagai teks: "5068" dan "29B9" sama-sama ID heksadesimal; peserta juga, supaya
+    # "01" tidak menjadi 1.
+    df = pd.read_csv(path, dtype={"boot": str, "peserta": str})
     need = {"timestamp", "boot", "sesi", "percobaan", "upaya", "jenis", "ms", "kg", "ref_kg"}
     if not need <= set(df.columns):
-        raise SystemExit(f"{os.path.basename(path)} bukan berkas hgd_genggam_YYYYMMDD.csv "
+        raise SystemExit(f"{os.path.basename(path)} bukan berkas hgd_genggam_*.csv "
                          "(kolom boot/sesi/percobaan/... tidak ada).")
     df = df[df["sesi"].notna()].copy()
     df["sesi"] = df["sesi"].astype(int)
     return df
+
+
+def session_title(df, boot, sesi):
+    """Identitas sesi untuk judul, mis. "Peserta 01 · Sesi 12 · boot 5068 · 3 Des. 2026, 14.32".
+    Jam = data pertama sesi ini di berkas. CSV lama tanpa kolom peserta: bagian itu dilewati."""
+    rows = df[(df["boot"] == boot) & (df["sesi"] == sesi)]
+    months = ["Jan.", "Feb.", "Mar.", "Apr.", "Mei", "Jun.", "Jul.", "Agu.", "Sep.", "Okt.", "Nov.", "Des."]
+    t = pd.to_datetime(rows["timestamp"]).min()
+    parts = [f"Sesi {sesi}", f"boot {boot}", f"{t.day} {months[t.month - 1]} {t.year}, {t:%H.%M}"]
+    who = rows["peserta"].dropna() if "peserta" in rows else []
+    if len(who):
+        parts.insert(0, f"Peserta {who.iloc[0]}")
+    return " · ".join(parts)
 
 
 def pick_trials(df, boot, sesi):
@@ -136,7 +152,7 @@ def subtitle(fig, text):
     fig.text(0.01, 0.955, text, fontsize=9.5, color=INK_2, ha="left")
 
 
-def plot_series(data, boot, sesi, out):
+def plot_series(data, ident, out):
     ps = sorted(data)
     widths = [max(d["end_s"], d["t"].max()) + PRE_ONSET_S + 0.2 for d in (data[p] for p in ps)]
     fig, axes = plt.subplots(1, len(ps), figsize=(13, 5.6), dpi=200, sharey=True,
@@ -171,7 +187,7 @@ def plot_series(data, boot, sesi, out):
     axes[0].set_ylabel("Gaya (kg)", fontsize=11.5, color=INK)
     fig.supxlabel("Waktu sejak onset tiap percobaan (s); jeda istirahat tidak sesuai skala",
                   fontsize=11, color=INK, y=0.01)
-    fig.suptitle(f"Sesi {sesi}, boot {boot}: tiga percobaan berurutan", x=0.01, ha="left",
+    fig.suptitle(f"{ident}: tiga percobaan berurutan", x=0.01, ha="left",
                  fontsize=13, color=INK, y=1.02)
     subtitle(fig, "Titik = sampel HX711 (≈ 85 ms); titik besar = 5 sampel jendela ref; garis hitam = ref; "
                   "garis putus = ambang onset 1 kg. Jeda dari jam laptop (±1 s). Skala nominal, belum terkalibrasi.")
@@ -181,7 +197,7 @@ def plot_series(data, boot, sesi, out):
     return out
 
 
-def plot_overlap(data, boot, sesi, out):
+def plot_overlap(data, ident, out):
     fig, ax = plt.subplots(figsize=(11, 6.2), dpi=200)
     fig.patch.set_facecolor("white")
     ax.axhline(ONSET_KG, color=INK_2, lw=1, ls=(0, (5, 3)), zorder=1, label="ambang onset 1 kg")
@@ -200,7 +216,7 @@ def plot_overlap(data, boot, sesi, out):
     style_axes(ax, 0.5, 0.1, 0.5, 0.1)
     ax.set_xlabel("Waktu sejak onset (s)", fontsize=11.5, color=INK)
     ax.set_ylabel("Gaya (kg)", fontsize=11.5, color=INK)
-    title = f"Sesi {sesi}, boot {boot}: tiga percobaan disejajarkan di onset"
+    title = f"{ident}\nTiga percobaan disejajarkan di onset"
     if len(refs) == 3:
         title += f" (puncak {kg2(max(refs))} kg, rerata {kg2(sum(refs) / 3)} kg)"
     ax.set_title(title, loc="left", fontsize=13, color=INK, pad=24)
@@ -229,14 +245,15 @@ def plot_overview(path, boot=None, sesi=None, outdir=None):
         outdir = os.path.dirname(os.path.abspath(path))
     data = trial_data(df, boot, sesi, trials)
     base = os.path.join(outdir, f"grafik_sesi_{boot}_sesi{sesi}")
-    return [plot_series(data, boot, sesi, base + "_berurutan.png"),
-            plot_overlap(data, boot, sesi, base + "_bertumpuk.png")]
+    ident = session_title(df, boot, sesi)
+    return [plot_series(data, ident, base + "_berurutan.png"),
+            plot_overlap(data, ident, base + "_bertumpuk.png")]
 
 
 # Di Colab/Jupyter bagian ini dilewati: argumen notebook bukan nama CSV; panggil plot_overview() di sel lain.
 if __name__ == "__main__" and "ipykernel" not in sys.modules:
     ap = argparse.ArgumentParser(description="Grafik tiga percobaan satu sesi dari hgd_genggam_*.csv")
-    ap.add_argument("csv", help="berkas hgd_genggam_YYYYMMDD.csv")
+    ap.add_argument("csv", help="berkas hgd_genggam_*.csv")
     ap.add_argument("--boot", help="ID boot, mis. 5068 (lihat kolom boot)")
     ap.add_argument("--sesi", type=int, help="nomor sesi di boot itu")
     ap.add_argument("--outdir", help="folder PNG (bawaan: folder CSV)")

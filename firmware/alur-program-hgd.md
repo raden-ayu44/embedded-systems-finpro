@@ -3,10 +3,10 @@ title: Alur Program - Hand Grip Dynamometer
 
 ---
 
-# Alur Program - Hand Grip Dynamometer (v8)
+# Alur Program - Hand Grip Dynamometer (v9)
 **Proyek akhir - embedded system**
 
-> **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir direncanakan di Bagian 19 dan belum dikode**: selama butir di Bagian 19 belum bertanda ✔, perilaku firmware tetap seperti yang ditulis di Bagian 1-13. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
+> **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir ada di Bagian 19.** v9 (3 Des. 2026): firmware 1.1.0 (nomor sesi disimpan di flash, nomor versi, hitung mundur tepat di batas detik, nomor boot, saklar `DEBUG_TEST_CMD`) dan `logger.py` dengan satu folder CSV per sesi dan kode peserta; sudah dikode dan dikompilasi (core 3.3.11), **belum diuji di papan**. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
 > - (1) **Aturan LED baru** (menyala selama plateau di `GENGGAM`, tetap menyala sampai genggaman dilepas, kedip 5 detik setelah tiap restart, mati di galat; sejak v6 kedip cepat terus di galat, butir 12) **menggantikan spesifikasi proposal S5** (LED menyala sepanjang `GENGGAM`), karena LED kini memberi dua sinyal: "genggaman stabil" dan "restart" (Bagian 10.3).
 > - (2) **S2 diubah**: hitung mundur istirahat digambar ulang tiap `T_REFRESH_LCD_MS` = 500 ms, bukan 100 ms ±10-20 ms (aturan modul praktikum; A6 dan A7 selesai).
 > - (3) **Reset total**: tahan tombol 15 detik di state apa pun; nomor sesi naik, baris `E` `FORCE_RESET`; uji X11a-c.
@@ -91,6 +91,7 @@ Proyek ada di `firmware/hgd/`. Folder `hgd/hgd/` adalah folder sketsa Arduino se
 | `display.h/.cpp` | LCD: baris 16 karakter, kirim hanya karakter yang berubah (satu baris per putaran), pembatasan refresh, pulih sendiri |
 | `led.h/.cpp` | LED: nyala/mati dan kedip restart 5 s (non-blocking); kapan menyala diputuskan `fsm.cpp` (Bagian 10.3) |
 | `serial_log.h/.cpp` | Format baris, checksum, kirim, tunggu ACK |
+| `session_no.h/.cpp` | Nomor sesi berikutnya, disimpan di flash (NVS, library `Preferences`) (v9) |
 | `fault.h/.cpp` | Modul penanganan galat bersama (`ERROR` dan `GAGALSIMPAN`) |
 | `fsm.h/.cpp` | `fsmRun()` (`switch` ke handler per state), fungsi masuk tiap state, reset total, pengecualian galat, teks LCD per state (`drawScreen()`, Bagian 10.2), aturan LED (Bagian 10.3) |
 
@@ -123,13 +124,13 @@ Dokumen ini memakai nama Indonesia; kode memakai identifier bahasa Inggris (isti
 | Konstanta | `T_DEBOUNCE_MS`, `T_TAHAN_MS`, `T_REFRESH_LCD_MS`, `T_TUNGGU_HX711_MS`, `T_ACK_MS` | `DEBOUNCE_MS`, `HOLD_MS`, `LCD_REFRESH_MS`, `HX711_TIMEOUT_MS`, `ACK_TIMEOUT_MS` |
 | Konstanta | `REF_MIN_KG` / `REF_MAX_KG`, `THRESHOLD_STABIL_KG`, `T_TARE_SAMPEL` | `MIN_FORCE_KG` / `MAX_FORCE_KG`, `THRESHOLD_STABLE_KG`, `TARE_SAMPLES` |
 | Konstanta | `SKALA_COUNTS_PER_KG`, `SATURASI_FRAKSI`, `T_SAMA_N` | `SCALE_COUNTS_PER_KG`, `SATURATION_FRACTION`, `SAME_RAW_N` |
-| Saklar build | `DEBUG_CMD`, `LOG_RAW` (langkah 10c) | `DEBUG_CMD`, `LOG_RAW` |
+| Saklar build | `DEBUG_CMD`, `DEBUG_TEST_CMD` (v9), `LOG_RAW` (langkah 10c) | sama |
 | Sama di keduanya | `THRESHOLD_ONSET_KG`, `ADC_MAX`, `I2C_HZ`, `BAUD`, `LED_BLINK_MS`, `LED_BLINK_TOTAL_MS`, `FORCE_RESET_MS`, `FORCE_RESET_SHOW_MS`, `SAVE_FAILED_PAGE_MS`, `SUMMARY_PAGE_MS`, `SAMPLE_MIN_GAP_MS`, `SHORT_GAP_N` | sama |
 
 ### 1.5 Struktur berkas sisi laptop
 | Berkas | Isi |
 |--------|-----|
-| `logger.py` | pyserial; validasi checksum; tulis CSV; `flush()` tiap baris; balas ACK/NAK |
+| `logger.py` | pyserial; validasi checksum; tulis CSV, satu folder per sesi; `flush()` tiap baris; balas ACK/NAK; kode peserta |
 | `kalibrasi.py` | Olah data kalibrasi: regresi, R², sisa, histeresis, drift, verifikasi |
 
 ### 1.6 Pembagian hardware
@@ -166,7 +167,7 @@ keluar       → KeluarGenggam (PLATEAU atau BATAS_5S)
 
 ### Struct `Sesi`
 ```
-nomorSesi    → naik 1 tiap sesi baru sejak boot
+nomorSesi    → naik 1 tiap sesi baru, juga setelah alat mati (disimpan di flash, v9)
 percobaanKe  → 1..3
 hasil[3]     → Percobaan
 peak, avg    → dihitung sekali di RINGKASAN
@@ -234,7 +235,7 @@ Hanya dua: `StatusTombol.isrFlag` dan `StatusTombol.isrLastMs`, keduanya `volati
 | `JUMLAH_PERCOBAAN` | 3 | Percobaan per sesi |
 | `UKURAN_BUF` | 5 | Sampel buffer plateau |
 | `T_ISTIRAHAT_S` | 60 | Istirahat antar percobaan |
-| ~~`T_UPDATE_HITUNG_MS`~~ | - | Dihapus di v5: layar hitung mundur ikut `T_REFRESH_LCD_MS` (500 ms); mengubah S2 |
+| ~~`T_UPDATE_HITUNG_MS`~~ | - | Dihapus di v5: layar hitung mundur ikut `T_REFRESH_LCD_MS` (500 ms); mengubah S2. Sejak v9 gambar ulang juga diminta tepat saat angka detik berubah (Bagian 6.4) |
 | `T_DEBOUNCE_MS` | 50 | Abaikan re-trigger ISR |
 | `REF_MIN_KG` / `REF_MAX_KG` | 0 / 80 | Validasi rentang (0 < ref ≤ 80 kg); batas atas juga dicek live di `GENGGAM`. 80 kg = kapasitas nominal CZL 601 (v4: 100 kg dari literatur, di atas kapasitas load cell) |
 | `RENTANG_TARGET_KG` | 20-70 | Spesifikasi S1 (hanya spesifikasi, tidak ada di `config.h`) |
@@ -391,7 +392,7 @@ One-shot: `ref = rata-rata buffer` (atau nilai buffer terbaik pada `BATAS_5S`); 
 Dipanggil di titik masuk `RESPON_ISTIRAHAT`. `ref ≤ REF_MIN_KG` atau `ref > REF_MAX_KG` (80 kg) → `DI_LUAR_RENTANG`. Batas atas yang sama juga dicek live pada tiap sampel di `GENGGAM` (Bagian 6.2).
 
 ### 5.13 `layaniRespon()` ▣
-Dua sub-fase (Bagian 6.2). Memakai `THRESHOLD_ONSET_KG` untuk mendeteksi pelepasan (LED mati pada saat itu), lalu hitung mundur 60 detik tanpa ganti layar; layar digambar ulang tiap `T_REFRESH_LCD_MS`.
+Dua sub-fase (Bagian 6.2). Memakai `THRESHOLD_ONSET_KG` untuk mendeteksi pelepasan (LED mati pada saat itu), lalu hitung mundur 60 detik tanpa ganti layar; layar digambar ulang tepat saat angka detik berubah (v9).
 
 ### 5.14 `ringkas()` ▣
 Sekali setelah percobaan ke-3: `peak = maks(hasil[].ref)`, `avg = rata-rata(hasil[].ref)`; memanggil `catatKirimSesi()`.
@@ -413,13 +414,13 @@ Satu fungsi per state yang menggambar teks 16 karakter per baris (Bagian 10). Pe
 Dipanggil sekali per `loop()`, dengan urutan tetap (v5): (1) **cek reset total** (tombol ditahan ≥ `FORCE_RESET_MS`) lebih dulu, supaya berlaku di state mana pun termasuk `ERROR` dan `GAGALSIMPAN`; (2) cek galat sensor bila state berada di dalam `SiklusPercobaan` → transisi pengecualian ke `ERROR`; (3) `switch (state)` memanggil handler state aktif (`layaniGenggam()`, `layaniRespon()`, ...). Handler mengembalikan state berikut; bila berbeda dari state sekarang, `mesinJalan()` memanggil `masuk*()` state baru. Bentuk ini menggantikan "lewat tabel transisi" di v4 (Bagian 1.3); tabel di Bagian 6.3 tetap sebagai spesifikasi.
 
 ### 5.20 `mesinSesiBaru()` ▣
-Menyimpan `nomorSesi` lebih dulu, mereset struct sesi (`memset`), lalu memasang `nomorSesi` lama + 1 (tidak pernah kembali ke 1 selama alat menyala), `percobaanKe = 1`, `t0Ms = millis()`, state `SIAP` **dengan kedip restart** (Bagian 6.2). Dipanggil dari `RINGKASAN` (TAP) dan `GAGALSIMPAN` (TAHAN) setelah RESTART, dan **dari reset total (v5)** setelah baris `E` `FORCE_RESET` dikirim. `ERROR` → TAHAN tidak memanggil fungsi ini (sesi dan `percobaanKe` tetap), tetapi juga masuk `SIAP` dengan kedip restart.
+Mereset struct sesi (`memset`), lalu memasang `nomorSesi` dari `sessionNoNext()` (v9, `session_no.cpp`): nomor terakhir dibaca dari flash, ditambah 1, dan **disimpan sebelum dipakai**, jadi nomor tidak pernah kembali ke 1 dan tidak pernah terulang, juga setelah reboot atau kabel USB dicabut. Nomor boleh lompat (alat dinyalakan tanpa mengukur). Nomor kembali ke 1 hanya bila flash dihapus total ("Erase All Flash") atau papan ESP32 diganti. Bila flash tidak bisa ditulis, alat tetap mengukur dan mencetak peringatan `[SESI]`. Setelah itu `percobaanKe = 1`, `t0Ms = millis()`, state `SIAP` **dengan kedip restart** (Bagian 6.2). Dipanggil saat alat menyala, dari `RINGKASAN` (TAP) dan `GAGALSIMPAN` (TAHAN) setelah RESTART, dan **dari reset total (v5)** setelah baris `E` `FORCE_RESET` dikirim. `ERROR` → TAHAN tidak memanggil fungsi ini (sesi dan `percobaanKe` tetap), tetapi juga masuk `SIAP` dengan kedip restart.
 
 ### 5.21 `perintahSerial()` (`serialCmd()`) dan saklar `DEBUG_CMD` ▣
-Dipanggil tiap `loop()`; membaca satu karakter dari Serial bila ada (non-blocking) dan hanya aktif bila `DEBUG_CMD` = 1 di `config.h`. Perintah: `t` = tare ulang; `k` = cetak rata-rata 10 sampel mentah; `p` = cetak `raw`, `offset`, `kg`; **`x` = demo di luar rentang: skala dibagi `DEMO_SCALE_DIV` (40) sampai tare berikutnya, sehingga tekanan ≈ 2 kg terbaca > 80 kg dan memicu cek live di `GENGGAM` (X3)**. Langkah 8: pembagi 40, bukan 20, karena tekanan jari terkuat pada load cell tanpa housing ≈ 2,8 kg; `x` juga memudahkan uji batas 5 detik (X10), karena goyangan kecil menjadi besar. **Langkah 8c:** `x` bolak-balik dan **tidak lagi dibatalkan oleh tare**; mati oleh sesi baru, reset total, atau `x` lagi. Selama aktif layar `SIAP` menampilkan `SIAP x40 1/3`, dan percobaan yang diukur ditandai `demo` (serial `DEMO x40`) supaya langkah 9 tidak mencatatnya sebagai data nyata. **`s` (langkah 8c) = simulasi X2:** `raw` dipaksa ke skala penuh sehingga `ADC_SATURASI` terpicu lewat jalur galat normal; `s` lagi = kabel "dipasang kembali", lalu TAHAN untuk keluar `ERROR`. **`u` dan `r` (langkah 10):** uji U9/E5 (100 baris uji, waktu ACK terlama dan rata-rata) dan U10 (satu baris rusak → NAK → ACK); lihat Bagian 9.2. Dipakai untuk kalibrasi (Bagian 8) dan demo galat; dibiarkan aktif di build demo supaya X3 bisa ditunjukkan tanpa membebani load cell melewati kapasitasnya. Perintah ini tidak mengganggu `logger.py`: karakter tunggal bukan baris `ACK`/`NAK`.
+Dipanggil tiap `loop()`; membaca satu karakter dari Serial bila ada (non-blocking) dan hanya aktif bila `DEBUG_CMD` = 1 di `config.h`. Perintah: `t` = tare ulang; `p` = cetak versi firmware, `raw`, `offset`, `kg`; **`x` = demo di luar rentang: skala dibagi `DEMO_SCALE_DIV` (40) sampai tare berikutnya, sehingga tekanan ≈ 2 kg terbaca > 80 kg dan memicu cek live di `GENGGAM` (X3)**. Langkah 8: pembagi 40, bukan 20, karena tekanan jari terkuat pada load cell tanpa housing ≈ 2,8 kg; `x` juga memudahkan uji batas 5 detik (X10), karena goyangan kecil menjadi besar. **Langkah 8c:** `x` bolak-balik dan **tidak lagi dibatalkan oleh tare**; mati oleh sesi baru, reset total, atau `x` lagi. Selama aktif layar `SIAP` menampilkan `SIAP x40 1/3`, dan percobaan yang diukur ditandai `demo` (serial `DEMO x40`) supaya langkah 9 tidak mencatatnya sebagai data nyata. **`s` (langkah 8c) = simulasi X2:** `raw` dipaksa ke skala penuh sehingga `ADC_SATURASI` terpicu lewat jalur galat normal; `s` lagi = kabel "dipasang kembali", lalu TAHAN untuk keluar `ERROR`. **`u` dan `r` (langkah 10):** uji U9/E5 (100 baris uji, waktu ACK terlama dan rata-rata) dan U10 (satu baris rusak → NAK → ACK); lihat Bagian 9.2. **Saklar `DEBUG_TEST_CMD` (v9):** `u`, `r`, dan `w` hanya ada bila nilainya 1; diubah ke 0 untuk build akhir, setelah uji watchdog (X18) dan uji ACK terakhir, karena `w` yang tak sengaja terketik di konsol me-reset alat di tengah sesi. Perintah `k` (rata-rata 10 sampel mentah) tidak ada di firmware utama; kalibrasi memakai sketsa `uji_hx711`. `t`, `p`, `x`, `s` dipakai untuk demo galat dan dibiarkan aktif di build akhir supaya X3 bisa ditunjukkan tanpa membebani load cell melewati kapasitasnya. Perintah ini tidak mengganggu `logger.py`: karakter tunggal bukan baris `ACK`/`NAK`.
 
 ### 5.22 Fungsi sisi laptop ▣
-- `logger.py`: baca baris dari port serial → validasi checksum → tulis CSV + `flush()` → balas `ACK`/`NAK`.
+- `logger.py`: baca baris dari port serial → validasi checksum → tulis CSV sesi itu + `flush()` → balas `ACK`/`NAK`. Tombol `n` di konsolnya mengganti kode peserta (Bagian 9.4 butir 11).
 - `logger.py` juga **meneruskan tombol keyboard yang diketik di konsolnya ke ESP32 (v5)**, minimal `x` (demo di luar rentang, Bagian 5.21), dibaca tanpa menunggu (`msvcrt.kbhit()` di Windows). Alasan: X3 harus bisa didemokan saat logging berjalan. Membuka Serial Monitor untuk mengetik `x` tidak mungkin selama `logger.py` memegang port, dan membuka port ulang me-reset ESP32 (A8) sehingga sesi di RAM hilang.
 - `logger.py` **mencetak setiap baris non-`HGD` ke konsolnya (v5)**, tidak ke CSV: teks debug, pesan `[FAULT]`, dan nilai cadangan `GAGALSIMPAN` tetap terlihat selama `logger.py` memegang port. Dengan begitu konsol `logger.py` menggantikan Serial Monitor sebagai tempat pengawas membaca dan menyalin nilai (A8).
 - `kalibrasi.py`: baca tabel hasil kalibrasi → regresi linier (kemiringan = skala, intersep = offset) → R², sisa terbesar, histeresis, drift → cetak `SKALA_COUNTS_PER_KG`.
@@ -438,7 +439,7 @@ MULAI (ESP32 dicatu USB; logger.py sudah berjalan di laptop)
    │
    ├─ tombolUpdate()        → TIDAK / TAP / TAHAN
    ├─ sensorBaca()          → baca HX711 bila DT rendah (non-blocking)
-   ├─ perintahSerial()      → perintah t/k/p/x (bila DEBUG_CMD)
+   ├─ perintahSerial()      → perintah t/p/x/s (bila DEBUG_CMD)
    ├─ mesinJalan()          → reset total → cek galat → handler state aktif
    ├─ catatTungguAck()      → ACK/NAK non-blocking
    └─ feedLoopWDT()         → satu titik
@@ -589,7 +590,7 @@ SESI (3 percobaan)
 | SIAP | Tare = 10 sampel dikumpulkan lintas putaran `loop()` (≈ 1 s); kedip restart `LED_BLINK_MS` dengan `millis()` | Non-blocking |
 | GENGGAM | Tiap sampel baru (≈ 10 SPS): buffer, plateau, LED, cek rentang live | Non-blocking |
 | HITUNG | One-shot | Non-blocking |
-| RESPON_ISTIRAHAT | Sisa waktu dari `millis()`; layar digambar ulang tiap `T_REFRESH_LCD_MS` (500 ms) | Non-blocking; mengubah S2 |
+| RESPON_ISTIRAHAT | Sisa waktu dari `millis()`; `restLeftS()` memberi angka detik, dan layar digambar ulang saat angka itu berubah (v9; sebelumnya menunggu jadwal 500 ms, terlambat sampai 0,5 s) | Non-blocking; mengubah S2: angka berganti tepat di batas detik, bukan tiap 100 ms |
 | RINGKASAN | Kirim non-blocking; ACK dengan timeout | `T_ACK_MS` |
 | ERROR / GAGALSIMPAN | Menunggu TAHAN, non-blocking | Layar diperbarui live |
 | Semua (tombol) | ISR FALLING + debounce 50 ms; TAP/TAHAN dan reset total 15 s dari level pin dan `millis()` | Interrupt + non-blocking |
@@ -772,11 +773,11 @@ Massa batang B ≈ 138 g di ujung bebas load cell menggeser offset bila orientas
 
 ### 9.1 Alur
 ```
-ESP32 ── Serial.print(baris) ──► logger.py ── tulis + flush + fsync ──► hgd_YYYYMMDD.csv         (T, S)
-   ▲                                  │                              ├► hgd_galat_YYYYMMDD.csv   (E)
-   └────────── ACK,<seq> / NAK,<seq> ◄┘                              └► hgd_genggam_YYYYMMDD.csv (G, M)
+ESP32 ── Serial.print(baris) ──► logger.py ── tulis + flush + fsync ──► hgd_hasil_<sesi>.csv    (T, S)
+   ▲                                  │                              ├► hgd_galat_<sesi>.csv    (E)
+   └────────── ACK,<seq> / NAK,<seq> ◄┘                              └► hgd_genggam_<sesi>.csv  (G, M)
 ```
-Baris `T`, `S`, `E`, `M` (dan uji `U`) menunggu ACK. Baris `G` (langkah 10c) tidak di-ACK: `logger.py` menyimpannya di memori per upaya genggam dan baru menulisnya bersama penanda `M` upaya itu, jadi ACK penanda berarti "rekaman upaya ini sudah di disk".
+`<sesi>` = nama folder sesi, mis. `20261203_1432_sesi012` (Bagian 9.3). Baris `T`, `S`, `E`, `M` (dan uji `U`) menunggu ACK. Baris `G` (langkah 10c) tidak di-ACK: `logger.py` menyimpannya di memori per upaya genggam dan baru menulisnya bersama penanda `M` upaya itu, jadi ACK penanda berarti "rekaman upaya ini sudah di disk".
 
 ### 9.2 Format baris dari ESP32 (115200 baud, satu baris per `\n`)
 Semua baris diawali bagian yang sama (langkah 10c):
@@ -784,7 +785,7 @@ Semua baris diawali bagian yang sama (langkah 10c):
 HGD,<jenis>,<seq>,<boot>,<kolom jenis itu...>*<checksum>
 ```
 - `seq` = nomor urut baris sejak boot (1, 2, 3, ...), dibalas `ACK,<seq>` / `NAK,<seq>`; balasan dengan `seq` lain (mis. ACK terlambat) diabaikan. `seq` 0 = baris tanpa ACK (`G`).
-- `boot` (langkah 10c) = 4 digit heksadesimal acak yang dipilih sekali saat ESP32 menyala (`random()` = pembangkit acak perangkat keras; peluang dua boot sama 1 : 65 536), dicetak `[LOG] boot XXXX`. Setelah reset, `seq` dan nomor sesi mulai lagi dari 1, jadi sebuah baris bisa sama persis dengan baris sebelum reset; tanpa `boot`, `logger.py` mengiranya kiriman ulang (duplikat), membalas ACK, tetapi tidak menulisnya. Diuji 24 Okt. 2026: setelah reset (boot `8F4F` → `73C7`) sesi 1 / upaya 1 / seq 1 tertulis normal. **Uji langkah 11:** 11 boot hari itu, semua berbeda: setelah flash `8F4F`, `73C7`, `B0FC`, `B2E1`; setelah reset watchdog `0002`, `D3E4`, `272A`, `7800` (core 3.3.11); setelah USB dicabut-pasang `12FB`, `74C4`, `E305`, `76AA`. Catatan jujur: pembangkit acak ESP32 tidak dijamin acak sejati selama radio (Wi-Fi/BT) mati; `0002` dan `7800` mencurigakan tetapi tidak berulang. Risikonya kecil: dengan 20 boot sehari peluang dua nomor sama ≈ 0,3 %, dan baris baru hanya terlewat bila seluruh barisnya (seq, sesi, nilai) juga sama persis. Alternatif bila perlu jaminan: penghitung boot di flash (`Preferences`).
+- `boot` (langkah 10c) = 4 digit heksadesimal acak yang dipilih sekali saat ESP32 menyala (sejak v9 `esp_random()` dicampur `micros()`; peluang dua boot sama 1 : 65 536), dicetak `[LOG] boot XXXX`. Setelah reset, `seq` mulai lagi dari 1 (sebelum v9 nomor sesi juga), jadi sebuah baris bisa sama dengan baris sebelum reset; tanpa `boot`, `logger.py` mengiranya kiriman ulang (duplikat), membalas ACK, tetapi tidak menulisnya. Diuji 24 Okt. 2026: setelah reset (boot `8F4F` → `73C7`) sesi 1 / upaya 1 / seq 1 tertulis normal. **Uji langkah 11:** 11 boot hari itu, semua berbeda: setelah flash `8F4F`, `73C7`, `B0FC`, `B2E1`; setelah reset watchdog `0002`, `D3E4`, `272A`, `7800` (core 3.3.11); setelah USB dicabut-pasang `12FB`, `74C4`, `E305`, `76AA`. Catatan jujur: pembangkit acak ESP32 tidak dijamin acak sejati selama radio (Wi-Fi/BT) mati; `0002` dan `7800` mencurigakan tetapi tidak berulang. Risikonya kecil: dengan 20 boot sehari peluang dua nomor sama ≈ 0,3 %, dan baris baru hanya terlewat bila seluruh barisnya (seq, sesi, nilai) juga sama persis. Sejak v9 nomor sesi sendiri sudah unik (Bagian 5.20), jadi baris sesudah reset selalu berbeda di kolom sesi.
 - `checksum` = XOR semua byte dari `H` (awal `HGD`) sampai karakter tepat sebelum `*`, ditulis dua digit heksadesimal huruf besar. Baris terpotong atau rusak gagal checksum: dibalas `NAK` (baris `G`: dibuang dan dihitung).
 
 | Jenis | Kolom sesudah `boot` | Contoh (checksum asli) |
@@ -813,24 +814,31 @@ HGD,<jenis>,<seq>,<boot>,<kolom jenis itu...>*<checksum>
 **Kode:** `serial_log.cpp`: antrean 8 baris statis (≤ 96 karakter per baris, penanda `M` ≈ 63-75), dikirim satu per satu; `logPoll()` tiap `loop()` membaca `ACK,<n>`/`NAK,<n>` dan huruf perintah debug (huruf kecil di awal baris; ACK/NAK selalu huruf besar), lalu mengirim baris terdepan atau mengirim ulang setelah `T_ACK_MS` (500 ms). Baris `G` dicetak langsung (`logGripSample()`), tidak lewat antrean. Uji 23 Okt. 2026 (langkah 9, format lama): tanpa balasan → kirim ulang → gagal; `ACK` → selesai; `NAK` → kirim ulang seketika → `ACK`; `ACK` dengan `seq` salah → diabaikan. Uji 24 Okt. 2026 (format 10c): U9 100/100 ACK (terlama 7,0 ms), U10 NAK → kiriman ulang → ACK.
 
 ### 9.3 Format berkas CSV (dari `logger.py`)
-Tiga berkas per hari (langkah 10c), header ditulis sekali di awal tiap berkas; semua cocok dengan pola `hgd_*.csv` yang diabaikan git.
+**Satu folder per sesi (v9, usulan tim; sebelumnya tiga berkas per hari).** Sesi = tiga percobaan. Nama folder = tanggal dan jam data pertama + nomor sesi, dan nama itu diulang di tiap berkas supaya tetap jelas setelah diunggah ke Colab:
+```
+data/20261203_1432_sesi012/
+  hgd_hasil_20261203_1432_sesi012.csv     baris T dan S
+  hgd_genggam_20261203_1432_sesi012.csv   baris G dan M
+  hgd_galat_20261203_1432_sesi012.csv     baris E, hanya bila ada galat
+```
+Folder dibuat saat data pertama sesi ditulis, jadi menyalakan alat tanpa mengukur tidak membuat folder. Semua berkas cocok dengan pola `hgd_*.csv` yang diabaikan git. Empat kolom pertama sama di semua berkas: `timestamp,boot,sesi,peserta`. `peserta` = kode angka (mis. `01`), bukan nama; daftar kode dan nama disimpan tim di luar repo. Contoh:
 
-**`hgd_YYYYMMDD.csv`**: baris `T` dan `S` (kolom tidak berubah dari langkah 10):
+**`hgd_hasil_…`**: baris `T` dan `S`:
 ```
-timestamp,sesi,jenis,percobaan,gaya_kg,rerata_kg,catatan
-2026-10-24T11:21:57,1,T,1,1.40,,
-2026-10-24T11:21:57,1,S,0,1.60,1.52,
+timestamp,boot,sesi,peserta,jenis,percobaan,gaya_kg,rerata_kg,catatan
+2026-12-03T14:38:57,5068,12,01,T,1,1.40,,
+2026-12-03T14:38:57,5068,12,01,S,0,1.60,1.52,
 ```
-**`hgd_galat_YYYYMMDD.csv`**: baris `E` (sebelum langkah 10c di berkas harian):
+**`hgd_galat_…`**: baris `E`. Galat saat istirahat membuat percobaan yang sudah sah diulang (Bagian 19, P5); `catatan` menyebut percobaan dan `ref` yang tidak dipakai. Firmware tidak mengirim catatan ini: `logger.py` menyusunnya dari penanda `M` percobaan yang sama yang datang sebelum baris `E`.
 ```
-timestamp,boot,sesi,percobaan,kode,nama,detik_sesi
-2026-10-24T11:29:45,8F4F,2,1,3,DI_LUAR_RENTANG,463
+timestamp,boot,sesi,peserta,percobaan,kode,nama,detik_sesi,catatan
+2026-12-03T14:35:45,5068,12,01,2,1,HX711_TIMEOUT,163,"galat saat istirahat: percobaan 2 (ref 3.03 kg) tidak dipakai, diulang"
 ```
-**`hgd_genggam_YYYYMMDD.csv`**: tiap baris `G` lalu satu baris `M` per upaya. `t_onset_s` = (`ms` − `onset_ms`) / 1000, dihitung `logger.py` (negatif sebelum onset; kosong bila upaya tanpa onset). Kolom penanda kosong pada baris `G`.
+**`hgd_genggam_…`**: tiap baris `G` lalu satu baris `M` per upaya. `t_onset_s` = (`ms` − `onset_ms`) / 1000, dihitung `logger.py` (negatif sebelum onset; kosong bila upaya tanpa onset). Kolom penanda kosong pada baris `G`.
 ```
-timestamp,boot,sesi,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,keluar,onset_ms,akhir_ms,jendela_awal_ms,jendela_akhir_ms,ref_kg,puncak_kg,galat,n,catatan
-2026-10-24T11:20:25,8F4F,1,1,3,G,4255,1.532,1.39,2,0,,,,,,,,,,
-2026-10-24T11:20:27,8F4F,1,1,3,M,,,,,0,RELEASE,2723,6979,4255,4595,1.40,1.41,,82,
+timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,keluar,onset_ms,akhir_ms,jendela_awal_ms,jendela_akhir_ms,ref_kg,puncak_kg,galat,n,catatan
+2026-12-03T14:33:25,5068,12,01,1,3,G,4255,1.532,1.39,2,0,,,,,,,,,,
+2026-12-03T14:33:27,5068,12,01,1,3,M,,,,,0,RELEASE,2723,6979,4255,4595,1.40,1.41,,82,
 ```
 - `timestamp` diberikan `logger.py` dari jam laptop saat menerima (ESP32 tidak punya jam kalender).
 - `catatan` pada baris `M`: `ditulis terlambat` (Bagian 9.4 butir 9), `n=…, diterima …` (baris `G` hilang); pada baris `G`: `tanpa penanda` (penanda tidak pernah diterima).
@@ -845,7 +853,9 @@ timestamp,boot,sesi,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,keluar,onset
 7. **Rekaman genggaman (langkah 10c):** baris `G` disimpan di memori per upaya (kunci `boot` + `upaya`). Saat penanda `M` upaya itu datang, semua baris `G`-nya + baris `M` ditulis sekaligus, lalu ACK. Bila `n` ≠ jumlah baris `G` yang diterima, catatan `n=…, diterima …`.
 8. **Baris `G` tanpa penanda** (ESP32 reset di tengah upaya, `logger.py` mulai di tengah upaya) ditulis sendiri setelah 10 s tanpa sampel baru, dengan catatan `tanpa penanda`.
 9. **Berkas genggaman terkunci:** penanda dibalas `NAK` seperti biasa; **`NAK` tetap berarti "tidak tertulis sekarang"**, dan ESP32 mengirim ulang sekali lalu membuang penanda itu (tidak pernah `GAGALSIMPAN`, Bagian 9.5 butir 6). `logger.py` menyimpan penanda yang sudah diterimanya (kunci `boot` + `seq`, jadi kiriman ulang tidak tersimpan dua kali) bersama baris `G`-nya, dan mencoba menulisnya lagi tiap 5 s; berhasil → catatan `ditulis terlambat`, dan kiriman ulang yang datang sesudahnya hanya di-ACK. Penulisan terlambat ini **hanya usaha terbaik**: rekaman tertunda dibatasi 50 upaya / 20 000 baris `G` (≈ 29 menit genggaman; di atasnya upaya tertua dibuang dengan peringatan), dan saat Ctrl+C dicoba sekali lagi; bila tetap gagal, jumlah upaya dan baris yang hilang dicetak (`HILANG: …`). Satu baris peringatan per putaran coba ulang.
-10. **Uji:** 23 Okt. 2026 (langkah 10): U9 4 × 100/100 ACK (terlama 33,3 ms); U10 NAK → ACK; CSV read-only → NAK dua kali → `GAGAL setelah kirim ulang`, CSV tidak berubah. 24 Okt. 2026 (langkah 10c): U11-U13, X15, X16, E7 (Bagian 11, 3.3).
+10. **Berkas sesi (v9):** sesi dikenali dari `boot` + nomor sesi. Bila `logger.py` dijalankan ulang di tengah sesi, folder sesi itu dicari di `--dir` (boot dicocokkan dengan isi CSV) dan dilanjutkan. Baris `G` tanpa penanda dari sesi yang tidak diketahui masuk folder `…_tanpa-sesi_boot…`. Konsol mencetak garis pemisah tiap sesi baru dan nama folder saat sesi tersimpan. CSV sesi yang sudah selesai boleh dibuka di Excel saat `logger.py` berjalan.
+11. **Kode peserta (v9):** ditanyakan saat mulai (atau `--peserta 01`), 1-3 angka; tombol `n` menggantinya. Kode dikunci saat data pertama sesi ditulis: menggantinya di tengah sesi baru berlaku mulai sesi berikutnya, supaya satu sesi tidak memuat dua peserta.
+12. **Uji:** v9 (3 Des. 2026) baru diuji dengan baris tiruan di laptop (ganti peserta, galat saat istirahat, `logger.py` dijalankan ulang, reset total, berkas terkunci), belum dengan papan. 23 Okt. 2026 (langkah 10): U9 4 × 100/100 ACK (terlama 33,3 ms); U10 NAK → ACK; CSV read-only → NAK dua kali → `GAGAL setelah kirim ulang`, CSV tidak berubah. 24 Okt. 2026 (langkah 10c): U11-U13, X15, X16, E7 (Bagian 11, 3.3).
 
 ### 9.5 Urutan di `RINGKASAN`
 1. Kirim 3 baris `T` (satu per percobaan), lalu 1 baris `S`; tiap baris menunggu `ACK` sendiri.
@@ -1003,15 +1013,15 @@ Kelima sketsa memakai API yang sama di core 2.x dan 3.x (papan DOIT ESP32 DEVKIT
 
 ### 12.1 Firmware (v5: PlatformIO untuk pengembangan, Arduino IDE untuk build akhir)
 1. **Build akhir dan flash demo: Arduino IDE dengan core Arduino-ESP32 3.3.11**, papan **DOIT ESP32 DEVKIT V1**. ZIP yang dikumpulkan adalah folder `firmware/hgd/hgd/` persis seperti yang di-flash dari IDE; versi core dan library tertulis di kepala `hgd.ino`. **Langkah 11 (24 Okt. 2026):** salinan bersih folder itu (hanya berkas sketsa, di folder kosong) dikompilasi dengan `arduino-cli` 1.5.1 bawaan Arduino IDE, `esp32:esp32:esp32doit-devkit-v1`, core 3.3.11, LiquidCrystal_I2C 1.1.4, `--warnings all`: 313 675 byte flash (23 %), 25 404 byte RAM (7 %). Peringatan hanya dari dalam library LiquidCrystal_I2C (konstanta `B00000001` usang, metadata "avr"); kode proyek tanpa peringatan. `Serial.setTxBufferSize()` dan `enableLoopWDT()` ada di core 3.3.11 dengan API yang sama. Build ini di-flash; U9 (`u`): 100/100 ACK, terlama 29,1 ms; X18 (`w`): watchdog reset.
-2. Library: hanya **LiquidCrystal_I2C 1.1.4** (Frank de Brabander, dipelihara Marco Schwartz; Library Manager). Library HX711 **tidak** dipakai (v5).
+2. Library: hanya **LiquidCrystal_I2C 1.1.4** (Frank de Brabander, dipelihara Marco Schwartz; Library Manager) yang perlu dipasang; `Wire` dan `Preferences` (v9, nomor sesi) bawaan core. Library HX711 **tidak** dipakai (v5).
 3. Buka `firmware/hgd/hgd/hgd.ino` (tab-tab di 1.4), pilih port, kompilasi, unggah.
 4. **Pengembangan: PlatformIO**, env `esp32doit-devkit-v1`, folder proyek `firmware/hgd/` (`src_dir = hgd`, library dipatok ke versi yang sama di `platformio.ini`). Platform dipatok `platformio/espressif32 @ 7.1.2` di `platformio.ini`, yang memakai core 2.0.17 (`framework-arduinoespressif32` 4.20017), jadi kode hanya memakai API yang sama di core 2 dan 3 (`attachInterrupt`, `Wire`, `millis`, `noInterrupts`, `enableLoopWDT`); tanpa timer perangkat keras, LEDC, atau inisialisasi watchdog IDF. Uji akhir (galat, waktu) dijalankan pada build IDE.
 5. Buka Serial Monitor pada **115200** baud untuk pemeriksaan. Tutup Serial Monitor sebelum menjalankan `logger.py`: hanya satu program yang dapat memegang port, dan membuka port me-reset ESP32 (A8).
 
 ### 12.2 Sisi laptop
 1. Pasang Python 3 dan `pip install pyserial`.
-2. Dari folder repo, jalankan `python laptop/logger.py COM3 --dir ..\data` sebelum memulai sesi (CSV di folder `data` di samping repo, bukan di dalam repo). Membuka `logger.py` tidak me-reset ESP32 (langkah 10). Bila kabel USB dicabut atau alat mati, `logger.py` menunggu dan tersambung lagi sendiri (langkah 11, X5). Saat dibuka, beberapa baris `[INFO]` lama bisa muncul sekaligus: isi buffer chip USB-serial selama `logger.py` tertutup, bukan galat. Jangan membuka CSV hari ini di Excel selama `logger.py` berjalan (X14).
-3. Berkas CSV muncul di folder `--dir` (tanpa `--dir`: folder kerja): `hgd_YYYYMMDD.csv`, `hgd_galat_YYYYMMDD.csv`, `hgd_genggam_YYYYMMDD.csv` (Bagian 9.3). Jangan membuka berkas genggaman di Excel selama sesi (X16); bila terlanjur, tutup lalu tunggu ≈ 5 s sampai `ditulis terlambat` muncul sebelum Ctrl+C.
+2. Dari folder repo, jalankan `python laptop/logger.py COM3 --dir ..\data` sebelum memulai sesi (CSV di folder `data` di samping repo, bukan di dalam repo). Membuka `logger.py` tidak me-reset ESP32 (langkah 10). Bila kabel USB dicabut atau alat mati, `logger.py` menunggu dan tersambung lagi sendiri (langkah 11, X5). Saat dibuka, beberapa baris `[INFO]` lama bisa muncul sekaligus: isi buffer chip USB-serial selama `logger.py` tertutup, bukan galat. Jangan membuka CSV sesi yang sedang berjalan di Excel (X14).
+3. Satu folder per sesi muncul di folder `--dir` (tanpa `--dir`: folder kerja), berisi `hgd_hasil_…`, `hgd_genggam_…`, dan bila ada galat `hgd_galat_…` (Bagian 9.3). Jangan membuka berkas genggaman di Excel selama sesi (X16); bila terlanjur, tutup lalu tunggu ≈ 5 s sampai `ditulis terlambat` muncul sebelum Ctrl+C.
 4. Untuk kalibrasi: `python kalibrasi.py <berkas-hasil>`.
 
 ### 12.3 Uji cepat load cell
@@ -1291,23 +1301,26 @@ Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa 
 
 ## 19. RENCANA PERUBAHAN FIRMWARE UNTUK PROYEK AKHIR
 
-*Ditulis 16 Nov. 2026. Semua butir di bawah **belum dikode**; firmware di `firmware/hgd/hgd/` masih versi UTS. Saat satu butir dikerjakan, tandai ✔ dengan tanggal, perbarui bagian yang terkait (Bagian 3, 6, 10, 11) dan uji ulang di papan.*
+*Ditulis 16 Nov. 2026, keputusan tim 3 Des. 2026. ▣ = sudah dikode di firmware 1.1.0 / `logger.py` (3 Des. 2026) tetapi **belum diuji di papan**; butir tanpa tanda belum dikode. Saat satu butir selesai diuji, tandai ✔ dengan tanggal, perbarui bagian yang terkait (Bagian 3, 6, 10, 11) dan uji ulang di papan.*
 
 | Kode | Prioritas | Rencana | Alasan |
 |------|-----------|---------|--------|
 | P1 | Tinggi | Ganti `SCALE_COUNTS_PER_KG` (−53 687: besar nominal dari datasheet, tanda minus sejak 2 Des. 2026, Bagian 8) dengan hasil regresi kalibrasi ≥ 5 titik ([protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md), Bagian 8) | Semua nilai kg sampai sekarang belum terkalibrasi |
 | P2 | Tinggi | Ukur ulang `OFFSET_EXPECTED` dan `OFFSET_WINDOW` setelah housing grip dirakit; ulang E1 untuk `THRESHOLD_ONSET_KG` | Pelat dan baut menggeser offset jembatan; jendela lama bisa memicu `READING_INVALID` palsu |
-| P3 | Sedang | Perintah serial `k` untuk kalibrasi (cetak rata-rata sampel raw per beban): tambahkan atau hapus dari dokumen | Disebut di komentar `config.h`, belum pernah dikode |
+| P3 | Sedang | ✔ Perintah serial `k` **tidak ditambahkan** ke firmware utama dan dihapus dari dokumen (3 Des. 2026) | Kalibrasi memakai sketsa `uji_hx711`, yang punya `k` |
 | P4 | Sedang | Jalankan E2 (`THRESHOLD_STABLE_KG`), E4 (`HOLD_MS`), E6 (tarik kabel load cell) di housing, lalu sesuaikan konstanta | Masih nilai awal |
-| P5 | Sedang | Galat di `REST` sekarang membuat percobaan yang sudah sah diulang (`FAULT` → TAHAN → `READY`, nomor percobaan sama). Putuskan: tetap (konservatif, alasan ditulis) atau lanjut ke percobaan berikutnya | Belum diputuskan tim |
-| P6 | Sedang | Konstanta versi firmware di `config.h`, dicetak saat boot dan di perintah `p`; ganti pesan boot "Langkah 10c: ..." | Tahu pasti build mana yang ada di papan |
-| P7 | Sedang | Saklar debug untuk build akhir: `w` (sengaja memacetkan `loop()`) dan `x` (skala demo) dimatikan (`DEBUG_CMD 0`) atau dibatasi pada perintah yang dipakai demo galat | Huruf yang tak sengaja terketik di konsol bisa me-reset alat di tengah sesi |
-| P8 | Rendah | Nomor boot lebih acak (gabungkan `esp_random()` dengan `micros()`) | Dua nomor boot di uji langkah 11 tampak tidak acak |
-| P9 | Rendah | Deteksi kabel load cell putus di tengah percobaan (sekarang baru tertangkap jendela offset saat tare berikutnya) | Batas deteksi galat |
-| P10 | Rendah | Sampel rusak sebelum `HX711_TIMEOUT` (uji X1b) bisa menutup upaya sebagai `EARLY_RELEASE`; ubah hanya bila ada aturan tanpa galat palsu | Rekaman genggaman lebih bersih saat galat |
-| P11 | Terbuka | Riwayat sesi sebelumnya di layar RINGKASAN (NVS, dikirim balik `logger.py`, atau hanya di analisis CSV) | Hal terbuka sejak proposal (Bagian 7 catatan proyek) |
-| P12 | Rendah | Satu core untuk pengembangan dan build akhir (PlatformIO masih core 2.0.17, build akhir core 3.3.11), atau tetapkan bahwa uji akhir hanya pada build Arduino IDE | Uji waktu dan galat pernah dijalankan di dua core |
-| P13 | Sedang | Hitung mundur istirahat berganti tepat di batas detik (gambar ulang saat angka detik berubah, bukan hanya tiap `LCD_REFRESH_MS`) | Sekarang angka baru muncul terlambat sampai 0,5 s; lama istirahat sendiri sudah tepat |
+| P5 | Sedang | ▣ **Perilaku tetap:** galat di `REST` membuat percobaan yang sudah sah diulang (`FAULT` → TAHAN → `READY`, nomor percobaan sama). Ditambah catatan di `hgd_galat_…` (Bagian 9.3), tanpa mengubah firmware | Sensor yang galat beberapa detik setelah percobaan membuat data percobaan itu layak diragukan |
+| P6 | Sedang | ▣ `FW_VERSION` di `config.h`, dicetak saat boot dan di perintah `p`; pesan boot "Langkah 10c: ..." diganti | Tahu pasti build mana yang ada di papan |
+| P7 | Sedang | ▣ Saklar `DEBUG_TEST_CMD`: `u`, `r`, `w` dimatikan di build akhir; `t`, `p`, `x`, `s` tetap untuk demo galat. **Nilainya masih 1**; ubah ke 0 setelah X18 dan uji ACK terakhir | Huruf yang tak sengaja terketik di konsol bisa me-reset alat di tengah sesi |
+| P8 | Rendah | ▣ Nomor boot lebih acak (gabungkan `esp_random()` dengan `micros()`) | Dua nomor boot di uji langkah 11 tampak tidak acak |
+| P9 | Rendah | **Tidak dikerjakan, dicatat sebagai batasan alat** (3 Des. 2026): kabel load cell yang putus di tengah percobaan baru tertangkap jendela offset saat tare berikutnya, jadi satu percobaan bisa berisi data salah | HX711 tetap mengirim angka, dan angka salah sulit dibedakan dari genggaman; aturan tambahan berisiko galat palsu |
+| P10 | Rendah | **Tidak dikerjakan, dicatat sebagai batasan alat** (3 Des. 2026): sampel rusak sebelum `HX711_TIMEOUT` (uji X1b) bisa menutup upaya sebagai `EARLY_RELEASE`. Galatnya tetap muncul sesudahnya dan percobaan diulang | Hanya label rekaman yang kurang tepat; aturan tambahan berisiko galat palsu |
+| P11 | - | ✔ Riwayat sesi sebelumnya **tidak ditampilkan di LCD** (3 Des. 2026); perbandingan antarsesi dari CSV | Data sudah tersimpan per sesi di laptop |
+| P12 | Rendah | ✔ Core tidak disamakan (3 Des. 2026); **semua uji akhir memakai build Arduino IDE** (core 3.3.11) | Build yang dikumpulkan adalah build itu |
+| P13 | Sedang | ▣ Hitung mundur istirahat berganti tepat di batas detik (gambar ulang saat angka detik berubah, bukan hanya tiap `LCD_REFRESH_MS`) | Sebelumnya angka baru muncul terlambat sampai 0,5 s; lama istirahat sendiri sudah tepat |
+| P14 | Sedang | ▣ `logger.py`: satu folder CSV per sesi, bukan berkas per hari; kode peserta (Bagian 9.3, 9.4) | Sesi mudah dicari dan jelas saat diunggah ke Colab (usulan tim) |
+| P15 | Sedang | ▣ Judul grafik (`plot_grip.py`, `plot_session.py`) memuat peserta, sesi, boot, tanggal, dan jam | Grafik bisa dikenali tanpa membuka CSV |
+| P16 | Sedang | ▣ Nomor sesi disimpan di flash dan tidak pernah kembali ke 1 (Bagian 5.20) | Nomor sesi di RAM mulai lagi dari 1 tiap alat menyala, jadi satu hari bisa punya beberapa "sesi 1" |
 | LCD | Sedang | Desain ulang teks LCD ([teks-lcd-hgd.md](teks-lcd-hgd.md)), termasuk `--.--` selama tare | Kosmetik; perilaku tidak berubah |
 
 Setelah perubahan: kompilasi di kedua build, uji ulang di papan (sesi penuh dengan `logger.py`, lima skenario galat, E8), lalu catat hasilnya di Bagian 11 dan perbarui [teks-lcd-hgd.md](teks-lcd-hgd.md) bila teks berubah.

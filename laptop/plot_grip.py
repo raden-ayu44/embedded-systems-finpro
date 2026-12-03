@@ -1,4 +1,4 @@
-"""Grafik gaya genggam (HGS) per percobaan dari hgd_genggam_YYYYMMDD.csv.
+"""Grafik gaya genggam (HGS) per percobaan dari hgd_genggam_*.csv.
 
 Satu gambar per percobaan (tiga gambar per sesi), dua panel:
 - atas: seluruh genggaman, tiap sampel HX711 sebagai titik; onset, akhir upaya, ambang 1 kg,
@@ -15,18 +15,20 @@ Skrip menghitung ulang jendela ref dari sampel dan memberi peringatan bila hasil
 dari jendela yang dicatat firmware (penanda M).
 
 Cara pakai di laptop (butuh pandas dan matplotlib):
-    python laptop/plot_grip.py ..\\data\\hgd_genggam_20261025.csv
+    python laptop/plot_grip.py ..\\data\\20261203_1432_sesi012\\hgd_genggam_20261203_1432_sesi012.csv
     python laptop/plot_grip.py ..\\data\\hgd_genggam_20261025.csv --boot 5068 --sesi 3
 
 Cara pakai di Google Colab (pandas dan matplotlib sudah ada):
     1. Sel 1: tempel seluruh isi berkas ini, jalankan (tidak ada keluaran).
     2. Sel 2:
            from google.colab import files
-           up = files.upload()                    # pilih hgd_genggam_YYYYMMDD.csv
+           up = files.upload()                    # pilih hgd_genggam_*.csv
            pngs = plot_trials(list(up)[0])       # atau plot_trials(..., boot="5068", sesi=3)
            for p in pngs: files.download(p)
 
-Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas.
+Judul memuat identitas sesi: kode peserta, nomor sesi, boot, tanggal, dan jam.
+logger.py menulis satu berkas per sesi, jadi boot/sesi hanya perlu untuk CSV lama (satu berkas per
+hari). Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas.
 Nilai kg memakai skala firmware; sebelum kalibrasi itu skala nominal.
 """
 
@@ -71,15 +73,29 @@ def kg2(x):
 
 
 def load(path):
-    # boot dibaca sebagai teks: "5068" dan "29B9" sama-sama ID heksadesimal.
-    df = pd.read_csv(path, dtype={"boot": str})
-    need = {"boot", "sesi", "percobaan", "upaya", "jenis", "ms", "t_onset_s", "kg", "fase", "ref_kg"}
+    # boot dibaca sebagai teks: "5068" dan "29B9" sama-sama ID heksadesimal; peserta juga, supaya
+    # "01" tidak menjadi 1.
+    df = pd.read_csv(path, dtype={"boot": str, "peserta": str})
+    need = {"timestamp", "boot", "sesi", "percobaan", "upaya", "jenis", "ms", "t_onset_s", "kg", "fase", "ref_kg"}
     if not need <= set(df.columns):
-        raise SystemExit(f"{os.path.basename(path)} bukan berkas hgd_genggam_YYYYMMDD.csv "
+        raise SystemExit(f"{os.path.basename(path)} bukan berkas hgd_genggam_*.csv "
                          "(kolom boot/sesi/percobaan/... tidak ada).")
     df = df[df["sesi"].notna()].copy()
     df["sesi"] = df["sesi"].astype(int)
     return df
+
+
+def session_title(df, boot, sesi):
+    """Identitas sesi untuk judul, mis. "Peserta 01 · Sesi 12 · boot 5068 · 3 Des. 2026, 14.32".
+    Jam = data pertama sesi ini di berkas. CSV lama tanpa kolom peserta: bagian itu dilewati."""
+    rows = df[(df["boot"] == boot) & (df["sesi"] == sesi)]
+    months = ["Jan.", "Feb.", "Mar.", "Apr.", "Mei", "Jun.", "Jul.", "Agu.", "Sep.", "Okt.", "Nov.", "Des."]
+    t = pd.to_datetime(rows["timestamp"]).min()
+    parts = [f"Sesi {sesi}", f"boot {boot}", f"{t.day} {months[t.month - 1]} {t.year}, {t:%H.%M}"]
+    who = rows["peserta"].dropna() if "peserta" in rows else []
+    if len(who):
+        parts.insert(0, f"Peserta {who.iloc[0]}")
+    return " · ".join(parts)
 
 
 def pick_trials(df, boot, sesi):
@@ -236,7 +252,7 @@ def plot_trial(df, boot, sesi, p, mk, out):
         txt.set_color(INK)
 
     dt = t.diff().median()
-    ax.set_title(f"Percobaan {p} - sesi {sesi}, boot {boot}", loc="left", fontsize=13, color=INK, pad=24)
+    ax.set_title(f"Percobaan {p} · {session_title(df, boot, sesi)}", loc="left", fontsize=13, color=INK, pad=24)
     ax.text(0, 1.02, f"{len(g)} sampel, selang median {dt * 1000:.0f} ms "
             f"({comma(round(1 / dt, 1))} sampel/s). Skala nominal, belum terkalibrasi. "
             "Kg di CSV dibulatkan 0,01, jadi jendela tepat di batas 0,50 kg bisa berbeda dari LED nyata.",
@@ -304,7 +320,7 @@ def plot_trials(path, boot=None, sesi=None, outdir=None):
 # Di Colab/Jupyter bagian ini dilewati: argumen notebook bukan nama CSV; panggil plot_trials() di sel lain.
 if __name__ == "__main__" and "ipykernel" not in sys.modules:
     ap = argparse.ArgumentParser(description="Grafik gaya genggam per percobaan dari hgd_genggam_*.csv")
-    ap.add_argument("csv", help="berkas hgd_genggam_YYYYMMDD.csv")
+    ap.add_argument("csv", help="berkas hgd_genggam_*.csv")
     ap.add_argument("--boot", help="ID boot, mis. 5068 (lihat kolom boot)")
     ap.add_argument("--sesi", type=int, help="nomor sesi di boot itu")
     ap.add_argument("--outdir", help="folder PNG (bawaan: folder CSV)")

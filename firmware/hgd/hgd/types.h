@@ -85,7 +85,7 @@ struct Trial {
 
 // Satu sesi = 3 percobaan + ringkasan.
 struct Session {
-  uint16_t number;                    // naik 1 tiap sesi baru sejak boot, tidak kembali ke 1
+  uint16_t number;                    // naik 1 tiap sesi baru, juga setelah alat mati (session_no.cpp)
   uint8_t  trialNo;                   // 1..3
   Trial    trials[TRIALS_PER_SESSION];
   float    peak, avg;                 // dihitung sekali di SUMMARY

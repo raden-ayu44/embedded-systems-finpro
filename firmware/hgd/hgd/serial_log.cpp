@@ -50,9 +50,11 @@ static uint8_t checksum(const char* s) {
 static char headType() { return queue[qHead].text[4]; }
 
 void logInit() {
-  // random() di Arduino-ESP32 memakai pembangkit angka acak perangkat keras (esp_random), jadi
-  // tiap boot hampir pasti mendapat nomor lain (peluang sama 1 : 65536).
-  snprintf(bootId, sizeof(bootId), "%04lX", (unsigned long)random(0x10000));
+  // esp_random() = pembangkit angka acak perangkat keras. Tanpa Wi-Fi/Bluetooth aktif angkanya
+  // kurang acak, jadi dicampur (XOR) dengan micros(): lama boot dalam mikrodetik sedikit berbeda
+  // tiap nyala. & 0xFFFF mengambil 16 bit = 4 digit heksadesimal.
+  uint32_t id = (esp_random() ^ micros()) & 0xFFFF;
+  snprintf(bootId, sizeof(bootId), "%04lX", (unsigned long)id);
   Serial.printf("[LOG] boot %s\n", bootId);
 }
 

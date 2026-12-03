@@ -4,6 +4,11 @@
 #pragma once
 #include <Arduino.h>
 
+// ---------------- Versi ----------------
+// Dicetak saat boot dan oleh perintah p, supaya jelas build mana yang ada di papan. Naikkan setiap
+// kali perilaku firmware berubah. 1.0.0 = versi UTS (27 Okt. 2026).
+#define FW_VERSION "1.1.0"
+
 // ---------------- Pin (desain-pcb-hgd.md Bagian 2) ----------------
 const uint8_t PIN_BUTTON = 25;   // tombol ke GND, INPUT_PULLUP, interrupt FALLING
 const uint8_t PIN_LED    = 27;   // LED status D1 lewat R1 220 ohm
@@ -107,6 +112,10 @@ const size_t SERIAL_TX_BUF = 1024;
 // saturasi), u (uji ACK), r (baris rusak), w (uji watchdog); lihat serialCmd() di hgd.ino.
 // 0 = semua perintah itu diabaikan.
 #define DEBUG_CMD 1
+// 1 = perintah khusus pengujian ikut aktif: u (uji ACK), r (baris rusak), w (loop() sengaja macet).
+// Ubah ke 0 untuk build akhir, setelah uji watchdog (X18) dan uji ACK terakhir: huruf w yang tak
+// sengaja terketik di konsol logger.py me-reset alat di tengah sesi. t, p, x, s tetap aktif untuk demo.
+#define DEBUG_TEST_CMD 1
 // 1 = tiap sampel HX711 selama GRIP dikirim sebagai baris G tanpa ACK (rekaman genggaman, langkah
 // 10c). 0 = hanya penanda M per upaya (tetap dengan ACK). Beban serial ~400 byte/s (~3,5 % dari
 // 115200 baud), Bagian 9.6.
