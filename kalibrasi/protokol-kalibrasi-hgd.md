@@ -1,4 +1,4 @@
-# Protokol Kalibrasi Hand Grip Dynamometer (v2)
+# Protokol Kalibrasi Hand Grip Dynamometer (v3)
 
 **Kelompok 01 · embedded system · kalibrasi 0–6 kg**
 
@@ -266,7 +266,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 ## Persiapan sebelum hari kalibrasi
 
 1. **Cetak** Spacer A, Spacer B, dan Clamp_Pad (PLA, **infill 100 %**) dari model Fusion buatan tim, dengan ukuran di bagian "Ukuran bagian cetak dan alasannya". Model "calibration rig" (Gambar 1–7) hanya untuk gambar, bukan untuk dicetak. Kepala flange bolt terukur tinggi 6,3–6,5 mm dan flange Ø12,8–13,0 mm, jadi di kantong sedalam 7 mm kepala tenggelam ±0,5 mm.
-2. **Rakit load cell** dengan **panah stiker di ujung bebas menghadap ke bawah**: Spacer A di muka bawah ujung tetap (sisi kabel, dinding klem kabel di sisi lubang kabel) dan Spacer B di muka atas ujung bebas, masing-masing dengan 2 flange bolt M6 × 25 **tanpa ring** (flange sudah berfungsi sebagai ring; ring 1,3 mm akan mengangkat kepala keluar dari kantong). Kencangkan dengan kunci sok 8 mm yang diameter luarnya kurang dari 13 mm; kunci ring tidak masuk ke kantong. Bawah flange bergerigi halus (gerigi pengunci) dan akan menggigit PLA: kencangkan sampai rapat lalu tambah sekitar seperempat putaran saja, jangan sekuat mungkin, dan jangan bongkar-pasang berulang kali di lubang yang sama. Kabel diikat ke klem kabel Spacer A dengan zip tie.
+2. **Rakit load cell** dengan **panah stiker di ujung bebas menghadap ke bawah**: Spacer A di muka bawah ujung tetap (sisi kabel, dinding klem kabel di sisi lubang kabel) dan Spacer B di muka atas ujung bebas, masing-masing dengan 2 flange bolt M6 × 25 **tanpa ring** (flange sudah berfungsi sebagai ring; ring 1,3 mm akan mengangkat kepala keluar dari kantong). Kencangkan dengan kunci sok 8 mm yang diameter luarnya kurang dari 13 mm; kunci ring tidak masuk ke kantong. Bawah flange bergerigi halus (gerigi pengunci) dan akan menggigit PLA: kencangkan sampai rapat lalu tambah sekitar seperempat putaran saja, jangan sekuat mungkin, dan jangan bongkar-pasang berulang kali di lubang yang sama. Kabel diikat ke klem kabel Spacer A dengan zip tie. Bila lubang zip tie tertutup support cetak (cetakan kami, 2 Des. 2026), zip tie dilewati: letakkan kabel di takik klem, atur posisinya supaya tidak tertarik, dan jangan geser load cell, kabel, atau housing elektronik selama pengukuran.
 3. **Timbang setiap dumbbell sendiri-sendiri** di timbangan dapur (resolusi 1 g), lalu catat massa sebenarnya di **Laporan Kalibrasi Tabel 7**. Label massa biasanya meleset beberapa persen. Massa gabungan (misalnya 2 + 3) adalah jumlah massa masing-masing, jadi tidak perlu ditimbang bersama.
 4. **Timbang wadah beban** (tas + karabiner + sling) dan Spacer B dengan dua bautnya, lalu catat di Tabel 7. Angka ini hanya untuk dokumentasi; beratnya hilang saat dinolkan.
 5. **Ukur klem C**: dalam leher (harus lebih dari 30 mm) dan bukaan maksimal (harus lebih dari tebal daun meja + 38,5 mm, yaitu load cell 21,5 + Spacer A 14 + Clamp_Pad 3). Klem kami: dalam leher 34,5 mm, bukaan 103,2 mm, jadi daun meja paling tebal ±64 mm.
@@ -281,7 +281,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 | 1 | Load cell CZL 601 80 kg + HX711 + ESP32 + kabel USB + laptop | alat yang dikalibrasi, pembacaan lewat Serial Monitor |
 | 2 | Spacer A, Spacer B, Clamp_Pad (PLA) | ganjal ujung tetap, bantalan ujung bebas, pelindung di bawah rahang klem |
 | 3 | Flange bolt M6 × 25 (4 buah), tanpa ring, + kunci sok 8 mm | mengikat spacer ke load cell |
-| 4 | Zip tie 2,5 × 100 mm | klem kabel di Spacer A |
+| 4 | Zip tie 2,5 × 100 mm | klem kabel di Spacer A (dilewati bila lubangnya tertutup support cetak) |
 | 5 | Klem C (1 dipakai, 1 cadangan) | menjepit ujung tetap ke meja |
 | 6 | Dumbbell 1, 2, 3 kg (sudah ditimbang) | beban kalibrasi |
 | 7 | Sling nylon jahit 17 mm, 60 cm (dipendekkan dengan simpul hidup menjadi lingkaran ±40 cm), karabiner oval berkunci 105 × 53 mm, tote bag kain (disediakan, dipinjam dari anggota tim) | wadah beban gantung (sling disampirkan di alur Spacer B, kedua telinga masuk karabiner) |
@@ -294,7 +294,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 > **Keselamatan**
 > - Load cell berkapasitas 80 kg; batas beban berlebih yang dianggap aman di dokumen ini 120 % kapasitas (96 kgf). **Batas tekan telapak 40 kg**, ditentukan oleh Spacer A (PLA), bukan oleh load cell: di atas ±43 kg faktor keamanan PLA turun di bawah 3 (pers. 9). Selalu sambil **duduk, satu tangan**, berhenti di 40 kg, jangan menumpukan berat badan. Posisi tubuh mengubah hasil (coba awal satu anggota: ±15 kg berdiri membungkuk, ±20 kg duduk), jadi semua tekan telapak dilakukan dalam posisi duduk yang sama.
 > - **Kenyamanan telapak belum diuji.** Saat UTS, menekan load cell telanjang membuat telapak sedikit memar. Tekan Spacer B (PLA) belum pernah dicoba, jadi mulai dengan tekanan ringan dan naikkan bertahap. Berhenti bila terasa sakit; jangan memaksakan angka tinggi.
-> - **Panah stiker harus menghadap ke bawah.** Bila terbalik, bacaan negatif dan firmware utama terus menolkan ulang (penjaga nol), jadi alat tidak pernah memulai percobaan.
+> - **Panah stiker harus menghadap ke bawah.** Ini arah pasang dari pabrik dan menentukan bagian mana yang melentur. Tanda bacaan tidak ditentukan panah saja: untuk unit dan kabel kami, dengan panah ke bawah dan ujung kabel diklem, tekanan dari atas membuat hitungan HX711 **turun** (dicek 2 Des. 2026). Karena itu faktor skala di firmware bertanda minus. Bila firmware utama membaca tekanan sebagai kg negatif, penjaga nol menolkan ulang terus dan alat tidak pernah memulai percobaan: periksa tanda faktor skala, bukan kabel.
 > - Jangan menekan atau menjepit **bagian tengah load cell**. Strain gauge ada di bawah lapisan lunak di tengah.
 > - Jangan menjepit kabel load cell dengan klem.
 > - **Jangan pakai baut lebih panjang dari 25 mm dan jangan menambah ring.** Ujung baut hanya 3,5 mm dari muka seberang load cell; baut yang lebih panjang bisa mentok dan merusak ulir.
@@ -361,21 +361,45 @@ Kalibrasi memakai sketsa `firmware/sketches/uji_hx711/uji_hx711.ino`, bukan firm
 
 ## Langkah Terpandu 4: Seri naik dan turun
 
-Gantung tas kosong, tunggu diam, lalu catat **nol awal (R0) tiga kali**.
+**Arti naik dan turun.** Setiap massa diukur dua kali, dari dua arah:
 
-| Titik | Isi wadah | Massa yang dicatat |
-|---|---|---|
-| 0 | kosong | 0 |
-| 1 | 1 kg | m₁ |
-| 2 | 2 kg | m₂ |
-| 3 | 3 kg | m₃ |
-| 4 | 3 kg + 1 kg | m₃ + m₁ |
-| 5 | 3 kg + 2 kg | m₃ + m₂ |
-| 6 (opsional) | 3 + 2 + 1 kg | m₁ + m₂ + m₃ |
+- **Naik:** dari ringan ke berat: kosong → 1 → 2 → 3 → 4 → 5 kg.
+- **Turun:** kembali dari berat ke ringan: 5 → 4 → 3 → 2 → 1 kg → kosong.
 
-1. **Naik:** isi wadah sesuai tabel dari titik 1 sampai titik terakhir. Dumbbell terberat selalu di bawah. Catat setiap titik.
-2. **Turun:** keluarkan beban dengan urutan terbalik, lalu catat lagi di setiap titik sampai wadah kosong (**R-akhir**).
-3. Ulangi seri naik dan turun **dua kali**.
+Di setiap titik: tunggu **10 detik** sampai tas diam, ketik `k`, lalu tulis angkanya di **Laporan Kalibrasi Tabel 9**.
+
+**Yang dikerjakan pada tas (satu seri)**
+
+Dumbbell yang ada hanya 1, 2, dan 3 kg, jadi beberapa titik berarti **menukar** dumbbell, bukan hanya menambah. Dumbbell terberat selalu di bawah.
+
+| Arah | Titik | Yang dikerjakan | Isi tas | Massa yang dicatat |
+|---|---|---|---|---|
+| Awal | R0 | gantung tas kosong, baca **tiga kali** | kosong | 0 |
+| **Naik** | 1 | masukkan 1 kg | 1 | m₁ |
+| | 2 | keluarkan 1 kg, masukkan 2 kg | 2 | m₂ |
+| | 3 | keluarkan 2 kg, masukkan 3 kg | 3 | m₃ |
+| | 4 | tambahkan 1 kg di atas 3 kg | 3 + 1 | m₃ + m₁ |
+| | 5 | keluarkan 1 kg, masukkan 2 kg | 3 + 2 | m₃ + m₂ |
+| **Turun** | 4 | keluarkan 2 kg, masukkan 1 kg | 3 + 1 | m₃ + m₁ |
+| | 3 | keluarkan 1 kg | 3 | m₃ |
+| | 2 | keluarkan 3 kg, masukkan 2 kg | 2 | m₂ |
+| | 1 | keluarkan 2 kg, masukkan 1 kg | 1 | m₁ |
+| Akhir | R-akhir | keluarkan 1 kg, baca tas kosong | kosong | 0 |
+
+1. Titik teratas dibaca **sekali** per seri (di arah naik). Kolom Turun untuk titik itu diisi "–".
+2. **Titik 6 (opsional):** setelah titik 5 naik, tambahkan 1 kg (isi 3 + 2 + 1, massa m₁ + m₂ + m₃) dan baca. Turun lalu dimulai dari titik 5: keluarkan 1 kg dan baca.
+3. Kerjakan **dua seri**. Seri kedua dimulai lagi dari R0 (tiga kali). Hasilnya empat kolom di Tabel 9: Naik 1, Turun 1, Naik 2, Turun 2.
+
+**Kenapa dua arah dan dua seri.** Setiap massa terbaca empat kali, dan perbandingannya menjawab tiga pertanyaan:
+
+1. **Naik lawan turun di massa yang sama (histeresis).** Logam load cell bisa "ingat" apakah beban datang dari bawah atau dari atas, jadi bacaan turun bisa sedikit berbeda dari bacaan naik. Selisihnya seharusnya hanya puluhan hitungan (beberapa gram). Selisih ribuan hitungan berarti ada yang bergeser: klem, sling, atau dumbbell yang salah.
+2. **R0 lawan R-akhir (drift).** Tas kosong di awal dan di akhir, jadi bacaannya harus sama. Bila R-akhir bergeser, nol bergeser selama seri: load cell belum cukup panas, atau PLA di bawah klem ambles pelan-pelan.
+3. **Seri 1 lawan seri 2 (keterulangan).** Massa yang sama di seri lain harus memberi angka yang sama.
+
+Faktor skala dihitung dari semua titik sekaligus: satu garis lurus hitungan terhadap kg (Pengolahan data).
+
+> [!NOTE]
+> Karena ada penukaran dumbbell, seri naik tidak benar-benar naik terus. Dari titik 1 ke titik 2, misalnya, tas sempat kosong saat 1 kg dikeluarkan, baru kemudian naik ke 2 kg. Uji histeresis baku hanya menambah beban saat naik dan hanya mengurangi saat turun, jadi selisih naik-turun di sini adalah **perkiraan** histeresis. Pengaruhnya kecil karena beban paling besar 6 kg (7,5 % kapasitas), tetapi ditulis di Batasan.
 
 **Mengisi Tabel 9 di Laporan Kalibrasi**
 
@@ -435,7 +459,7 @@ Kalibrasi hanya sampai 6 kg, sedangkan tekan telapak dipakai sampai ±20 kg atau
 ## Pengolahan data
 
 1. Untuk setiap titik, kurangi bacaan dengan R0.
-2. Buat grafik hitungan (sumbu y) terhadap massa (sumbu x), lalu cocokkan garis lurus (regresi linier). **Kemiringan garis = faktor skala** (hitungan per kg). Bila kemiringannya negatif, pakai nilai negatif.
+2. Buat grafik hitungan (sumbu y) terhadap massa (sumbu x), lalu cocokkan garis lurus (regresi linier). **Kemiringan garis = faktor skala** (hitungan per kg). Bila kemiringannya negatif, pakai nilai negatif. Untuk unit kami kemiringannya diharapkan **negatif** (hitungan turun saat beban bertambah, dicek 2 Des. 2026).
 3. Hitung R² dan **galat di setiap titik** (selisih titik terhadap garis, dalam kg).
 4. Histeresis: selisih terbesar antara bacaan naik dan turun di massa yang sama.
 5. Drift: selisih R0 dan R-akhir.
@@ -455,6 +479,7 @@ Satuan: alat menampilkan kilogram-gaya. Karena acuannya massa yang ditimbang, fa
 ## Batasan yang wajib ditulis
 
 - Kalibrasi hanya 0–6 kg (±7 % dari kapasitas 80 kg). Di atasnya, angka alat adalah perpanjangan garis; cek timbangan badan hanya memeriksa, tidak mengkalibrasi. Tekan telapak dipakai sampai ±20 kg atau lebih, jadi sebagian besar bacaan saat UAS ada di daerah perpanjangan ini.
+- Seri naik memakai penukaran dumbbell (tas sempat lebih ringan sebelum titik berikutnya), jadi selisih naik-turun hanya perkiraan histeresis.
 - Massa acuan berasal dari timbangan dapur; ketelitiannya membatasi ketelitian kalibrasi.
 - Beban kalibrasi bekerja di satu titik (tengah Spacer B); telapak nyata menekan bidang yang lebih lebar dan bisa meleset.
 - Batas tekan telapak ditentukan oleh uji kertas (klem C) dan oleh Spacer A (40 kg, pers. 9), bukan oleh load cell.
