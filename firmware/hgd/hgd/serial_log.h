@@ -6,8 +6,8 @@
 // - seq  = nomor urut baris sejak boot (1, 2, 3, ...); logger.py membalas "ACK,<seq>" / "NAK,<seq>".
 //          seq 0 = baris tanpa ACK (baris G).
 // - boot = 4 digit heksadesimal acak yang dipilih sekali saat ESP32 menyala (langkah 10c). Setelah
-//          reset, seq dan nomor sesi mulai lagi dari 1, jadi baris sesudah reset bisa sama persis
-//          dengan baris sebelum reset. Tanpa boot, logger.py mengira baris itu kiriman ulang
+//          reset, seq dan nomor upaya mulai lagi dari 1 (nomor sesi tidak, lihat session_no.h), jadi
+//          baris sesudah reset bisa mirip dengan baris sebelum reset. Tanpa boot, logger.py mengira baris itu kiriman ulang
 //          (duplikat): membalas ACK tetapi TIDAK menulisnya. Dengan boot, keduanya berbeda.
 // - checksum = XOR semua byte dari 'H' sampai tepat sebelum '*', dua digit heksadesimal huruf besar.
 //

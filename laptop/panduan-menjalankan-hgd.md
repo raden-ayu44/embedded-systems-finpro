@@ -3,7 +3,7 @@ title: Panduan Menjalankan Purwarupa - Hand Grip Dynamometer
 
 ---
 
-# Panduan Menjalankan Purwarupa - Hand Grip Dynamometer (v2)
+# Panduan Menjalankan Purwarupa - Hand Grip Dynamometer (v3)
 **Proyek akhir - embedded system**
 
 Dari nol sampai satu sesi tercatat di CSV, di laptop Windows mana pun: pasang perangkat lunak, flash firmware, jalankan `logger.py`, uji bench satu sesi, dan buka hasilnya. Ditulis dari uji bench resmi v1 (pra-kalibrasi) 24 Okt. 2026 dan masalah yang ditemui saat menyiapkannya. Isi teknis firmware dan logger ada di [alur-program-hgd.md](../firmware/alur-program-hgd.md); di sini hanya cara menjalankannya.
@@ -87,10 +87,13 @@ Dengan Python PlatformIO (Bagian 2):
 ```
 Tekan **↑** di terminal untuk memanggil perintah yang sama lagi.
 
+- **Kode peserta** ditanyakan lebih dulu: ketik angka (mis. `01`), lalu Enter. Enter saja = kosong (uji bench). Pakai kode, **jangan nama**; daftar kode dan nama disimpan tim sendiri. Tanpa ditanya: tambahkan `--peserta 01`.
 - Harus muncul `[logger] port COM3 terbuka (115200 baud), CSV di ...`.
 - **Beberapa baris `[INFO] loop terlama ...` sekaligus di awal itu normal**: isi buffer chip USB selama logger tertutup. Setelah habis, satu baris tiap 5 s.
-- Tekan **p** (tanpa Enter): harus muncul `[CMD] p: boot=XXXX ... kg=+0.00x state=READY`. Itu bukti tombol diteruskan dan papan menjawab.
+- Tekan **p** (tanpa Enter): harus muncul `[CMD] p: v1.1.0 boot=XXXX ... kg=+0.00x state=READY`. Itu bukti tombol diteruskan dan papan menjawab.
 - Membuka atau menutup `logger.py` **tidak me-reset** papan. Bila kabel USB tercabut, `logger.py` menunggu dan tersambung lagi sendiri.
+- **Ganti peserta:** setelah sesi tersimpan, tekan **n**, ketik kode, Enter. Bila sesi sudah punya data, kode baru berlaku mulai sesi berikutnya.
+- Tiap sesi baru diberi garis `========== SESI 12 | peserta 01 ==========`. Nomor sesi naik terus, juga setelah alat dimatikan.
 - Berhenti: **Ctrl + C**. Baris terakhir harus diakhiri `rekaman hilang: 0 upaya, 0 baris G`.
 
 ## 7. Uji bench satu sesi
@@ -112,16 +115,24 @@ Hasil uji bench resmi v1 (pra-kalibrasi, 24 Okt. 2026, sebelum C3/C4 dipindah ke
 
 ## 8. Membuka CSV
 
-Berkas di folder `data` (satu set per hari): `hgd_YYYYMMDD.csv` (hasil T dan ringkasan S), `hgd_galat_YYYYMMDD.csv` (galat), `hgd_genggam_YYYYMMDD.csv` (tiap sampel genggaman + penanda per upaya). Sesi terbaru ada di **akhir** berkas.
+Satu folder per sesi di folder `data`, mis. `20261203_1432_sesi012` (tanggal, jam, nomor sesi):
 
-- **Hentikan `logger.py` dulu** sebelum membuka di Excel: Excel mengunci berkas, dan logger yang berjalan tidak bisa menulis (uji X14, X16).
+| Berkas | Isi |
+|---|---|
+| `hgd_hasil_20261203_1432_sesi012.csv` | hasil tiga percobaan (T) dan ringkasan (S) |
+| `hgd_genggam_20261203_1432_sesi012.csv` | tiap sampel genggaman + penanda per upaya; dipakai untuk grafik |
+| `hgd_galat_20261203_1432_sesi012.csv` | galat; hanya ada bila terjadi galat. Kolom `catatan` menyebut percobaan yang diulang karena galat saat istirahat |
+
+CSV sebelum 3 Des. 2026 masih satu set per hari (`hgd_YYYYMMDD.csv` dan seterusnya).
+
+- **Jangan buka CSV sesi yang sedang berjalan di Excel:** Excel mengunci berkas, dan logger tidak bisa menulis (uji X14, X16). Sesi yang sudah tersimpan boleh dibuka.
 - **Lihat saja:** buka di VS Code (**File → Open File…**); tidak mengunci berkas.
 - **Excel:** jangan klik dua kali bila Windows memakai pengaturan angka Indonesia (pemisah `;`, desimal `,`): semua kolom masuk satu kolom atau 2.89 terbaca salah. Pakai **Data → From Text/CSV**, delimiter **Comma**, File Origin **65001: Unicode (UTF-8)**; bila angka masih salah: **Transform Data → Change Type → Using Locale… → Decimal, English (United States)**. Simpan salinan sebagai `.xlsx` dengan nama baru; jangan menimpa `.csv`. Tutup Excel sebelum menjalankan logger lagi.
 - Berkas genggaman besar: **Data → Filter** pada kolom `jenis` (`G` = sampel, `M` = penanda per upaya).
 
 ## 9. Grafik genggaman (`plot_grip.py`, `plot_session.py`)
 
-Sumber: `hgd_genggam_YYYYMMDD.csv`. Butuh **pandas** dan **matplotlib**. Tiap sampel HX711 (≈ 85 ms) digambar sebagai titik; PNG ditulis di samping CSV.
+Sumber: `hgd_genggam_….csv` dari folder sesi. Judul tiap grafik memuat identitas sesi, mis. "Peserta 01 · Sesi 12 · boot 5068 · 3 Des. 2026, 14.32". Butuh **pandas** dan **matplotlib**. Tiap sampel HX711 (≈ 85 ms) digambar sebagai titik; PNG ditulis di samping CSV.
 
 | Skrip | Gambar | Isi |
 |---|---|---|
@@ -135,20 +146,20 @@ Aturan jendela yang digambar sama dengan firmware: jendela = 5 sampel terakhir s
 2. Sel berikutnya:
    ```python
    from google.colab import files
-   up = files.upload()                       # pilih hgd_genggam_YYYYMMDD.csv
+   up = files.upload()                       # pilih hgd_genggam_..._sesi012.csv
    csv = list(up)[0]
    pngs = plot_trials(csv)                  # tiga gambar per percobaan (plot_grip.py)
    pngs += plot_overview(csv)                # dua gambar sesi (plot_session.py)
    for p in pngs: files.download(p)
    ```
-   Sesi tertentu: `plot_trials(csv, boot="5068", sesi=3)`, sama untuk `plot_overview`.
+   CSV lama (satu berkas per hari), sesi tertentu: `plot_trials(csv, boot="5068", sesi=3)`, sama untuk `plot_overview`.
 
 **Laptop** (Python dengan pandas dan matplotlib; Python PlatformIO tidak membawanya):
 ```powershell
-python laptop\plot_grip.py ..\data\hgd_genggam_20261025.csv --boot 5068 --sesi 3
-python laptop\plot_session.py ..\data\hgd_genggam_20261025.csv --boot 5068 --sesi 3
+python laptop\plot_grip.py ..\data\20261203_1432_sesi012\hgd_genggam_20261203_1432_sesi012.csv
+python laptop\plot_session.py ..\data\20261203_1432_sesi012\hgd_genggam_20261203_1432_sesi012.csv
 ```
 
-- Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas. Boot dan sesi tiap baris ada di kolom `boot` dan `sesi`.
+- CSV lama: tambahkan `--boot 5068 --sesi 3`. Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas. Boot dan sesi tiap baris ada di kolom `boot` dan `sesi`.
 - Tiap percobaan memakai upaya terakhirnya yang punya ref; upaya yang berakhir galat atau dilepas terlalu awal tidak digambar.
 - Grafik dimulai 1 s sebelum onset; masa menunggu sebelumnya datar di 0.

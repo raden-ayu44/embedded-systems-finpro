@@ -23,6 +23,7 @@
 #include "led.h"
 #include "fault.h"
 #include "serial_log.h"
+#include "session_no.h"
 
 // ---------------- Data state machine (semua statis, tanpa malloc) ----------------
 static State     state = READY;
@@ -40,6 +41,14 @@ static uint32_t restElapsedMs() {
   if (restPaused) return restDoneMs;
   return restDoneMs + (millis() - restStartMs);
 }
+// Sisa istirahat dalam detik, dibulatkan ke atas (59,2 s -> 60, 0,4 s -> 1). Dipakai layar dan
+// handleRest(), supaya keduanya selalu memakai angka yang sama.
+static uint32_t restLeftS() {
+  uint32_t elapsed = restElapsedMs();
+  uint32_t total = REST_S * 1000UL;
+  return (elapsed >= total) ? 0 : (total - elapsed + 999) / 1000;
+}
+static uint32_t  restShownS = 0;           // angka hitung mundur yang terakhir diminta tampil
 static uint32_t  gripStartMs = 0;          // millis() saat onset (fase 2 mulai, timer 3-5 s)
 static uint32_t  gripDurMs = 0;            // lama fase 2 saat keluar GRIP
 static GripExit  gripExit = EXIT_NONE;     // jalur keluar GRIP terakhir
@@ -166,12 +175,11 @@ static bool inTrialCycle(State s) {
   return s == READY || s == GRIP || s == COMPUTE || s == REST;
 }
 
-// Sesi baru (Bagian 5.20): simpan nomor lama, kosongkan struct, pasang nomor lama + 1.
-// Nomor sesi tidak pernah kembali ke 1 selama alat menyala.
+// Sesi baru (Bagian 5.20): kosongkan struct, lalu ambil nomor berikutnya dari flash.
+// Nomor sesi tidak pernah kembali ke 1, juga setelah alat mati (session_no.cpp).
 static void fsmNewSession() {
-  uint16_t nextNumber = session.number + 1;
   memset(&session, 0, sizeof(session));
-  session.number = nextNumber;
+  session.number = sessionNoNext();
   session.trialNo = 1;
   session.t0Ms = millis();
   Serial.printf("[FSM] sesi %u\n", session.number);
@@ -504,6 +512,7 @@ static State handleRest(Press press) {
         ledSteady(false);
         restCounting = true;
         restStartMs = millis();
+        restShownS = restLeftS();
         displayRequest();
         Serial.printf("[REST] dilepas, istirahat %lu s\n", (unsigned long)REST_S);
       }
@@ -528,6 +537,11 @@ static State handleRest(Press press) {
       buttonReset();                        // sub-fase 2 menunggu tombol: tekanan lama dibuang
       displayRequest();
       Serial.println("[REST] istirahat selesai");
+    } else if (restLeftS() != restShownS) {
+      // Angka detik berubah: minta gambar ulang SEKARANG. Tanpa ini angka baru menunggu jadwal
+      // LCD_REFRESH_MS dan bisa tampil terlambat sampai 0,5 s. Tetap satu permintaan per detik.
+      restShownS = restLeftS();
+      displayRequest();
     }
     return REST;
   }
@@ -652,13 +666,9 @@ static void drawScreen() {
         // "Lepas genggaman" tidak dipakai karena di SIAP artinya lain (alat masih ditekan).
         snprintf(l1, sizeof(l1), "Lepas>ringkasan");
       } else if (restPhase == RELEASE_REST) {
-        // Sebelum dilepas: angka tetap REST_S. Setelah dilepas (langkah 7): sisa detik, dibulatkan
-        // ke atas (59,2 s tampil "60s", 0,4 s tampil " 1s"), digambar ulang tiap LCD_REFRESH_MS.
-        // Saat dijeda angkanya berhenti (restElapsedMs() tidak bertambah).
-        uint32_t elapsed = restElapsedMs();
-        uint32_t total = REST_S * 1000UL;
-        uint32_t leftS = (elapsed >= total) ? 0 : (total - elapsed + 999) / 1000;
-        snprintf(l1, sizeof(l1), "Lepas>Rest %2lus", (unsigned long)leftS);
+        // Sebelum dilepas: angka tetap REST_S. Setelah dilepas: sisa detik; handleRest() meminta
+        // gambar ulang tepat saat angkanya berubah. Saat dijeda angkanya berhenti.
+        snprintf(l1, sizeof(l1), "Lepas>Rest %2lus", (unsigned long)restLeftS());
       } else {
         snprintf(l1, sizeof(l1), "%s",
                  session.trialNo < TRIALS_PER_SESSION ? "NEXT > lanjut" : "NEXT > ringkasan");
@@ -710,7 +720,7 @@ static void drawScreen() {
 // ---------------- Titik masuk ----------------
 void fsmInit() {
   memset(&session, 0, sizeof(session));
-  fsmNewSession();          // sesi 1
+  fsmNewSession();          // tiap nyala = sesi baru, nomor melanjutkan yang terakhir
   restartPending = true;    // nyala pertama = restart: READY dengan kedip
   state = READY;
   Serial.println("[FSM] mulai -> READY");
