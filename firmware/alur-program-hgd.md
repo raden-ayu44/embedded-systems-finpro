@@ -3,7 +3,7 @@ title: Alur Program - Hand Grip Dynamometer
 
 ---
 
-# Alur Program - Hand Grip Dynamometer (v7)
+# Alur Program - Hand Grip Dynamometer (v8)
 **Proyek akhir - embedded system**
 
 > **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir direncanakan di Bagian 19 dan belum dikode**: selama butir di Bagian 19 belum bertanda ✔, perilaku firmware tetap seperti yang ditulis di Bagian 1-13. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
@@ -663,6 +663,7 @@ offset = rata-rata T_TARE_SAMPEL pembacaan saat beban nol (tiap masuk SIAP)
 skala  = counts per kg dari regresi kalibrasi
 ```
 - Nilai awal `skala` = 53.687 counts/kg: sinyal skala penuh 2,0 mV/V × V_eksitasi untuk 80 kg, gain 128, rentang ADC 2²⁴ counts pada AVDD. Karena rasiometrik (E+ = AVDD), nilainya sama pada 3,3 V dan 5 V.
+- **Tanda `skala` (v8, 2 Des. 2026):** pada susunan tekan telapak (ujung kabel diklem, panah stiker di ujung bebas ke bawah) tekanan dari atas membuat hitungan HX711 **turun**, jadi kg = (raw − offset) / skala akan negatif bila skala positif. Penjaga nol lalu menolkan ulang terus. Karena itu `SCALE_COUNTS_PER_KG` = **−53 687** (besar nominal, tanda minus). Hasil kalibrasi dipakai dengan tandanya (kemiringan negatif → nilai negatif).
 - Resolusi: 1 kg ≈ 53.687 counts, jadi 1 count ≈ 0,019 g. Resolusi nyata dibatasi noise, bukan LSB.
 - Satuan Newton: `N = kg × 9,80665`, ditampilkan bila layar mengizinkan.
 
@@ -1294,7 +1295,7 @@ Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa 
 
 | Kode | Prioritas | Rencana | Alasan |
 |------|-----------|---------|--------|
-| P1 | Tinggi | Ganti `SCALE_COUNTS_PER_KG` (53 687, nilai nominal dari datasheet) dengan hasil regresi kalibrasi ≥ 5 titik ([protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md), Bagian 8) | Semua nilai kg sampai sekarang belum terkalibrasi |
+| P1 | Tinggi | Ganti `SCALE_COUNTS_PER_KG` (−53 687: besar nominal dari datasheet, tanda minus sejak 2 Des. 2026, Bagian 8) dengan hasil regresi kalibrasi ≥ 5 titik ([protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md), Bagian 8) | Semua nilai kg sampai sekarang belum terkalibrasi |
 | P2 | Tinggi | Ukur ulang `OFFSET_EXPECTED` dan `OFFSET_WINDOW` setelah housing grip dirakit; ulang E1 untuk `THRESHOLD_ONSET_KG` | Pelat dan baut menggeser offset jembatan; jendela lama bisa memicu `READING_INVALID` palsu |
 | P3 | Sedang | Perintah serial `k` untuk kalibrasi (cetak rata-rata sampel raw per beban): tambahkan atau hapus dari dokumen | Disebut di komentar `config.h`, belum pernah dikode |
 | P4 | Sedang | Jalankan E2 (`THRESHOLD_STABLE_KG`), E4 (`HOLD_MS`), E6 (tarik kabel load cell) di housing, lalu sesuaikan konstanta | Masih nilai awal |

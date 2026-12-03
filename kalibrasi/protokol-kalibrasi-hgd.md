@@ -1,4 +1,4 @@
-# Protokol Kalibrasi Hand Grip Dynamometer (v2)
+# Protokol Kalibrasi Hand Grip Dynamometer (v3)
 
 **Kelompok 01 · embedded system · kalibrasi 0–6 kg**
 
@@ -294,7 +294,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 > **Keselamatan**
 > - Load cell berkapasitas 80 kg; batas beban berlebih yang dianggap aman di dokumen ini 120 % kapasitas (96 kgf). **Batas tekan telapak 40 kg**, ditentukan oleh Spacer A (PLA), bukan oleh load cell: di atas ±43 kg faktor keamanan PLA turun di bawah 3 (pers. 9). Selalu sambil **duduk, satu tangan**, berhenti di 40 kg, jangan menumpukan berat badan. Posisi tubuh mengubah hasil (coba awal satu anggota: ±15 kg berdiri membungkuk, ±20 kg duduk), jadi semua tekan telapak dilakukan dalam posisi duduk yang sama.
 > - **Kenyamanan telapak belum diuji.** Saat UTS, menekan load cell telanjang membuat telapak sedikit memar. Tekan Spacer B (PLA) belum pernah dicoba, jadi mulai dengan tekanan ringan dan naikkan bertahap. Berhenti bila terasa sakit; jangan memaksakan angka tinggi.
-> - **Panah stiker harus menghadap ke bawah.** Bila terbalik, bacaan negatif dan firmware utama terus menolkan ulang (penjaga nol), jadi alat tidak pernah memulai percobaan.
+> - **Panah stiker harus menghadap ke bawah.** Ini arah pasang dari pabrik dan menentukan bagian mana yang melentur. Tanda bacaan tidak ditentukan panah saja: untuk unit dan kabel kami, dengan panah ke bawah dan ujung kabel diklem, tekanan dari atas membuat hitungan HX711 **turun** (dicek 2 Des. 2026). Karena itu faktor skala di firmware bertanda minus. Bila firmware utama membaca tekanan sebagai kg negatif, penjaga nol menolkan ulang terus dan alat tidak pernah memulai percobaan: periksa tanda faktor skala, bukan kabel.
 > - Jangan menekan atau menjepit **bagian tengah load cell**. Strain gauge ada di bawah lapisan lunak di tengah.
 > - Jangan menjepit kabel load cell dengan klem.
 > - **Jangan pakai baut lebih panjang dari 25 mm dan jangan menambah ring.** Ujung baut hanya 3,5 mm dari muka seberang load cell; baut yang lebih panjang bisa mentok dan merusak ulir.
@@ -459,7 +459,7 @@ Kalibrasi hanya sampai 6 kg, sedangkan tekan telapak dipakai sampai ±20 kg atau
 ## Pengolahan data
 
 1. Untuk setiap titik, kurangi bacaan dengan R0.
-2. Buat grafik hitungan (sumbu y) terhadap massa (sumbu x), lalu cocokkan garis lurus (regresi linier). **Kemiringan garis = faktor skala** (hitungan per kg). Bila kemiringannya negatif, pakai nilai negatif.
+2. Buat grafik hitungan (sumbu y) terhadap massa (sumbu x), lalu cocokkan garis lurus (regresi linier). **Kemiringan garis = faktor skala** (hitungan per kg). Bila kemiringannya negatif, pakai nilai negatif. Untuk unit kami kemiringannya diharapkan **negatif** (hitungan turun saat beban bertambah, dicek 2 Des. 2026).
 3. Hitung R² dan **galat di setiap titik** (selisih titik terhadap garis, dalam kg).
 4. Histeresis: selisih terbesar antara bacaan naik dan turun di massa yang sama.
 5. Drift: selisih R0 dan R-akhir.
