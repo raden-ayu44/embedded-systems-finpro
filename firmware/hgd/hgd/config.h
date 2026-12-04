@@ -7,7 +7,7 @@
 // ---------------- Versi ----------------
 // Dicetak saat boot dan oleh perintah p, supaya jelas build mana yang ada di papan. Naikkan setiap
 // kali perilaku firmware berubah. 1.0.0 = versi UTS (27 Okt. 2026).
-#define FW_VERSION "1.1.0"
+#define FW_VERSION "1.2.0"
 
 // ---------------- Pin (desain-pcb-hgd.md Bagian 2) ----------------
 const uint8_t PIN_BUTTON = 25;   // tombol ke GND, INPUT_PULLUP, interrupt FALLING
@@ -41,7 +41,7 @@ const float    THRESHOLD_STABLE_KG = 0.5f;     // E2: selisih maks-min buffer un
 const uint8_t  BUF_SIZE            = 5;        // sampel buffer plateau
 const uint8_t  TARE_SAMPLES        = 10;       // tare = rata-rata 10 sampel (~1 s pada 10 SPS)
 // Sebaran (maks - min) 10 sampel tare lebih dari ini = alat tersentuh/bergerak saat tare:
-// tare diulang otomatis. 400 counts ~ 7 g. Sebaran normal terukur 48-136 counts, sampai 192 tepat
+// tare diulang otomatis. 400 counts ~ 9 g (skala kalibrasi). Sebaran normal terukur 48-136 counts, sampai 192 tepat
 // setelah percobaan (langkah 3-7). Langkah 8: diturunkan dari 1000 karena tare bersebaran 585 counts
 // (tangan masih dekat alat) lolos dan menggeser nol ~0,05 kg.
 const int32_t  TARE_MAX_SPREAD     = 400;
@@ -50,9 +50,10 @@ const int32_t  TARE_MAX_SPREAD     = 400;
 const uint8_t  BOOT_SKIP_SAMPLES   = 5;
 // Jendela offset tare (langkah 8c): |offset - OFFSET_EXPECTED| > OFFSET_WINDOW = READING_INVALID
 // (load cell tidak terhubung dengan benar). KEDUANYA KHUSUS UNIT INI (ketidakseimbangan jembatan
-// CZL 601 yang terpasang, terukur -38700 s.d. -40800 counts) dan harus diukur ulang saat kalibrasi
-// atau bila load cell, kabel, atau HX711 diganti. Dengan E- terputus offset terukur ~+500.
-const int32_t  OFFSET_EXPECTED     = -39000;
+// CZL 601 yang terpasang) dan harus diukur ulang bila load cell, kabel, HX711, atau spacer diganti.
+// Terukur -43708 pada susunan tekan telapak (4 Des. 2026, dijepit di meja, tanpa tas dan sling);
+// sebelum spacer dipasang -38700 s.d. -40800. Dengan E- terputus offset terukur ~+500.
+const int32_t  OFFSET_EXPECTED     = -43700;
 const int32_t  OFFSET_WINDOW       = 20000;
 // Langkah 8d: offset di luar jendela mula-mula diperlakukan seperti tare terganggu (tangan di load
 // cell: tare diulang, layar "Nol ulang: lepas"). Baru bila di luar jendela TERUS-MENERUS selama ini
@@ -61,8 +62,10 @@ const int32_t  OFFSET_WINDOW       = 20000;
 const uint32_t OFFSET_BAD_MS       = 10000;
 // Tanda minus (2 Des. 2026): pada susunan tekan telapak, tekanan ke bawah di ujung bebas membuat
 // hitungan HX711 turun (ke atas naik). Skala negatif membalik tanda supaya tekanan ke bawah = kg positif.
-// Besarnya masih nilai awal; diganti hasil kalibrasi (Bagian 8), tetap dengan tanda dari kalibrasi.
-const float    SCALE_COUNTS_PER_KG = -53687.0f;
+// Besarnya hasil kalibrasi 4 Des. 2026: regresi linier 6 titik (0-6 kg), dua seri naik-turun,
+// R2 = 0,99999 (Bagian 8.10). Nilai lama -53687 hanya hitungan dari 2,0 mV/V di datasheet.
+// KHUSUS UNIT INI: kalibrasi ulang bila load cell, HX711, atau spacer dilepas atau diganti.
+const float    SCALE_COUNTS_PER_KG = -42192.0f;
 const int32_t  ADC_MAX             = 8388607;  // skala penuh ADC 24 bit bertanda
 const float    SATURATION_FRACTION = 0.95f;    // |raw| >= 0,95 x ADC_MAX = saturasi
 const uint32_t HX711_TIMEOUT_MS    = 1000;     // tanpa sampel baru selama ini = HX711_TIMEOUT

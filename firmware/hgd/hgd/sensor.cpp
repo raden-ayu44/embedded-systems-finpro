@@ -145,7 +145,7 @@ bool sensorPoll() {
         int32_t newOffset = (int32_t)lround((double)sen.tareSum / sen.tareN);
 
         // Jendela offset (langkah 8c, 8d): jembatan load cell unit ini punya ketidakseimbangan tetap
-        // ~-39000 counts. Offset jauh dari itu berarti salah satu dari dua hal:
+        // ~-43700 counts. Offset jauh dari itu berarti salah satu dari dua hal:
         // - ada beban saat tare (tangan di load cell; pelat B rakitan sendiri ~7400 counts sudah
         //   memakan sebagian jendela) -> perlakukan seperti tare yang terganggu: offset lama
         //   dipertahankan, layar "Nol ulang: lepas", tare diulang;
