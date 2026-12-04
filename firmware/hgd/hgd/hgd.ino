@@ -48,7 +48,7 @@
     'w' uji watchdog.
   - Penjaga: watchdog loop() (enableLoopWDT), sinkron ulang LCD tanpa blocking tiap 2 s,
     kg di LCD dibatasi -9.99..99.99 dan tanpa "-0.00", log [TIMING] latensi LED (S5).
-  - Jendela offset: offset tare di luar -39000 +- 20000 counts -> tare diulang ("Nol ulang: lepas");
+  - Jendela offset: offset tare di luar -43700 +- 20000 counts -> tare diulang ("Nol ulang: lepas");
     terus-menerus 10 s -> READING_INVALID (load cell terputus).
 
   Serial Monitor: 115200 baud.

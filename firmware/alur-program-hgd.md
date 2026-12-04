@@ -3,10 +3,10 @@ title: Alur Program - Hand Grip Dynamometer
 
 ---
 
-# Alur Program - Hand Grip Dynamometer (v9)
+# Alur Program - Hand Grip Dynamometer (v10)
 **Proyek akhir - embedded system**
 
-> **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir ada di Bagian 19.** v9 (3 Des. 2026): firmware 1.1.0 (nomor sesi disimpan di flash, nomor versi, hitung mundur tepat di batas detik, nomor boot, saklar `DEBUG_TEST_CMD`) dan `logger.py` dengan satu folder CSV per sesi dan kode peserta; sudah dikode dan dikompilasi (core 3.3.11), **belum diuji di papan**. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
+> **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir ada di Bagian 19.** **v10 (4 Des. 2026): firmware 1.2.0, faktor skala dan jendela offset dari kalibrasi (Bagian 8.10)**; sudah dikompilasi, belum diuji di papan. v9 (3 Des. 2026): firmware 1.1.0 (nomor sesi disimpan di flash, nomor versi, hitung mundur tepat di batas detik, nomor boot, saklar `DEBUG_TEST_CMD`) dan `logger.py` dengan satu folder CSV per sesi dan kode peserta; sudah dikode dan dikompilasi (core 3.3.11), **belum diuji di papan**. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
 > - (1) **Aturan LED baru** (menyala selama plateau di `GENGGAM`, tetap menyala sampai genggaman dilepas, kedip 5 detik setelah tiap restart, mati di galat; sejak v6 kedip cepat terus di galat, butir 12) **menggantikan spesifikasi proposal S5** (LED menyala sepanjang `GENGGAM`), karena LED kini memberi dua sinyal: "genggaman stabil" dan "restart" (Bagian 10.3).
 > - (2) **S2 diubah**: hitung mundur istirahat digambar ulang tiap `T_REFRESH_LCD_MS` = 500 ms, bukan 100 ms ±10-20 ms (aturan modul praktikum; A6 dan A7 selesai).
 > - (3) **Reset total**: tahan tombol 15 detik di state apa pun; nomor sesi naik, baris `E` `FORCE_RESET`; uji X11a-c.
@@ -267,7 +267,7 @@ Hanya dua: `StatusTombol.isrFlag` dan `StatusTombol.isrLastMs`, keduanya `volati
 | `SAMPLE_MIN_GAP_MS` / `SHORT_GAP_N` | 40 ms / 3 | **Aturan utama `READING_INVALID` (v5, langkah 4b):** 3 sampel berturut-turut masing-masing datang < 40 ms setelah sampel sebelumnya → DT tertahan rendah (mis. SCK tercabut) dan yang terbaca bukan hasil konversi. Hanya berlaku pada 10 SPS: sampel sehat datang tiap ≈ 85 ms (terukur 11,6 sampel/s); laju modul tetap 10 SPS (Bagian 7.3). Tiga, bukan satu: satu baca yang terlambat (putaran sibuk menulis LCD, maks. ≈ 28 ms) memperpendek jarak berikutnya, dan galat palsu terkunci di `ERROR` |
 | `T_TAHAN_MS` | 1500 | **E4**: uji tekan-tahan dengan beberapa orang; ambang di antara 1000 dan 2000 yang tidak terpicu tak sengaja |
 | `T_ACK_MS` | 500 (langkah 10; semula 2000, lalu 750) | **E5** ✔ **23 Okt. 2026**: `logger.py` asli di laptop ini, 4 × 100 baris (perintah `u`): 400/400 ACK, balasan terlama 33,3 ms, rata-rata ≈ 5 ms (diukur ESP32: kirim → ACK). Ambang = 10× terlama = 333 ms → batas bawah 500 ms. `logger.py` yang mati terdeteksi dalam ≈ 1 s. Ukur ulang bila laptop atau kabel USB berganti |
-| `SKALA_COUNTS_PER_KG` | 53.687 | **Bagian 8**: diganti hasil regresi kalibrasi. Nilai awal dari hitungan: 2,0 mV/V × 128 × 2²⁴ / 80 kg, rasiometrik |
+| `SKALA_COUNTS_PER_KG` | −42.192 ✔ | Hasil regresi kalibrasi 4 Des. 2026 (**Bagian 8.10**). Nilai awal dulu 53.687, dari hitungan: 2,0 mV/V × 128 × 2²⁴ / 80 kg, rasiometrik |
 
 > **Kenapa satu threshold untuk tiga fungsi?** Cukup satu eksperimen (E1) dan satu angka yang bisa dipertanggungjawabkan, bukan tiga.
 
@@ -663,9 +663,9 @@ kg = (raw − offset) / skala
 offset = rata-rata T_TARE_SAMPEL pembacaan saat beban nol (tiap masuk SIAP)
 skala  = counts per kg dari regresi kalibrasi
 ```
-- Nilai awal `skala` = 53.687 counts/kg: sinyal skala penuh 2,0 mV/V × V_eksitasi untuk 80 kg, gain 128, rentang ADC 2²⁴ counts pada AVDD. Karena rasiometrik (E+ = AVDD), nilainya sama pada 3,3 V dan 5 V.
-- **Tanda `skala` (v8, 2 Des. 2026):** pada susunan tekan telapak (ujung kabel diklem, panah stiker di ujung bebas ke bawah) tekanan dari atas membuat hitungan HX711 **turun**, jadi kg = (raw − offset) / skala akan negatif bila skala positif. Penjaga nol lalu menolkan ulang terus. Karena itu `SCALE_COUNTS_PER_KG` = **−53 687** (besar nominal, tanda minus). Hasil kalibrasi dipakai dengan tandanya (kemiringan negatif → nilai negatif).
-- Resolusi: 1 kg ≈ 53.687 counts, jadi 1 count ≈ 0,019 g. Resolusi nyata dibatasi noise, bukan LSB.
+- **Nilai yang dipakai: `skala` = −42.192 counts/kg** (kalibrasi 4 Des. 2026, Bagian 8.10). Nilai awal sebelum kalibrasi = 53.687 counts/kg: sinyal skala penuh 2,0 mV/V × V_eksitasi untuk 80 kg, gain 128, rentang ADC 2²⁴ counts pada AVDD. Karena rasiometrik (E+ = AVDD), nilainya sama pada 3,3 V dan 5 V.
+- **Tanda `skala` (v8, 2 Des. 2026):** pada susunan tekan telapak (ujung kabel diklem, panah stiker di ujung bebas ke bawah) tekanan dari atas membuat hitungan HX711 **turun**, jadi kg = (raw − offset) / skala akan negatif bila skala positif. Penjaga nol lalu menolkan ulang terus. Karena itu `SCALE_COUNTS_PER_KG` bertanda minus. Hasil kalibrasi dipakai dengan tandanya (kemiringan negatif → nilai negatif).
+- Resolusi: 1 kg ≈ 42.192 counts, jadi 1 count ≈ 0,024 g. Resolusi nyata dibatasi noise, bukan LSB.
 - Satuan Newton: `N = kg × 9,80665`, ditampilkan bila layar mengizinkan.
 
 ### 7.3 Noise dan kestabilan
@@ -679,7 +679,7 @@ skala  = counts per kg dari regresi kalibrasi
 | HX711 tidak merespons (mis. DT tercabut; DT ditarik `INPUT_PULLUP` sehingga terbaca "tidak siap") | Tidak ada sampel baru selama `T_TUNGGU_HX711_MS` (dihitung dari `millis()`, tanpa menunggu) | `HX711_TIMEOUT` |
 | Pembacaan tidak valid (mis. SCK tercabut: DT tertahan rendah, sehingga `sensorPoll()` "membaca" di tiap putaran `loop()` dan hasilnya sampah: kebanyakan 0, kadang 255, 4.194.300, 8.388.600) | **Utama (langkah 4b):** `SHORT_GAP_N` (3) sampel berturut-turut masing-masing datang < `SAMPLE_MIN_GAP_MS` (40 ms) setelah sebelumnya; normal ≈ 85 ms pada 10 SPS. Selama DT tertahan, tiap putaran menambah hitungan, jadi galat tetap menyala. **Cadangan:** `T_SAMA_N` (10) nilai `raw` identik berturut-turut. Urutan cek: `HX711_TIMEOUT` → jarak pendek → `ADC_SATURASI` → nilai identik (sampah dari DT tertahan bisa mendekati skala penuh, tetapi masalahnya bukan ADC) | `READING_INVALID` (v5; di v4 hanya dicek di uji) |
 | ADC mendekati saturasi | \|raw\| ≥ 0,95 × 8.388.607 | `ADC_SATURASI` |
-| Load cell tidak terhubung dengan benar (mis. E− terputus, pasangan sinyal tertukar; langkah 8c) | Saat tare: \|`offset` − `OFFSET_EXPECTED`\| > `OFFSET_WINDOW` (−39000 ± 20000 counts, khusus unit ini). Langkah 8d: di luar jendela kurang dari `OFFSET_BAD_MS` (10 s) = tangan di load cell (tare diulang, "Nol ulang: lepas"); terus-menerus ≥ 10 s = `READING_INVALID` (E− terputus tetap ≈ +500 di setiap ulangan); satu tare di dalam jendela mengembalikan hitungan waktu. Hanya saat tare: putus di tengah percobaan tertangkap pada tare berikutnya | `READING_INVALID` |
+| Load cell tidak terhubung dengan benar (mis. E− terputus, pasangan sinyal tertukar; langkah 8c) | Saat tare: \|`offset` − `OFFSET_EXPECTED`\| > `OFFSET_WINDOW` (−43700 ± 20000 counts, khusus unit ini; −39000 sebelum spacer dipasang). Langkah 8d: di luar jendela kurang dari `OFFSET_BAD_MS` (10 s) = tangan di load cell (tare diulang, "Nol ulang: lepas"); terus-menerus ≥ 10 s = `READING_INVALID` (E− terputus tetap ≈ +500 di setiap ulangan); satu tare di dalam jendela mengembalikan hitungan waktu. Hanya saat tare: putus di tengah percobaan tertangkap pada tare berikutnya | `READING_INVALID` |
 | Nilai di luar rentang fisik | Live di `GENGGAM`: kg > 80 kg pada sampel mana pun; di `HITUNG`: `ref ≤ 0` atau `ref > 80 kg`. 80 kg = kapasitas nominal CZL 601 (v4 memakai 100 kg dari data kekuatan genggam tertinggi di literatur `[sitasi]`, di atas kapasitas load cell) | `DI_LUAR_RENTANG` |
 
 ### 7.5 Polaritas dan tanda
@@ -688,6 +688,8 @@ Bila pembacaan turun saat beban naik, kabel sinyal ditukar atau `skala` dipakai 
 ---
 
 ## 8. KALIBRASI
+
+> **Kalibrasi sudah dijalankan 4 Des. 2026 dengan susunan tekan telapak**; caranya ada di [protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md) dan hasilnya di Bagian 8.10. Bagian 8.2-8.5 dan 8.7-8.9 di bawah adalah rencana lama dengan dua batang (riwayat, tidak dipakai).
 
 ### 8.1 Tujuan
 Mencari **faktor skala** (counts per kg) agar pembacaan tampil dalam kg. Nol ditangani tare di firmware pada state `SIAP`, jadi yang dicari hanya kemiringan. Kalibrasi juga memeriksa linearitas, histeresis, dan drift.
@@ -766,6 +768,38 @@ Massa batang B ≈ 138 g di ujung bebas load cell menggeser offset bila orientas
 3. Massa acuan dari timbangan badan; ketelitiannya membatasi ketelitian kalibrasi.
 4. A bertumpu pada meja saat kalibrasi, jadi **lenturan A saat digenggam tidak teruji**; hanya celah sisi B yang teruji pada beban tinggi.
 5. Lebar bidang tumpu di antara dua ridge ≈ 22 mm; alas beban harus muat di situ (adaptor ditetapkan bila perlu).
+
+### 8.10 Hasil kalibrasi (4 Des. 2026)
+Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di timbangan dapur, resolusi 1 g) digantung di tas pada Spacer B. Dua seri naik-turun, 6 titik; tiap bacaan rata-rata 10 sampel mentah dikurangi bacaan tas kosong (R0) serinya. Suhu ruang 21 °C.
+
+| Titik | Massa (kg) | Rata-rata − R0 (counts) | Massa menurut garis (kg) | Galat (g) |
+|---|---|---|---|---|
+| 1 | 1,013 | −43.064,8 | 1,008 | −4,8 |
+| 2 | 2,023 | −85.836,2 | 2,022 | −1,1 |
+| 3 | 3,096 | −131.251,6 | 3,098 | +2,3 |
+| 4 | 4,109 | −174.235,1 | 4,117 | +8,1 |
+| 5 | 5,119 | −216.747,2 | 5,125 | +5,6 |
+| 6 | 6,132 | −258.821,7 | 6,122 | −10,1 |
+
+| Besaran | Hasil |
+|---|---|
+| Faktor skala | **−42.192 counts/kg** (seri 1: −42.195; seri 2: −42.200) |
+| R² | 0,99999 |
+| Galat terbesar rata-rata titik | −10,1 g (titik 6); satu bacaan paling jauh 22 g |
+| Histeresis terbesar | −0,022 kg (titik 4, seri 1) |
+| Drift (R-akhir − R0) | +0,003 kg |
+| Galat posisi (sling digeser ±2,5 mm, 3 kg) | +2,8 g |
+| Nol alat tanpa tas dan sling | −43.708,5 counts → `OFFSET_EXPECTED` = −43.700 |
+
+<p align="center"><img src="../kalibrasi/gambar/kal-09-regresi.png" width="70%"></p>
+
+*Regresi kalibrasi 4 Des. 2026. Atas: rata-rata titik dan garis regresi. Bawah: galat terhadap garis.*
+
+- **Galat di alat:** firmware memakai kg = (raw − offset) / skala, tanpa titik potong garis (−527 counts), jadi angka alat bergeser sekitar +12 g dari tabel di atas: +7,7 / +11,4 / +14,8 / +20,6 / +18,1 / +2,4 g di titik 1-6. Terbesar 20,6 g, masih di bawah ±24 g (0,03 % × 80 kg).
+- **Faktor skala 21 % lebih kecil dari nilai nominal** (53.687, dari 2,0 mV/V), di luar toleransi datasheet ±10 %. Penyebabnya tidak diketahui. Ujung bebas menggantung tanpa menyentuh apa pun, dan ada pemeriksaan yang tidak ikut dipakai di regresi: berat tas + karabiner + sling menurut alat 255,6 g, menurut timbangan dapur 256 g. Jadi nilai hasil ukur yang dipakai.
+- **Cek tekan telapak** (penekan berdiri di timbangan badan; gaya = penurunan angka timbangan): 6,4 / 13,4 / 17,4 kg terbaca 6,6 / 13,0 / 16,8 kg, selisih +3,3 / −3,2 / −3,5 %. Angkanya dibaca bulat, jadi ini pemeriksaan, bukan kalibrasi.
+- **Batasan:** garis kalibrasi hanya 0-6 kg; di atasnya perpanjangan garis. Susunan sempat bergoyang saat ditekan telapak sambil berdiri, tetapi ujung tetap tidak terangkat (uji kertas lolos).
+- **Nilai kg sebelum tanggal ini** (uji bench Okt. 2026, UTS) memakai skala nominal, jadi terbaca sekitar 21 % lebih kecil.
 
 ---
 
@@ -1301,12 +1335,12 @@ Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa 
 
 ## 19. RENCANA PERUBAHAN FIRMWARE UNTUK PROYEK AKHIR
 
-*Ditulis 16 Nov. 2026, keputusan tim 3 Des. 2026. ▣ = sudah dikode di firmware 1.1.0 / `logger.py` (3 Des. 2026) tetapi **belum diuji di papan**; butir tanpa tanda belum dikode. Saat satu butir selesai diuji, tandai ✔ dengan tanggal, perbarui bagian yang terkait (Bagian 3, 6, 10, 11) dan uji ulang di papan.*
+*Ditulis 16 Nov. 2026, keputusan tim 3 Des. 2026. ▣ = sudah dikode di firmware 1.1.0-1.2.0 / `logger.py` (3-4 Des. 2026) tetapi **belum diuji di papan**; butir tanpa tanda belum dikode. Saat satu butir selesai diuji, tandai ✔ dengan tanggal, perbarui bagian yang terkait (Bagian 3, 6, 10, 11) dan uji ulang di papan.*
 
 | Kode | Prioritas | Rencana | Alasan |
 |------|-----------|---------|--------|
-| P1 | Tinggi | Ganti `SCALE_COUNTS_PER_KG` (−53 687: besar nominal dari datasheet, tanda minus sejak 2 Des. 2026, Bagian 8) dengan hasil regresi kalibrasi ≥ 5 titik ([protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md), Bagian 8) | Semua nilai kg sampai sekarang belum terkalibrasi |
-| P2 | Tinggi | Ukur ulang `OFFSET_EXPECTED` dan `OFFSET_WINDOW` setelah housing grip dirakit; ulang E1 untuk `THRESHOLD_ONSET_KG` | Pelat dan baut menggeser offset jembatan; jendela lama bisa memicu `READING_INVALID` palsu |
+| P1 | Tinggi | ▣ `SCALE_COUNTS_PER_KG` = −42 192 dari regresi kalibrasi 6 titik, 4 Des. 2026 (Bagian 8.10; sebelumnya −53 687, nilai nominal). Sisa: cek angka LCD dengan beban yang diketahui | Nilai kg sebelumnya belum terkalibrasi |
+| P2 | Tinggi | ▣ `OFFSET_EXPECTED` = −43 700 (nol terukur −43 708,5 di susunan tekan telapak, 4 Des. 2026); `OFFSET_WINDOW` tetap 20 000. Sisa: ulang E1 untuk `THRESHOLD_ONSET_KG` | Spacer dan baut menggeser offset jembatan; jendela lama bisa memicu `READING_INVALID` palsu |
 | P3 | Sedang | ✔ Perintah serial `k` **tidak ditambahkan** ke firmware utama dan dihapus dari dokumen (3 Des. 2026) | Kalibrasi memakai sketsa `uji_hx711`, yang punya `k` |
 | P4 | Sedang | Jalankan E2 (`THRESHOLD_STABLE_KG`), E4 (`HOLD_MS`), E6 (tarik kabel load cell) di housing, lalu sesuaikan konstanta | Masih nilai awal |
 | P5 | Sedang | ▣ **Perilaku tetap:** galat di `REST` membuat percobaan yang sudah sah diulang (`FAULT` → TAHAN → `READY`, nomor percobaan sama). Ditambah catatan di `hgd_galat_…` (Bagian 9.3), tanpa mengubah firmware | Sensor yang galat beberapa detik setelah percobaan membuat data percobaan itu layak diragukan |

@@ -29,7 +29,7 @@ Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmwa
 6. [`laptop/logger.py`](laptop/logger.py): pencatat di laptop (CSV, ACK/NAK).
 7. [`laptop/panduan-menjalankan-hgd.md`](laptop/panduan-menjalankan-hgd.md): cara menjalankan dari nol di laptop mana pun (pasang, flash, logger, uji bench satu sesi, buka CSV, grafik genggaman).
 
-**Tidak diperlukan untuk memahami firmware:** `housing-load-cell/`, `housing-elektronik/`, `kalibrasi/` (kalibrasi dikerjakan di proyek akhir setelah housing grip dirakit), `sitasi/`, PDF datasheet di `datasheet/pdf/`, dan sketsa uji lama di `firmware/sketches/` (hanya untuk uji modul awal).
+**Tidak diperlukan untuk memahami firmware:** `housing-load-cell/`, `housing-elektronik/`, `kalibrasi/` (hasil kalibrasi 4 Des. 2026 ada di Bagian 8.10 alur program), `sitasi/`, PDF datasheet di `datasheet/pdf/`, dan sketsa uji lama di `firmware/sketches/` (hanya untuk uji modul awal).
 
 ## Start here
 
@@ -44,7 +44,7 @@ Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmwa
 | [`pcb/`](pcb/) | `desain-pcb-hgd.md` (schematic and PCB design), `pcb_netlist.xlsx` (components with official part names, KiCad symbols and footprints, netlist), `gambar/` (placement drawing, SVG), and [`kicad/`](pcb/kicad/README.md), the hub for KiCad files (project, 3D model `proyek/hgd-v1.step`, schematic PDF, Gerber ZIP in `gerber/`) |
 | [`housing-load-cell/`](housing-load-cell/) | Grip housing design and assumptions (`asumsi.md`); in `fusion/`: Fusion 360 parameters, work instructions (v13) and the checked palm-press model `load_cell_housing.step` (Spacer A with cable clamp, Spacer B, Clamp_Pad). The SVG drawings in `gambar/` and `generate_drawings.py` belong to the earlier plate design (history) |
 | [`housing-elektronik/`](housing-elektronik/) | Electronics housing design (LCD on the lid, shrink compensation, print rules), Fusion 360 parameters, instructions and the model `electronics_housing_lipped.step` in `fusion/`, drawings in `gambar/` (SVG, plus the Fusion PDF drawing and exploded view) |
-| [`kalibrasi/`](kalibrasi/) | Calibration protocol v2 (palm press, 0–6 kg bag calibration, force and pressure calculation), `hgd_perhitungan.xlsx` (mechanical and electrical calculations with formulas), dumbbell dimensions, calibration pictures and the free-body diagram in `gambar/` (PNG) |
+| [`kalibrasi/`](kalibrasi/) | Calibration protocol v4 (palm press, 0–6 kg bag calibration done on 4 Dec 2026, force and pressure calculation; results in section 8.10 of the program-flow document), `hgd_perhitungan.xlsx` (mechanical and electrical calculations with formulas), dumbbell dimensions, calibration pictures and the free-body diagram in `gambar/` (PNG) |
 | [`pengukuran/`](pengukuran/) | `tabel-pengukuran-hgd.xlsx`: caliper measurements, one tab per component, with official numbers where a datasheet gives them; `e1-noise-hgd.xlsx`: load cell noise test data; `hasil-multimeter-hgd.md`: every multimeter reading in one place, by date; `protokol-arus-rail-hgd.md`: how to measure the current on each rail with one multimeter (results in `pcb/desain-pcb-hgd.md` §5.1), with the breadboard wiring drawing `gambar/wiring-breadboard-hgd.png` (Wokwi, picture only; source `wokwi/diagram.json`) |
 | [`datasheet/`](datasheet/) | Datasheet notes and the checklist of values still to fill in; the datasheet PDFs are in `pdf/` |
 | [`sitasi/`](sitasi/) | Book and paper notes, local citation codes and the IEEE reference list; the open-access papers are in `pdf/` |

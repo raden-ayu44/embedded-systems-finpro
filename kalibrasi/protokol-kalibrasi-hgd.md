@@ -1,4 +1,4 @@
-# Protokol Kalibrasi Hand Grip Dynamometer (v3)
+# Protokol Kalibrasi Hand Grip Dynamometer (v4)
 
 **Kelompok 01 · embedded system · kalibrasi 0–6 kg**
 
@@ -42,7 +42,7 @@ Semua gambar diambil dari model Fusion "calibration rig" (hanya untuk gambar, bu
 | Spacer B | PLA, infill 100 % | 27 × 34 mm, tebal 14 mm, bibir sling 1,5 mm | ☐ |
 | Flange bolt (4 buah) | baja tahan karat A2-70 | M6 × 25, flange Ø13 mm | ☐ |
 | Zip tie | nilon | 2,5 × 100 mm | ☐ |
-| Sling | nilon jahit | 17 × 2,7 mm, lingkaran 60 cm (dipendekkan ±40 cm), kuat tarik 22 kN (keterangan penjual) | ☐ |
+| Sling | nilon jahit | 17 × 2,7 mm, lingkaran 60 cm (dipakai tanpa simpul), kuat tarik 22 kN (keterangan penjual) | ☐ |
 | Karabiner | baja | oval, kunci putar, 105 × 53 mm, batang Ø10 mm, kuat tarik 25 kN (keterangan penjual) | ☐ |
 | Tali tas dan tas | kain | tote bag | ☐ |
 | Dumbbell | berlapis karet | heksagonal, 1–3 kg | ☐ |
@@ -124,7 +124,7 @@ Bagian ini menjawab dua pertanyaan secara berurutan: apakah spacer mengubah baca
 | $A_B$ | luas muka atas Spacer B (tempat telapak) | 27 × 34 = 918 mm² | ukuran cetak |
 | $A_A$ | luas dinding kantong Spacer A yang menumpu tepi meja | 6,5 × 34 = 221 mm² | ukuran cetak |
 | $\sigma_{\mathrm{PLA}}$ | kuat tekan PLA cetak | 40 MPa (batas bawah angka umum 40–60 MPa) | belum diuji |
-| $k$ | faktor skala | ±53.687 hitungan/kg (nilai lama) | diganti hasil kalibrasi |
+| $k$ | faktor skala | −42.192 hitungan/kg | hasil kalibrasi 4 Des. 2026; perkiraan sebelum kalibrasi ±53.687, masih dipakai di contoh hitungan dokumen ini |
 | $m_s$ | massa Spacer B dan dua baut | ±0,03 kg | perkiraan, ditimbang setelah cetak |
 
 ### 2. Gaya beban
@@ -284,15 +284,15 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 | 4 | Zip tie 2,5 × 100 mm | klem kabel di Spacer A (dilewati bila lubangnya tertutup support cetak) |
 | 5 | Klem C (1 dipakai, 1 cadangan) | menjepit ujung tetap ke meja |
 | 6 | Dumbbell 1, 2, 3 kg (sudah ditimbang) | beban kalibrasi |
-| 7 | Sling nylon jahit 17 mm, 60 cm (dipendekkan dengan simpul hidup menjadi lingkaran ±40 cm), karabiner oval berkunci 105 × 53 mm, tote bag kain (disediakan, dipinjam dari anggota tim) | wadah beban gantung (sling disampirkan di alur Spacer B, kedua telinga masuk karabiner) |
+| 7 | Sling nylon jahit 17 mm, 60 cm (dipakai tanpa simpul; bila tas terlalu rendah, pendekkan tali tasnya), karabiner oval berkunci 105 × 53 mm, tote bag kain (disediakan, dipinjam dari anggota tim) | wadah beban gantung (sling disampirkan di alur Spacer B, kedua telinga masuk karabiner) |
 | 8 | Timbangan dapur | menimbang dumbbell dan wadah |
 | 9 | Timbangan badan digital (untuk cek di atas 6 kg) | pengecekan tekan telapak |
 | 10 | Selembar kertas | uji apakah ujung tetap terangkat |
 | 11 | Penggaris atau jangka sorong | menandai posisi sling |
-| 12 | Kursi | menekan sambil duduk saat cek timbangan badan |
+| 12 | Kursi | tidak dipakai di Langkah Terpandu 6 (penekan berdiri di timbangan badan) |
 
 > **Keselamatan**
-> - Load cell berkapasitas 80 kg; batas beban berlebih yang dianggap aman di dokumen ini 120 % kapasitas (96 kgf). **Batas tekan telapak 40 kg**, ditentukan oleh Spacer A (PLA), bukan oleh load cell: di atas ±43 kg faktor keamanan PLA turun di bawah 3 (pers. 9). Selalu sambil **duduk, satu tangan**, berhenti di 40 kg, jangan menumpukan berat badan. Posisi tubuh mengubah hasil (coba awal satu anggota: ±15 kg berdiri membungkuk, ±20 kg duduk), jadi semua tekan telapak dilakukan dalam posisi duduk yang sama.
+> - Load cell berkapasitas 80 kg; batas beban berlebih yang dianggap aman di dokumen ini 120 % kapasitas (96 kgf). **Batas tekan telapak 40 kg**, ditentukan oleh Spacer A (PLA), bukan oleh load cell: di atas ±43 kg faktor keamanan PLA turun di bawah 3 (pers. 9). Selalu sambil **duduk, satu tangan**, berhenti di 40 kg, jangan menumpukan berat badan. Posisi tubuh mengubah hasil (coba awal satu anggota: ±15 kg berdiri membungkuk, ±20 kg duduk), jadi semua tekan telapak dilakukan dalam posisi duduk yang sama. Pengecualian: Langkah Terpandu 6 dilakukan sambil berdiri di timbangan badan, paling tinggi 20 kg, karena yang dicek adalah alatnya, bukan kekuatan orangnya.
 > - **Kenyamanan telapak belum diuji.** Saat UTS, menekan load cell telanjang membuat telapak sedikit memar. Tekan Spacer B (PLA) belum pernah dicoba, jadi mulai dengan tekanan ringan dan naikkan bertahap. Berhenti bila terasa sakit; jangan memaksakan angka tinggi.
 > - **Panah stiker harus menghadap ke bawah.** Ini arah pasang dari pabrik dan menentukan bagian mana yang melentur. Tanda bacaan tidak ditentukan panah saja: untuk unit dan kabel kami, dengan panah ke bawah dan ujung kabel diklem, tekanan dari atas membuat hitungan HX711 **turun** (dicek 2 Des. 2026). Karena itu faktor skala di firmware bertanda minus. Bila firmware utama membaca tekanan sebagai kg negatif, penjaga nol menolkan ulang terus dan alat tidak pernah memulai percobaan: periksa tanda faktor skala, bukan kabel.
 > - Jangan menekan atau menjepit **bagian tengah load cell**. Strain gauge ada di bawah lapisan lunak di tengah.
@@ -323,7 +323,7 @@ Metode tumpuk (dumbbell di atas nampan di Spacer B) sempat dipertimbangkan, teta
 1. Letakkan Spacer A (yang sudah terbaut ke ujung tetap) di dekat **sudut meja**: ujung tetap di atas meja, ujung bebas menjorok keluar dari tepi depan meja sekitar 9–10 cm.
 2. Pasang Clamp_Pad di atas ujung tetap seperti tutup: bibir samping mengapit load cell dan bibir ujung menempel muka ujung load cell (Gambar 4).
 3. Jepit dengan klem C dari **tepi samping meja, di sisi yang berseberangan dengan kabel**, supaya kabel tidak terhalang rangka klem. Sekrup klem diletakkan **sejauh mungkin ke ujung luar** (sisi kabel), tetap di atas Clamp_Pad: kira-kira 8 mm dari ujung load cell, atau 16 mm dari tepi dalam Spacer A (Gambar 4). Kencangkan dengan tangan sampai mantap.
-4. Pasang sling: sampirkan di alur Spacer B (basket hitch), turunkan kedua sisinya di kiri dan kanan load cell, masukkan **kedua telinga** ke karabiner, lalu kunci. Jahitan dan simpul sling jangan berada di atas Spacer B atau di dalam karabiner. Gate karabiner menghadap menjauhi meja (Gambar 6).
+4. Pasang sling: sampirkan di alur Spacer B (basket hitch), turunkan kedua sisinya di kiri dan kanan load cell, masukkan **kedua telinga** ke karabiner, lalu kunci. Sling tidak disimpul: kedua lapisnya bertumpuk rata di alur, dan jahitannya jangan berada di atas Spacer B atau di dalam karabiner. Pastikan tas tidak menyentuh lantai atau kaki meja, juga dengan beban terberat. Gate karabiner menghadap menjauhi meja (Gambar 6).
 5. Cek: ujung bebas tidak menyentuh apa pun, kabel tidak terjepit, klem tidak menyentuh bagian tengah load cell, dan sling hanya menyentuh Spacer B.
 6. Sambungkan HX711 dan ESP32 (HX711 dari 3V3, DT = GPIO18, SCK = GPIO19), nyalakan, lalu **diamkan 10 menit** supaya pembacaan stabil.
 
@@ -353,7 +353,7 @@ Metode tumpuk (dumbbell di atas nampan di Spacer B) sempat dipertimbangkan, teta
 
 ## Langkah Terpandu 3: Membaca hitungan mentah
 
-Kalibrasi memakai sketsa `firmware/sketches/uji_hx711/uji_hx711.ino`, bukan firmware utama. Alasannya: berat wadah (tas + karabiner + sling, ±0,3 kg) ikut terbaca saat nol dan menggeser offset sekitar 16.000 hitungan (0,3 kg × 53.687 hitungan/kg). Firmware utama memeriksa apakah offset ada di jendela −39.000 ± 20.000 hitungan, jadi pergeseran ini bisa memicu galat `READING_INVALID` palsu. Sketsa uji tidak punya pemeriksaan itu.
+Kalibrasi memakai sketsa `firmware/sketches/uji_hx711/uji_hx711.ino`, bukan firmware utama. Alasannya: berat wadah (tas + karabiner + sling, ±0,3 kg) ikut terbaca saat nol dan menggeser offset sekitar 16.000 hitungan (0,3 kg × 53.687 hitungan/kg). Firmware utama memeriksa apakah offset ada di jendela −39.000 ± 20.000 hitungan (sejak 4 Des. 2026: −43.700 ± 20.000), jadi pergeseran ini bisa memicu galat `READING_INVALID` palsu. Sketsa uji tidak punya pemeriksaan itu.
 
 1. Buka Serial Monitor (115200 baud). Sketsa mencetak baris hitungan terus-menerus.
 2. Ketik `k` lalu Enter: sketsa mencetak **rata-rata 10 sampel mentah** dan sebarannya. Angka inilah yang dicatat di setiap titik.
@@ -452,9 +452,9 @@ Telapak tidak selalu menekan tepat di tengah Spacer B. Uji ini meniru itu dengan
 Kalibrasi hanya sampai 6 kg, sedangkan tekan telapak dipakai sampai ±20 kg atau lebih (coba awal satu anggota). Jadi sebagian besar bacaan saat UAS adalah perpanjangan garis kalibrasi. Karena itu langkah ini **wajib**. Langkah ini memeriksa apakah garis kalibrasi masih benar di beban tinggi. Ini **pengecekan, bukan kalibrasi**: ketelitian timbangan badan sekitar ±1 %.
 
 1. Ulangi uji kertas dengan tekan telapak. Catat beban tertinggi yang lolos di **Laporan Kalibrasi Tabel 8**; batas cek ini tidak boleh melewatinya.
-2. Jepit load cell ke **bangku kecil yang kokoh** (bukan meja besar), lalu berdirikan bangku itu di atas timbangan badan. Catat angka awal timbangan. Gaya telapak lalu mengalir lewat load cell, bangku, dan timbangan, jadi keduanya membaca gaya yang sama. Tangan yang lain tidak boleh bertumpu ke bangku.
-3. **Duduk**, tekan Spacer B dengan satu telapak, tahan beberapa detik. Mulai ringan (±5–10 kg) untuk merasakan tepi kantong dan bibir Spacer B di telapak. Bila terasa sakit, letakkan alas tipis (kain dilipat atau busa tipis) di atas Spacer B saja; alas tidak mengubah gaya yang terbaca, asal tidak menyentuh meja, klem, atau load cell. Catat bila alas dipakai. Bandingkan bacaan alat dengan kenaikan angka timbangan.
-4. Tulis bacaan alat dan kenaikan angka timbangan di **Laporan Kalibrasi Tabel 13**. Naikkan bertahap kira-kira tiap 5 kg (5, 10, 15, 20 kg, dan seterusnya sampai tekanan terkuat yang masih nyaman), tetapi **tidak melewati batas uji kertas dan tidak lebih dari 40 kg**.
+2. Load cell **tetap terjepit di meja**. Lepas tas dan sling, lalu taruh timbangan badan di lantai di depan ujung bebas. Penekan berdiri tegak di atas timbangan tanpa menyentuh apa pun; catat angka awalnya. Saat ia menekan alat, sebagian beratnya pindah ke alat, jadi angka timbangan **turun** sebesar gaya tekannya. Contoh: 55 kg turun menjadi 45 kg berarti gaya tekan 10 kg. Tangan yang lain dan badan tidak boleh menyentuh meja.
+3. Sambil berdiri di timbangan, tekan Spacer B lurus ke bawah dengan satu telapak, tahan beberapa detik. Mulai ringan (±5–10 kg) untuk merasakan tepi kantong dan bibir Spacer B di telapak. Bila terasa sakit, letakkan alas tipis (kain dilipat atau busa tipis) di atas Spacer B saja; alas tidak mengubah gaya yang terbaca, asal tidak menyentuh meja, klem, atau load cell. Catat bila alas dipakai. Orang kedua merekam video yang memperlihatkan angka timbangan dan layar Serial Monitor sekaligus; angkanya dibaca dari video setelah selesai menekan. Bandingkan bacaan alat dengan penurunan angka timbangan.
+4. Tulis bacaan alat dan penurunan angka timbangan di **Laporan Kalibrasi Tabel 13**. Naikkan bertahap kira-kira tiap 5 kg (5, 10, 15, 20 kg), tetapi **tidak melewati batas uji kertas**. Karena dilakukan sambil berdiri, **berhenti di 20 kg** dan jangan menjatuhkan berat badan ke alat.
 
 ## Pengolahan data
 
