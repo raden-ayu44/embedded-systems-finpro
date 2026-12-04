@@ -25,7 +25,7 @@ FaultType faultActive() { return active; }
 
 void faultClear() { active = FAULT_NONE; }
 
-void faultDraw(char* l0, char* l1, size_t n, bool fromRest) {
+void faultDraw(char* l0, char* l1, size_t n) {
   switch (active) {
     case HX711_TIMEOUT:   snprintf(l0, n, "ERR:HX711 TMOUT");  break;
     case ADC_SATURATED:   snprintf(l0, n, "ERR:ADC SATURASI"); break;
@@ -35,12 +35,12 @@ void faultDraw(char* l0, char* l1, size_t n, bool fromRest) {
   }
   // raw live untuk pengawas: tetap diperbarui tiap LCD_REFRESH_MS selama FAULT, sehingga
   // terlihat kapan sambungan kembali normal (mis. kabel DT dipasang lagi).
-  // Bergantian tiap FAULT_PAGE_MS dengan petunjuk keluar: TAHAN 1,5 s = ulangi percobaan ini,
-  // atau lanjutkan istirahat bila galat terjadi saat istirahat (hasil percobaan tetap dipakai).
+  // Bergantian tiap FAULT_PAGE_MS dengan petunjuk keluar: TAHAN 1,5 s = ulangi percobaan ini.
+  // Teksnya sama untuk semua galat; bila galat terjadi saat istirahat, yang diulang hanya sisa
+  // istirahatnya dan hasil percobaan tetap dipakai (handleFault() di fsm.cpp).
   bool hintPage = ((millis() - enterMs) / FAULT_PAGE_MS) % 2 == 1;
-  if (!hintPage)     snprintf(l1, n, "RAW %ld", (long)sensorRaw());
-  else if (fromRest) snprintf(l1, n, "Tahan = lanjut");
-  else               snprintf(l1, n, "Tahan tmbl=ulang");
+  if (hintPage) snprintf(l1, n, "Tahan tmbl=ulang");
+  else          snprintf(l1, n, "RAW %ld", (long)sensorRaw());
 }
 
 void faultLogEvent(uint8_t code, uint16_t sessionNo, uint8_t trialNo, uint32_t sessionT0Ms) {

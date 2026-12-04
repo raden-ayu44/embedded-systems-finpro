@@ -542,7 +542,7 @@ SESI (3 percobaan)
 - Tahan sungguhan: alat berhenti, layar menampilkan jenis galat dan `raw` live, supaya pengawas memeriksa fisik alat.
 - Audiens: pengawas (bukan partisipan); larangan menampilkan angka mentah dikecualikan di sini.
 - Dicatat otomatis ke CSV (jenis + `T+mm:ss`). Percobaan yang error tidak dihitung.
-- **Galat saat istirahat (keputusan tim 4 Des. 2026, firmware 1.4.0):** hasil percobaan sudah sah sebelum galat, jadi **tetap dipakai**. Hitung mundur dijeda saat galat (lama galat tidak dihitung sebagai istirahat), layar menampilkan `Tahan = lanjut`, dan TAHAN 1,5 s mengembalikan alat ke istirahat dengan sisa hitungan yang sama, atau ke layar NEXT bila istirahat sudah selesai. Kode: `faultFromRest`, `restPauseForFault()`, `restResume` di `fsm.cpp`. Nol diambil ulang karena kabel yang tergeser bisa menggesernya. Bila sensor masih galat, alat langsung kembali ke `ERROR` dan sisa hitungan tetap tersimpan.
+- **Galat saat istirahat (keputusan tim 4 Des. 2026, firmware 1.4.0):** hasil percobaan sudah sah sebelum galat, jadi **tetap dipakai**. Hitung mundur dijeda saat galat (lama galat tidak dihitung sebagai istirahat), layar galat sama seperti di state lain (`Tahan tmbl=ulang`, supaya pengguna hanya perlu mengingat satu tindakan), dan TAHAN 1,5 s mengembalikan alat ke istirahat dengan sisa hitungan yang sama, atau ke layar NEXT bila istirahat sudah selesai. Kode: `faultFromRest`, `restPauseForFault()`, `restResume` di `fsm.cpp`. Nol diambil ulang karena kabel yang tergeser bisa menggesernya. Bila sensor masih galat, alat langsung kembali ke `ERROR` dan sisa hitungan tetap tersimpan.
 
 **[ERROR] dan [GAGALSIMPAN]: LED kedip alarm 5 Hz terus** (v6, 27 Okt. 2026; sebelumnya dipaksa mati). LED tidak lagi mengikuti genggaman; kedipnya hanya tanda galat sampai TAHAN 1,5 s atau reset total.
 
@@ -954,7 +954,7 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 | RESPON sub-fase 2 (percobaan 3, langsung setelah dilepas) | `Hasil 46.90 kg` | `NEXT > ringkasan` |
 | RINGKASAN (mengirim, menunggu ACK; langkah 9) | `Mx47.23 Av44.81` | `Menyimpan...` |
 | RINGKASAN (semua ACK; bergantian tiap 2 s) | `Mx47.23 Av44.81` | `Tersimpan S12` / `Tekan: RESTART` |
-| ERROR (baris 2 bergantian tiap 2 s, semua jenis galat) | `ERR:HX711 TMOUT` | `RAW -1234567` / `Tahan tmbl=ulang` (galat saat istirahat: `Tahan = lanjut`) |
+| ERROR (baris 2 bergantian tiap 2 s, semua jenis galat) | `ERR:HX711 TMOUT` | `RAW -1234567` / `Tahan tmbl=ulang` |
 | ERROR (`READING_INVALID`, v5) | `ERR:BACA TDK VLD` | `RAW 0` (nilai yang berulang) |
 | GAGALSIMPAN halaman 1 | `P1 47.23 kg` | `P2 43.10 kg` |
 | GAGALSIMPAN halaman 2 | `P3 44.10 kg` | `GAGAL SIMPAN` |
@@ -1041,7 +1041,7 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 | X18 | `loop()` macet (perintah debug `w`, langkah 11) | Watchdog reset ESP32 dalam ≈ 5 s, boot bersih ke `SIAP` dengan nomor boot baru. ✔ **24 Okt. 2026**, core 2.0.17 (3×) dan 3.3.11 (1×); ✔ 4 Des. 2026 firmware 1.3.0 (3×), nomor sesi naik satu tiap reset |
 | X19 | Gangguan sambungan HX711 yang tidak disengaja (4 Des. 2026, firmware 1.3.0): kabel load cell tertarik, PCB goyang saat tombol ditekan, atau housing dibalik saat alat menyala | Terjadi 4 kali: 1 × `ADC_SATURASI` (raw 8 388 607), 3 × `READING_INVALID` (raw 0); kejadian keempat juga karena kabel tertarik atau tergeser. Tiap kali pengukuran berhenti, galat tercatat, dan setelah TAHAN bacaan normal lagi dengan nol yang sama; percobaan yang sedang atau baru selesai diulang (sejak firmware 1.4.0 percobaan yang baru selesai tidak diulang, X20). **Batasan purwarupa:** modul HX711 hanya ditahan satu baris soket 4 pin dan kabel load cell disolder langsung ke modul, jadi housing dan kabel tidak boleh digerakkan selama pengukuran |
 | X16 | Buka `hgd_genggam_…` di Excel selama sesi, tutup di tengah sesi (langkah 10c) | Penanda NAK dua kali lalu dibuang di ESP32, tanpa `GAGALSIMPAN`; ringkasan ber-ACK normal; setelah Excel ditutup, upaya tertunda ditulis terlambat, masing-masing tepat sekali | ✔ 24 Okt. 2026: upaya 7 dan 8 `ditulis terlambat` (82 + 69 baris `G`, lengkap dengan sesi, percobaan, `t_onset_s`), upaya 9 normal; `rekaman hilang: 0` |
-| X20 | Galat saat istirahat (firmware 1.4.0): ketik `s` saat `Istirahat` menghitung, lalu `s` lagi dan TAHAN 1,5 s; ulangi di layar `NEXT` | Layar `Tahan = lanjut`; setelah TAHAN hitung mundur lanjut dari sisa yang sama, atau kembali ke `NEXT`; nomor percobaan dan hasil tidak berubah. **Belum diuji di papan** |
+| X20 | Galat saat istirahat (firmware 1.4.0): ketik `s` saat `Istirahat` menghitung, lalu `s` lagi dan TAHAN 1,5 s; ulangi di layar `NEXT` | Layar galat biasa; setelah TAHAN hitung mundur lanjut dari sisa yang sama, atau kembali ke `NEXT`; nomor percobaan dan hasil tidak berubah. **Belum diuji di papan** |
 | X14 | Buka CSV hari ini di Excel, lalu jalankan satu sesi dengan `logger.py` berjalan (langkah 10) | Baris tidak bisa ditulis → `logger.py` mencetak `GAGAL MENULIS … Tutup berkas itu` dan membalas NAK → ESP32 mengirim ulang sekali → `GAGALSIMPAN` (≈ 1 s); `logger.py` tetap berjalan; setelah Excel ditutup, sesi berikutnya tersimpan normal |
 
 ### 11.3 Sketsa uji modul

@@ -3,10 +3,10 @@ title: Teks LCD - Hand Grip Dynamometer
 
 ---
 
-# Teks LCD - Hand Grip Dynamometer (v6)
+# Teks LCD - Hand Grip Dynamometer (v5)
 **Proyek akhir - embedded system**
 
-Tabel semua layar LCD 16x2 persis seperti yang dicetak firmware 1.4.0 (4 Des. 2026; teks 1.3.0 diuji di papan pada hari yang sama, kecuali layar `GAGAL SIMPAN`; `Tahan = lanjut` belum). Teks untuk proyek akhir sudah diputuskan tim pada 4 Des. 2026. Rujukan utama tetap [alur-program-hgd.md](alur-program-hgd.md) Bagian 10.2; bila satu teks diubah, kode (`fsm.cpp` `drawScreen()`, `fault.cpp` `faultDraw()`), Bagian 10.2, dan berkas ini diubah bersama.
+Tabel semua layar LCD 16x2 persis seperti yang dicetak firmware 1.4.0 (4 Des. 2026, teksnya sama dengan 1.3.0; diuji di papan pada hari yang sama, kecuali layar `GAGAL SIMPAN`). Teks untuk proyek akhir sudah diputuskan tim pada 4 Des. 2026. Rujukan utama tetap [alur-program-hgd.md](alur-program-hgd.md) Bagian 10.2; bila satu teks diubah, kode (`fsm.cpp` `drawScreen()`, `fault.cpp` `faultDraw()`), Bagian 10.2, dan berkas ini diubah bersama.
 
 Nama state mengikuti dokumen alur program (Bagian 1.4a): nama dokumen, lalu nama di kode dalam kurung.
 
@@ -49,8 +49,7 @@ Nama state mengikuti dokumen alur program (Bagian 1.4a): nama dokumen, lalu nama
 
 ## Catatan
 
-- **v6 (4 Des. 2026, firmware 1.4.0):** bila galat terjadi saat istirahat, petunjuknya `Tahan = lanjut` (14 karakter), bukan `Tahan tmbl=ulang`: hasil percobaan tetap dipakai dan istirahat lanjut dari sisa hitungannya.
-- **v5 (4 Des. 2026, firmware 1.3.0):** di semua layar `ERR:...` baris 2 bergantian tiap 2 s (`FAULT_PAGE_MS`) antara `RAW ...` dan `Tahan tmbl=ulang` (16 karakter; tahan tombol 1,5 s untuk mengulang percobaan itu). `Tahan=sesi baru` membuang nilai di layar, jadi salin dulu. Teks lain tetap seperti versi UTS.
+- **v5 (4 Des. 2026, firmware 1.3.0):** di semua layar `ERR:...` baris 2 bergantian tiap 2 s (`FAULT_PAGE_MS`) antara `RAW ...` dan `Tahan tmbl=ulang` (16 karakter; tahan tombol 1,5 s untuk mengulang percobaan itu; sejak firmware 1.4.0, galat saat istirahat tidak membuang hasil percobaan dan istirahat lanjut dari sisa hitungannya, dengan teks yang sama). `Tahan=sesi baru` membuang nilai di layar, jadi salin dulu. Teks lain tetap seperti versi UTS.
 - Langkah 10: dua keadaan SIAP kini punya teks berbeda: `Lepas genggaman` = alat masih ditekan setelah tare; `Nol ulang: lepas` = tare diulang karena nol di luar jendela (juga di GENGGAM fase 1).
 - Perbaikan uji papan langkah 10 (24 Okt. 2026): semua nilai kg dua desimal; target onset di GENGGAM fase 1 `>1.00kg` (dengan satuan, gaya sama dengan `Lepas ok`); RINGKASAN tanpa "kg" supaya muat; RINGKASAN setelah tersimpan bergantian `Data tersimpan` / `Tekan: RESTART` (tanpa penundaan buatan, TAP langsung berlaku); GAGALSIMPAN tiga halaman, bukan dua; puncak diberi label `Mx` di semua layar (tidak ada lagi `Pk`).
 - Tanpa istirahat setelah percobaan 3 (24 Okt. 2026): `Lepas>ringkasan` (gaya sama dengan `Lepas>Rest`) sampai dilepas, lalu langsung `NEXT > ringkasan`. `Lepas genggaman` tidak dipakai karena di SIAP artinya "alat masih ditekan".

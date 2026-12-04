@@ -725,7 +725,7 @@ static void drawScreen() {
       }
       break;
     case FAULT:   // "ERR:..." / "RAW <raw live>" (fault.cpp)
-      faultDraw(l0, l1, sizeof(l0), faultFromRest);
+      faultDraw(l0, l1, sizeof(l0));
       break;
     case SAVE_FAILED:
       // Tiga halaman bergantian tiap SAVE_FAILED_PAGE_MS (3 s) supaya semua nilai bisa disalin.
