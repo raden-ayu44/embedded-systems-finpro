@@ -214,7 +214,7 @@ bool sensorTareWindowRetry() { return sen.taring && sen.windowRetry; }
 
 void sensorDemoSet(bool on) {
   // Demo galat X3 dan uji batas 5 s (langkah 8, 8c): skala dibagi DEMO_SCALE_DIV, jadi tekanan
-  // kecil terbaca besar (mis. 2 kg x 40 = 80 kg). Load cell tidak perlu dibebani melewati
+  // kecil terbaca besar (mis. 1,1 kg x 40 = 44 kg). Load cell tidak perlu dibebani melewati
   // kapasitasnya. kg terakhir dihitung ulang supaya layar langsung memakai skala baru.
   sen.demo = on;
   sen.scale = on ? SCALE_COUNTS_PER_KG / DEMO_SCALE_DIV : SCALE_COUNTS_PER_KG;

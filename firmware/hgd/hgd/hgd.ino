@@ -21,16 +21,18 @@
     LED menyala selama genggaman stabil (tanda boleh lepas setelah 3 s) -> COMPUTE -> REST
     ("Hasil xx.xx kg" / "Lepas>Rest 60s"; LED tetap menyala sampai dilepas hanya bila percobaan
     berhenti di 5 s saat genggaman stabil, bila dilepas sendiri LED sudah mati).
-  - REST: setelah dilepas hitung mundur "Lepas>Rest 60s" ... " 1s" (TAP diabaikan;
-    digenggam lagi = hitung mundur dijeda sampai dilepas), lalu
+  - REST: setelah dilepas hitung mundur "Istirahat 60s" ... " 1s" (TAP diabaikan;
+    digenggam lagi = hitung mundur dijeda, "Lepas>Rest", sampai dilepas), lalu
     "NEXT > lanjut"; TAP -> percobaan berikutnya. Percobaan 3 tanpa istirahat: "Lepas>ringkasan"
     sampai dilepas, lalu langsung "NEXT > ringkasan". Setelah 3 -> SUMMARY
-    ("Mx.. Av.." tanpa kg / "Menyimpan...", lalu "Data tersimpan" dan "Tekan: RESTART" bergantian
+    ("Mx.. Av.." tanpa kg / "Menyimpan...", lalu "Tersimpan S12" (nomor sesi) dan "Tekan: RESTART" bergantian
     tiap 2 s); TAP -> sesi baru (kedip).
-  - Galat sensor di READY/GRIP/COMPUTE/REST -> FAULT (LED kedip alarm 5 Hz terus, ERR + raw);
-    TAHAN 1,5 s -> READY. GAGAL SIMPAN memakai kedip alarm yang sama.
+  - Galat sensor di READY/GRIP/COMPUTE/REST -> FAULT (LED kedip alarm 5 Hz terus, ERR + raw
+    bergantian dengan "Tahan tmbl=ulang");
+    TAHAN 1,5 s -> READY. GAGAL SIMPAN memakai kedip alarm yang sama;
+    TAHAN 1,5 s di sana = sesi baru ("Tahan=sesi baru").
   - Tahan 15 s di state apa pun = reset total (hitung mundur di LCD mulai detik ke-3).
-  - Rentang: kg > 80 kg live di GRIP, atau ref <= 0 / > 80 kg di COMPUTE -> FAULT OUT_OF_RANGE
+  - Rentang: kg > 40 kg live di GRIP, atau ref <= 0 / > 40 kg di COMPUTE -> FAULT OUT_OF_RANGE
     ("ERR:DI LUAR RNTG"). Keadaan aman, layar galat dan baris [E] di fault.cpp.
   - Nomor sesi naik tiap sesi baru dan disimpan di flash, jadi tidak kembali ke 1 setelah alat mati
     (session_no.cpp). Sesi baru = alat menyala, RESTART setelah data tersimpan, keluar dari GAGAL
