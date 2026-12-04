@@ -6,7 +6,7 @@ title: Teks LCD - Hand Grip Dynamometer
 # Teks LCD - Hand Grip Dynamometer (v5)
 **Proyek akhir - embedded system**
 
-Tabel semua layar LCD 16x2 persis seperti yang dicetak firmware 1.4.0 (4 Des. 2026, teksnya sama dengan 1.3.0; diuji di papan pada hari yang sama, kecuali layar `GAGAL SIMPAN`). Teks untuk proyek akhir sudah diputuskan tim pada 4 Des. 2026. Rujukan utama tetap [alur-program-hgd.md](alur-program-hgd.md) Bagian 10.2; bila satu teks diubah, kode (`fsm.cpp` `drawScreen()`, `fault.cpp` `faultDraw()`), Bagian 10.2, dan berkas ini diubah bersama.
+Tabel semua layar LCD 16x2 persis seperti yang dicetak firmware 1.4.0 (4 Des. 2026, teksnya sama dengan 1.3.0; diuji di papan pada hari yang sama). Teks untuk proyek akhir sudah diputuskan tim pada 4 Des. 2026. Rujukan utama tetap [alur-program-hgd.md](alur-program-hgd.md) Bagian 10.2; bila satu teks diubah, kode (`fsm.cpp` `drawScreen()`, `fault.cpp` `faultDraw()`), Bagian 10.2, dan berkas ini diubah bersama.
 
 Nama state mengikuti dokumen alur program (Bagian 1.4a): nama dokumen, lalu nama di kode dalam kurung.
 
