@@ -29,7 +29,8 @@
     tiap 2 s); TAP -> sesi baru (kedip).
   - Galat sensor di READY/GRIP/COMPUTE/REST -> FAULT (LED kedip alarm 5 Hz terus, ERR + raw
     bergantian dengan "Tahan tmbl=ulang");
-    TAHAN 1,5 s -> READY. GAGAL SIMPAN memakai kedip alarm yang sama;
+    TAHAN 1,5 s -> READY, percobaan diulang. Galat saat REST: "Tahan = lanjut", TAHAN -> kembali ke
+    REST, hasil percobaan tetap dipakai dan hitung mundur lanjut dari sisanya. GAGAL SIMPAN memakai kedip alarm yang sama;
     TAHAN 1,5 s di sana = sesi baru ("Tahan=sesi baru").
   - Tahan 15 s di state apa pun = reset total (hitung mundur di LCD mulai detik ke-3).
   - Rentang: kg > 40 kg live di GRIP, atau ref <= 0 / > 40 kg di COMPUTE -> FAULT OUT_OF_RANGE

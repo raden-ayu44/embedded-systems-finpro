@@ -34,6 +34,8 @@ static bool      restCounting = false;     // sub-fase 1: genggaman sudah dilepa
 static bool      restPaused = false;       // hitung mundur dijeda karena digenggam lagi (kg > onset)
 static uint32_t  restStartMs = 0;          // millis() awal potongan istirahat yang sedang berjalan
 static uint32_t  restDoneMs = 0;           // lama istirahat dari potongan sebelumnya (sebelum jeda)
+static bool      faultFromRest = false;    // galat terakhir terjadi di REST: TAHAN kembali ke REST, bukan READY
+static bool      restResume = false;       // masuk REST berikutnya = melanjutkan istirahat yang terpotong galat
 
 // Lama istirahat yang sudah dijalani: potongan lama + potongan yang sedang berjalan (bila tidak dijeda).
 static uint32_t restElapsedMs() {
@@ -240,6 +242,16 @@ static void enterCompute() {
 
 static void enterRest() {
   buttonReset();
+  if (restResume) {
+    // Kembali dari galat: sub-fase dan sisa hitung mundur TIDAK diubah. Hitung mundur masih dijeda
+    // (restPauseForFault), dan handleRest() melanjutkannya begitu alat terbaca tidak ditekan.
+    // Tare ulang: kabel yang tergeser bisa menggeser nol, dan nol yang salah terbaca seperti tekanan.
+    restResume = false;
+    ledSet(false);           // kedip alarm berhenti
+    sensorStartTare();
+    Serial.println("[REST] kembali dari galat, hasil percobaan tetap dipakai");
+    return;
+  }
   restPhase = RELEASE_REST;
   restCounting = false;      // hitung mundur baru mulai saat genggaman dilepas
   restPaused = false;
@@ -293,10 +305,22 @@ static void enterSaveFailed() {
                 session.peak, session.avg);
 }
 
+// Galat saat istirahat: simpan waktu istirahat yang sudah dijalani dan jeda hitung mundurnya, sama
+// seperti saat alat ditekan lagi. Lama galat tidak dihitung sebagai istirahat.
+static void restPauseForFault() {
+  if (restPhase != RELEASE_REST || !restCounting || restPaused) return;   // tidak ada hitungan berjalan
+  restDoneMs += millis() - restStartMs;
+  restPaused = true;
+}
+
 // Pindah state: cetak transisi, jalankan aksi masuk, minta layar baru.
 // Dipanggil juga untuk masuk ulang state yang sama (reset total saat sudah di READY).
 static void changeState(State next) {
   Serial.printf("[FSM] %s -> %s\n", stateName(state), stateName(next));
+  if (next == FAULT) {
+    faultFromRest = (state == REST);   // menentukan jalur keluar FAULT (handleFault)
+    if (faultFromRest) restPauseForFault();
+  }
   state = next;
   switch (state) {
     case READY:       enterReady();      break;
@@ -576,9 +600,16 @@ static State handleSummary(Press press) {
 
 static State handleFault(Press press) {
   if (press != PRESS_HOLD) return FAULT;
-  // TAHAN 1,5 s: kembali ke READY dengan kedip. Sesi dan nomor percobaan tetap,
-  // percobaan yang gagal tidak dihitung (diulang).
   faultClear();
+  // TAHAN 1,5 s, galat saat istirahat: hasil percobaan sudah sah sebelum galat, jadi tetap dipakai
+  // dan istirahat dilanjutkan dari sisa hitungannya. Bila sensor masih galat, fsmRun() langsung
+  // kembali ke FAULT dan sisa hitungan tetap tersimpan.
+  if (faultFromRest) {
+    restResume = true;
+    return REST;
+  }
+  // TAHAN 1,5 s, galat di READY/GRIP/COMPUTE: kembali ke READY dengan kedip. Sesi dan nomor
+  // percobaan tetap, percobaan yang gagal tidak dihitung (diulang).
   restartPending = true;
   return READY;
 }
@@ -694,7 +725,7 @@ static void drawScreen() {
       }
       break;
     case FAULT:   // "ERR:..." / "RAW <raw live>" (fault.cpp)
-      faultDraw(l0, l1, sizeof(l0));
+      faultDraw(l0, l1, sizeof(l0), faultFromRest);
       break;
     case SAVE_FAILED:
       // Tiga halaman bergantian tiap SAVE_FAILED_PAGE_MS (3 s) supaya semua nilai bisa disalin.

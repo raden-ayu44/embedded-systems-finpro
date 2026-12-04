@@ -121,7 +121,7 @@ Satu folder per sesi di folder `data`, mis. `20261203_1432_sesi012` (tanggal, ja
 |---|---|
 | `hgd_hasil_20261203_1432_sesi012.csv` | hasil tiga percobaan (T) dan ringkasan (S) |
 | `hgd_genggam_20261203_1432_sesi012.csv` | tiap sampel genggaman + penanda per upaya; dipakai untuk grafik |
-| `hgd_galat_20261203_1432_sesi012.csv` | galat; hanya ada bila terjadi galat. Kolom `catatan` menyebut percobaan yang diulang karena galat saat istirahat |
+| `hgd_galat_20261203_1432_sesi012.csv` | galat; hanya ada bila terjadi galat. Kolom `catatan` menyebut galat yang terjadi saat istirahat (hasil percobaannya tetap dipakai) |
 
 CSV sebelum 3 Des. 2026 masih satu set per hari (`hgd_YYYYMMDD.csv` dan seterusnya).
 

@@ -7,7 +7,7 @@
 // ---------------- Versi ----------------
 // Dicetak saat boot dan oleh perintah p, supaya jelas build mana yang ada di papan. Naikkan setiap
 // kali perilaku firmware berubah. 1.0.0 = versi UTS (27 Okt. 2026).
-#define FW_VERSION "1.3.0"
+#define FW_VERSION "1.4.0"
 
 // ---------------- Pin (desain-pcb-hgd.md Bagian 2) ----------------
 const uint8_t PIN_BUTTON = 25;   // tombol ke GND, INPUT_PULLUP, interrupt FALLING
@@ -95,7 +95,7 @@ const uint32_t LCD_RESYNC_MS       = 2000;  // langkah 11: tiap 2 s urutan sinkr
 const uint32_t LCD_RESYNC_STEP_MS  = 5;     // jeda antarlangkah urutan sinkron ulang (datasheet: > 4,1 ms)
 const uint32_t SAVE_FAILED_PAGE_MS = 3000;  // ganti halaman layar SAVE_FAILED
 const uint32_t SUMMARY_PAGE_MS     = 2000;  // SUMMARY tersimpan: "Tersimpan S12" <-> "Tekan: RESTART"
-const uint32_t FAULT_PAGE_MS       = 2000;  // FAULT baris 2: "RAW ..." <-> "Tahan tmbl=ulang"
+const uint32_t FAULT_PAGE_MS       = 2000;  // FAULT baris 2: "RAW ..." <-> "Tahan tmbl=ulang" (REST: "Tahan = lanjut")
 const uint32_t LED_BLINK_MS        = 250;   // selang ganti nyala/mati kedip restart (2 Hz)
 const uint32_t LED_BLINK_TOTAL_MS  = 5000;  // lama kedip restart di READY
 // Kedip alarm galat (ERROR, GAGALSIMPAN): ganti nyala/mati tiap 100 ms (5 Hz), terus sampai keluar

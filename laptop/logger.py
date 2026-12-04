@@ -13,8 +13,8 @@ Peran (alur-program-hgd.md Bagian 4.8, 5.22, 9):
                               penanda M datang, semua baris G upaya itu + baris M ditulis sekaligus,
                               lalu ACK. Jadi ACK penanda berarti "rekaman upaya ini sudah di disk";
     hgd_galat_20261203_1432_sesi012.csv    baris E (galat 1-4, reset total 5) dengan nama kodenya;
-                              hanya ada bila terjadi galat. Galat saat istirahat membuat percobaan yang
-                              sudah sah diulang: kolom catatan menyebut percobaan dan ref yang tidak dipakai.
+                              hanya ada bila terjadi galat. Galat saat istirahat tidak membatalkan
+                              percobaan (firmware 1.4.0): kolom catatan menyebut percobaan dan ref-nya.
 - tiap baris CSV memuat boot, sesi, dan KODE peserta (angka, mis. 01). Kode ditanyakan saat mulai;
   tombol n menggantinya untuk sesi berikutnya. Jangan memakai nama: daftar kode dan nama disimpan
   tim di luar repo;
@@ -250,14 +250,14 @@ class SessionLog:
             self.valid[(m[3], m[4], m[5])] = m[12]
 
     def fault_note(self, e):
-        """Catatan baris E. Galat setelah percobaan sah = galat saat istirahat: firmware mengulang
-        percobaan itu, jadi ref-nya tidak dipakai (rekamannya tetap ada di berkas genggaman)."""
+        """Catatan baris E. Galat setelah percobaan sah = galat saat istirahat: sejak firmware 1.4.0
+        hasil percobaan itu tetap dipakai dan istirahat dilanjutkan dari sisa hitungannya."""
         if e[6] == "5":
             return "reset total: sesi dihentikan"
         ref = self.valid.get((e[3], e[4], e[5]))
         if ref is None:
             return ""
-        return "galat saat istirahat: percobaan %s (ref %s kg) tidak dipakai, diulang" % (e[5], ref)
+        return "galat saat istirahat: percobaan %s (ref %s kg) tetap dipakai, istirahat dilanjutkan" % (e[5], ref)
 
     def set_participant(self, code):
         self.participant = code
