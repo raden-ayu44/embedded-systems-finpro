@@ -9,9 +9,9 @@
 // - GRIP: kg > 1 = onset, mulai fase 2. Dilepas sebelum 3 s -> kembali menunggu genggam (fase 1;
 //   kg < -1 di fase 1 = kembali ke READY). Dilepas antara 3 dan 5 s -> COMPUTE (pengguna yang
 //   memutuskan); masih digenggam pada 5 s -> COMPUTE. LED menyala selama genggaman stabil.
-//   kg > 80 live -> FAULT OUT_OF_RANGE.
+//   kg > 40 (MAX_FORCE_KG) live -> FAULT OUT_OF_RANGE.
 // - COMPUTE: ref = jendela stabil terkuat, atau jendela terkuat bila tidak pernah stabil;
-//   ref <= 0 atau > 80 kg -> FAULT OUT_OF_RANGE.
+//   ref <= 0 atau > 40 kg -> FAULT OUT_OF_RANGE.
 // - REST: tunggu dilepas -> hitung mundur REST_S (tombol diabaikan, digenggam lagi = jeda) -> TAP (NEXT).
 // - SUMMARY: kirim 3 baris T + 1 baris S lewat serial_log dan tunggu ACK; gagal -> SAVE_FAILED.
 // - FAULT dan SAVE_FAILED: keadaan aman, LED kedip alarm; layar galat dan baris E di fault.cpp.
@@ -34,6 +34,8 @@ static bool      restCounting = false;     // sub-fase 1: genggaman sudah dilepa
 static bool      restPaused = false;       // hitung mundur dijeda karena digenggam lagi (kg > onset)
 static uint32_t  restStartMs = 0;          // millis() awal potongan istirahat yang sedang berjalan
 static uint32_t  restDoneMs = 0;           // lama istirahat dari potongan sebelumnya (sebelum jeda)
+static bool      faultFromRest = false;    // galat terakhir terjadi di REST: TAHAN kembali ke REST, bukan READY
+static bool      restResume = false;       // masuk REST berikutnya = melanjutkan istirahat yang terpotong galat
 
 // Lama istirahat yang sudah dijalani: potongan lama + potongan yang sedang berjalan (bila tidak dijeda).
 static uint32_t restElapsedMs() {
@@ -105,7 +107,7 @@ static void gripAttemptStart() {
 }
 
 // Kirim sampel baru (bila ada) sebagai baris G, dan catat puncak di fase 2. Dipanggil di fsmRun()
-// SEBELUM cek galat, supaya sampel yang memicu galat ikut terekam: kg > 80 (OUT_OF_RANGE) dan
+// SEBELUM cek galat, supaya sampel yang memicu galat ikut terekam: kg > 40 (OUT_OF_RANGE) dan
 // sampel saturasi (ADC_SATURATED). HX711_TIMEOUT tidak punya sampel (justru tidak ada sampel
 // baru), jadi pada galat itu tidak ada baris G tambahan. Hanya pencatatan yang dipindah: galat
 // tetap terpicu pada putaran yang sama seperti sebelumnya.
@@ -240,6 +242,16 @@ static void enterCompute() {
 
 static void enterRest() {
   buttonReset();
+  if (restResume) {
+    // Kembali dari galat: sub-fase dan sisa hitung mundur TIDAK diubah. Hitung mundur masih dijeda
+    // (restPauseForFault), dan handleRest() melanjutkannya begitu alat terbaca tidak ditekan.
+    // Tare ulang: kabel yang tergeser bisa menggeser nol, dan nol yang salah terbaca seperti tekanan.
+    restResume = false;
+    ledSet(false);           // kedip alarm berhenti
+    sensorStartTare();
+    Serial.println("[REST] kembali dari galat, hasil percobaan tetap dipakai");
+    return;
+  }
   restPhase = RELEASE_REST;
   restCounting = false;      // hitung mundur baru mulai saat genggaman dilepas
   restPaused = false;
@@ -293,10 +305,22 @@ static void enterSaveFailed() {
                 session.peak, session.avg);
 }
 
+// Galat saat istirahat: simpan waktu istirahat yang sudah dijalani dan jeda hitung mundurnya, sama
+// seperti saat alat ditekan lagi. Lama galat tidak dihitung sebagai istirahat.
+static void restPauseForFault() {
+  if (restPhase != RELEASE_REST || !restCounting || restPaused) return;   // tidak ada hitungan berjalan
+  restDoneMs += millis() - restStartMs;
+  restPaused = true;
+}
+
 // Pindah state: cetak transisi, jalankan aksi masuk, minta layar baru.
 // Dipanggil juga untuk masuk ulang state yang sama (reset total saat sudah di READY).
 static void changeState(State next) {
   Serial.printf("[FSM] %s -> %s\n", stateName(state), stateName(next));
+  if (next == FAULT) {
+    faultFromRest = (state == REST);   // menentukan jalur keluar FAULT (handleFault)
+    if (faultFromRest) restPauseForFault();
+  }
   state = next;
   switch (state) {
     case READY:       enterReady();      break;
@@ -481,7 +505,7 @@ static State handleCompute() {
                 tr.steady ? "stabil terkuat" : "terkuat", tr.demo ? " DEMO x40" : "");
 
   // Validasi rentang (langkah 8, cek kedua; cek pertama berjalan live di GRIP):
-  // ref harus > MIN_FORCE_KG (0) dan <= MAX_FORCE_KG (80, kapasitas load cell).
+  // ref harus > MIN_FORCE_KG (0) dan <= MAX_FORCE_KG (40, batas Spacer A; config.h).
   tr.valid = (tr.ref > MIN_FORCE_KG && tr.ref <= MAX_FORCE_KG);
   // Langkah 10c: penanda M upaya ini. ref di luar rentang -> galat 3 (OUT_OF_RANGE) di penanda,
   // supaya grafik tidak memperlakukannya sebagai hasil yang dihitung.
@@ -525,11 +549,13 @@ static State handleRest(Press press) {
     if (!restPaused && kg > THRESHOLD_ONSET_KG) {
       restDoneMs += millis() - restStartMs;   // simpan potongan yang sudah dijalani
       restPaused = true;
+      displayRequest();                       // layar "Istirahat" -> "Lepas>Rest" seketika
       Serial.printf("[REST] digenggam lagi, jeda (sisa %lu ms)\n",
                     (unsigned long)(REST_S * 1000UL - restDoneMs));
     } else if (restPaused && kg < THRESHOLD_ONSET_KG) {
       restStartMs = millis();                 // potongan baru mulai sekarang
       restPaused = false;
+      displayRequest();                       // layar kembali "Istirahat"
       Serial.println("[REST] dilepas lagi, lanjut");
     }
     if (restElapsedMs() >= REST_S * 1000UL) {
@@ -563,7 +589,7 @@ static State handleSummary(Press press) {
     summaryChecked = true;
     if (logBatchFailed()) return SAVE_FAILED;   // ada baris yang tidak ber-ACK: data belum aman
     Serial.println("[SUMMARY] semua baris tersimpan (ACK)");
-    pageStartMs = millis();                 // layar mulai dari "Data tersimpan"
+    pageStartMs = millis();                 // layar mulai dari "Tersimpan S.."
     displayRequest();
   }
   if (press != PRESS_TAP) return SUMMARY;
@@ -574,9 +600,16 @@ static State handleSummary(Press press) {
 
 static State handleFault(Press press) {
   if (press != PRESS_HOLD) return FAULT;
-  // TAHAN 1,5 s: kembali ke READY dengan kedip. Sesi dan nomor percobaan tetap,
-  // percobaan yang gagal tidak dihitung (diulang).
   faultClear();
+  // TAHAN 1,5 s, galat saat istirahat: hasil percobaan sudah sah sebelum galat, jadi tetap dipakai
+  // dan istirahat dilanjutkan dari sisa hitungannya. Bila sensor masih galat, fsmRun() langsung
+  // kembali ke FAULT dan sisa hitungan tetap tersimpan.
+  if (faultFromRest) {
+    restResume = true;
+    return REST;
+  }
+  // TAHAN 1,5 s, galat di READY/GRIP/COMPUTE: kembali ke READY dengan kedip. Sesi dan nomor
+  // percobaan tetap, percobaan yang gagal tidak dihitung (diulang).
   restartPending = true;
   return READY;
 }
@@ -618,7 +651,7 @@ static void drawScreen() {
 
   // Teks mengikuti Tabel 4 proposal dengan perubahan langkah 10:
   // semua kg dua desimal, RINGKASAN tanpa "kg" (supaya muat), GAGALSIMPAN tiga halaman, dan
-  // "Data tersimpan" setelah semua ACK. Daftar lengkap: alur-program-hgd.md Bagian 10.2 dan
+  // "Tersimpan S<sesi>" setelah semua ACK. Daftar lengkap: alur-program-hgd.md Bagian 10.2 dan
   // teks-lcd-hgd.md. Semua baris <= 16 karakter.
   // Angka ditulis dengan lebar tetap (%5.2f = 5 karakter untuk -9.99 s.d. 99.99) supaya posisi
   // tidak bergeser saat nilai berubah; semua kg lewat lcdKg() supaya tetap di rentang itu.
@@ -659,33 +692,36 @@ static void drawScreen() {
       break;
     case COMPUTE:
       return;   // one-shot tanpa layar
-    case REST:    // "Hasil 47.23 kg" / "Lepas>Rest 60s" lalu "NEXT > lanjut"
+    case REST:    // "Hasil 47.23 kg" / "Lepas>Rest 60s", "Istirahat 58s", lalu "NEXT > lanjut"
       snprintf(l0, sizeof(l0), "Hasil %5.2f kg", lcdKg(tr.ref));
       if (restPhase == RELEASE_REST && session.trialNo >= TRIALS_PER_SESSION) {
         // Percobaan 3: tanpa istirahat, jadi tanpa hitung mundur. Gaya sama dengan "Lepas>Rest";
         // "Lepas genggaman" tidak dipakai karena di SIAP artinya lain (alat masih ditekan).
         snprintf(l1, sizeof(l1), "Lepas>ringkasan");
       } else if (restPhase == RELEASE_REST) {
-        // Sebelum dilepas: angka tetap REST_S. Setelah dilepas: sisa detik; handleRest() meminta
-        // gambar ulang tepat saat angkanya berubah. Saat dijeda angkanya berhenti.
-        snprintf(l1, sizeof(l1), "Lepas>Rest %2lus", (unsigned long)restLeftS());
+        // Alat masih atau kembali ditekan: "Lepas>Rest", angkanya berhenti. Sudah dilepas:
+        // "Istirahat" dan angka berjalan; handleRest() meminta gambar ulang saat angkanya berubah.
+        bool resting = restCounting && !restPaused;
+        snprintf(l1, sizeof(l1), resting ? "Istirahat %2lus" : "Lepas>Rest %2lus",
+                 (unsigned long)restLeftS());
       } else {
         snprintf(l1, sizeof(l1), "%s",
                  session.trialNo < TRIALS_PER_SESSION ? "NEXT > lanjut" : "NEXT > ringkasan");
       }
       break;
-    case SUMMARY: // "Mx47.23 Av44.81" / "Menyimpan...", lalu "Data tersimpan" <-> "Tekan: RESTART"
+    case SUMMARY: // "Mx47.23 Av44.81" / "Menyimpan...", lalu "Tersimpan S12" <-> "Tekan: RESTART"
       // Dua desimal: "kg" tidak muat lagi (18 karakter), jadi dibuang; Mx = puncak, Av = rerata.
       snprintf(l0, sizeof(l0), "Mx%5.2f Av%5.2f", lcdKg(session.peak), lcdKg(session.avg));
       if (logBusy() || !summaryChecked) {
         snprintf(l1, sizeof(l1), "Menyimpan...");
       } else {
         // "Menyimpan..." dengan logger.py hanya tampil < 0,1 s (tidak sempat terbaca), jadi bukti
-        // data sudah aman adalah "Data tersimpan". Baris 2 bergantian tiap SUMMARY_PAGE_MS (2 s)
+        // data sudah aman adalah "Tersimpan S<nomor sesi>" (nomor yang sama di nama folder CSV). Baris 2 bergantian tiap SUMMARY_PAGE_MS (2 s)
         // dengan petunjuk "Tekan: RESTART", supaya tetap terlihat walau LCD baru dilihat kemudian.
         // Tidak ada penundaan buatan: TAP tetap langsung memulai sesi baru.
         bool savedPage = ((millis() - pageStartMs) / SUMMARY_PAGE_MS) % 2 == 0;
-        snprintf(l1, sizeof(l1), "%s", savedPage ? "Data tersimpan" : "Tekan: RESTART");
+        if (savedPage) snprintf(l1, sizeof(l1), "Tersimpan S%u", session.number);
+        else           snprintf(l1, sizeof(l1), "Tekan: RESTART");
       }
       break;
     case FAULT:   // "ERR:..." / "RAW <raw live>" (fault.cpp)
@@ -706,7 +742,8 @@ static void drawScreen() {
           break;
         default:
           snprintf(l0, sizeof(l0), "Mx%5.2f Av%5.2f", lcdKg(session.peak), lcdKg(session.avg));
-          snprintf(l1, sizeof(l1), "GAGAL SIMPAN");
+          // Petunjuk keluar. Sesi baru membuang nilai di layar: salin dulu (nilainya juga di serial).
+          snprintf(l1, sizeof(l1), "Tahan=sesi baru");
           break;
       }
       break;
@@ -763,7 +800,7 @@ void fsmRun(Press press) {
 
   // (2) Transisi pengecualian: galat sensor di dalam siklus percobaan -> FAULT.
   //     Langkah 8: di GRIP juga cek rentang LIVE, tanpa menunggu percobaan selesai
-  //     (kg > 80 kg pada sampel mana pun = melewati kapasitas load cell).
+  //     (kg > MAX_FORCE_KG pada sampel mana pun = melewati batas aman susunan, 40 kg).
   if (inTrialCycle(state)) {
     // Langkah 10c: sampel baru di GRIP dicatat (baris G, puncak) sebelum dinilai di sini, supaya
     // sampel yang memicu galat juga ada di rekaman. Tidak mengubah kapan galat terpicu.

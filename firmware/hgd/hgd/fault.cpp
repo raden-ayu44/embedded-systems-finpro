@@ -6,9 +6,11 @@
 #include "serial_log.h"
 
 static FaultType active = FAULT_NONE;   // galat yang sedang aktif
+static uint32_t enterMs = 0;            // millis() saat masuk FAULT (awal pergantian baris 2)
 
 void faultEnter(FaultType type, uint16_t sessionNo, uint8_t trialNo, uint32_t sessionT0Ms) {
   active = type;
+  enterMs = millis();
   buttonReset();       // tekanan yang sedang berlangsung tidak boleh langsung menjadi TAHAN keluar
   // Keadaan aman (R7): pengukuran berhenti dan LED tidak lagi mengikuti genggaman. LED dipakai
   // sebagai tanda galat: kedip cepat 5 Hz terus sampai pengawas menahan tombol (TAHAN) atau
@@ -33,7 +35,12 @@ void faultDraw(char* l0, char* l1, size_t n) {
   }
   // raw live untuk pengawas: tetap diperbarui tiap LCD_REFRESH_MS selama FAULT, sehingga
   // terlihat kapan sambungan kembali normal (mis. kabel DT dipasang lagi).
-  snprintf(l1, n, "RAW %ld", (long)sensorRaw());
+  // Bergantian tiap FAULT_PAGE_MS dengan petunjuk keluar: TAHAN 1,5 s = ulangi percobaan ini.
+  // Teksnya sama untuk semua galat; bila galat terjadi saat istirahat, yang diulang hanya sisa
+  // istirahatnya dan hasil percobaan tetap dipakai (handleFault() di fsm.cpp).
+  bool hintPage = ((millis() - enterMs) / FAULT_PAGE_MS) % 2 == 1;
+  if (hintPage) snprintf(l1, n, "Tahan tmbl=ulang");
+  else          snprintf(l1, n, "RAW %ld", (long)sensorRaw());
 }
 
 void faultLogEvent(uint8_t code, uint16_t sessionNo, uint8_t trialNo, uint32_t sessionT0Ms) {

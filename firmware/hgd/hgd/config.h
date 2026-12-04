@@ -7,7 +7,7 @@
 // ---------------- Versi ----------------
 // Dicetak saat boot dan oleh perintah p, supaya jelas build mana yang ada di papan. Naikkan setiap
 // kali perilaku firmware berubah. 1.0.0 = versi UTS (27 Okt. 2026).
-#define FW_VERSION "1.2.0"
+#define FW_VERSION "1.4.0"
 
 // ---------------- Pin (desain-pcb-hgd.md Bagian 2) ----------------
 const uint8_t PIN_BUTTON = 25;   // tombol ke GND, INPUT_PULLUP, interrupt FALLING
@@ -79,9 +79,14 @@ const uint8_t  SAME_RAW_N          = 10;       // 10 raw identik berturut-turut 
 const uint32_t SAMPLE_MIN_GAP_MS   = 40;       // jarak < ini dihitung "pendek" (normal ~85 ms)
 const uint8_t  SHORT_GAP_N         = 3;        // 3 jarak pendek berturut-turut = READING_INVALID
 const float    MIN_FORCE_KG        = 0.0f;     // ref harus > nilai ini
-const float    MAX_FORCE_KG        = 80.0f;    // kapasitas nominal CZL 601; dicek live di GRIP
-// Perintah x: skala dibagi ini sampai tare berikutnya. 40 (dokumen semula 20) supaya ~2 kg sudah
-// terbaca > 80 kg di load cell tanpa housing (tekanan jari terkuat terukur ~2,8 kg).
+// Batas susunan tekan telapak, BUKAN kapasitas load cell (80 kg). Yang paling lemah adalah Spacer A
+// (PLA) di tepi meja: load cell bekerja sebagai tuas (96 mm : 16 mm), jadi tepi meja menahan 7x gaya
+// telapak. Dengan kuat tekan PLA 40 MPa (angka umum, belum diuji) dan faktor keamanan 3 batasnya
+// ~43 kg, dibulatkan ke bawah (protokol-kalibrasi-hgd.md pers. 5-9). Dicek live di GRIP.
+// PERINGATAN: firmware hanya memberi tanda galat, tidak bisa menghentikan tekanan.
+const float    MAX_FORCE_KG        = 40.0f;
+// Perintah x: skala dibagi ini sampai tare berikutnya. Dibagi 40 = kg terbaca 40x lebih
+// besar, jadi tekanan sedikit di atas 1 kg sudah terbaca > 40 kg (MAX_FORCE_KG).
 const float    DEMO_SCALE_DIV      = 40.0f;
 
 // ---------------- Tampilan dan LED ----------------
@@ -89,7 +94,8 @@ const uint32_t LCD_REFRESH_MS      = 500;   // aturan modul praktikum: maks. 2 r
 const uint32_t LCD_RESYNC_MS       = 2000;  // langkah 11: tiap 2 s urutan sinkron ulang LCD + kirim ulang penuh
 const uint32_t LCD_RESYNC_STEP_MS  = 5;     // jeda antarlangkah urutan sinkron ulang (datasheet: > 4,1 ms)
 const uint32_t SAVE_FAILED_PAGE_MS = 3000;  // ganti halaman layar SAVE_FAILED
-const uint32_t SUMMARY_PAGE_MS     = 2000;  // SUMMARY tersimpan: "Data tersimpan" <-> "Tekan: RESTART"
+const uint32_t SUMMARY_PAGE_MS     = 2000;  // SUMMARY tersimpan: "Tersimpan S12" <-> "Tekan: RESTART"
+const uint32_t FAULT_PAGE_MS       = 2000;  // FAULT baris 2: "RAW ..." <-> "Tahan tmbl=ulang"
 const uint32_t LED_BLINK_MS        = 250;   // selang ganti nyala/mati kedip restart (2 Hz)
 const uint32_t LED_BLINK_TOTAL_MS  = 5000;  // lama kedip restart di READY
 // Kedip alarm galat (ERROR, GAGALSIMPAN): ganti nyala/mati tiap 100 ms (5 Hz), terus sampai keluar
@@ -116,9 +122,10 @@ const size_t SERIAL_TX_BUF = 1024;
 // 0 = semua perintah itu diabaikan.
 #define DEBUG_CMD 1
 // 1 = perintah khusus pengujian ikut aktif: u (uji ACK), r (baris rusak), w (loop() sengaja macet).
-// Ubah ke 0 untuk build akhir, setelah uji watchdog (X18) dan uji ACK terakhir: huruf w yang tak
-// sengaja terketik di konsol logger.py me-reset alat di tengah sesi. t, p, x, s tetap aktif untuk demo.
-#define DEBUG_TEST_CMD 1
+// 0 = build akhir (sejak uji watchdog dan uji ACK terakhir, 4 Des. 2026): huruf w yang tak sengaja
+// terketik di konsol logger.py me-reset alat di tengah sesi. t, p, x, s tetap aktif untuk demo.
+// Ubah ke 1 hanya bila uji u, r, w perlu diulang.
+#define DEBUG_TEST_CMD 0
 // 1 = tiap sampel HX711 selama GRIP dikirim sebagai baris G tanpa ACK (rekaman genggaman, langkah
 // 10c). 0 = hanya penanda M per upaya (tetap dengan ACK). Beban serial ~400 byte/s (~3,5 % dari
 // 115200 baud), Bagian 9.6.

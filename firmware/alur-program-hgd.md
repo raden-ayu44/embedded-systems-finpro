@@ -3,14 +3,14 @@ title: Alur Program - Hand Grip Dynamometer
 
 ---
 
-# Alur Program - Hand Grip Dynamometer (v10)
+# Alur Program - Hand Grip Dynamometer (v12)
 **Proyek akhir - embedded system**
 
-> **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir ada di Bagian 19.** **v10 (4 Des. 2026): firmware 1.2.0, faktor skala dan jendela offset dari kalibrasi (Bagian 8.10)**; sudah dikompilasi, belum diuji di papan. v9 (3 Des. 2026): firmware 1.1.0 (nomor sesi disimpan di flash, nomor versi, hitung mundur tepat di batas detik, nomor boot, saklar `DEBUG_TEST_CMD`) dan `logger.py` dengan satu folder CSV per sesi dan kode peserta; sudah dikode dan dikompilasi (core 3.3.11), **belum diuji di papan**. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
+> **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir ada di Bagian 19.** **v11 (4 Des. 2026): firmware 1.3.0: batas tekan 40 kg (Bagian 7.4) dan empat teks LCD (Bagian 10.2)**; sudah dikompilasi, belum diuji di papan. **v10 (4 Des. 2026): firmware 1.2.0, faktor skala dan jendela offset dari kalibrasi (Bagian 8.10)**; sudah dikompilasi, belum diuji di papan. v9 (3 Des. 2026): firmware 1.1.0 (nomor sesi disimpan di flash, nomor versi, hitung mundur tepat di batas detik, nomor boot, saklar `DEBUG_TEST_CMD`) dan `logger.py` dengan satu folder CSV per sesi dan kode peserta; sudah dikode dan dikompilasi (core 3.3.11), **belum diuji di papan**. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
 > - (1) **Aturan LED baru** (menyala selama plateau di `GENGGAM`, tetap menyala sampai genggaman dilepas, kedip 5 detik setelah tiap restart, mati di galat; sejak v6 kedip cepat terus di galat, butir 12) **menggantikan spesifikasi proposal S5** (LED menyala sepanjang `GENGGAM`), karena LED kini memberi dua sinyal: "genggaman stabil" dan "restart" (Bagian 10.3).
 > - (2) **S2 diubah**: hitung mundur istirahat digambar ulang tiap `T_REFRESH_LCD_MS` = 500 ms, bukan 100 ms ±10-20 ms (aturan modul praktikum; A6 dan A7 selesai).
 > - (3) **Reset total**: tahan tombol 15 detik di state apa pun; nomor sesi naik, baris `E` `FORCE_RESET`; uji X11a-c.
-> - (4) **Batas rentang 80 kg** (kapasitas CZL 601, sebelumnya 100 kg) dengan **cek live di `GENGGAM`**, selain cek `ref` di `HITUNG`.
+> - (4) **Batas rentang 80 kg** (kapasitas CZL 601, sebelumnya 100 kg; **sejak firmware 1.3.0: 40 kg**, Bagian 7.4) dengan **cek live di `GENGGAM`**, selain cek `ref` di `HITUNG`.
 > - (5) **Baca HX711 non-blocking** tanpa library HX711 (baca saat DT rendah, 25 pulsa dalam `noInterrupts()`, tare 10 sampel lintas `loop()`); A5 selesai.
 > - (6) Galat baru **`READING_INVALID`** (mis. SCK tercabut): utama 3 sampel berturut-turut datang < 40 ms, cadangan 10 nilai `raw` identik (langkah 4b, Bagian 7.4).
 > - (7) **Identifier kode berbahasa Inggris** dengan tabel pemetaan nama (Bagian 1.4a); state machine berbentuk `switch` + handler per state (Bagian 1.3).
@@ -237,7 +237,7 @@ Hanya dua: `StatusTombol.isrFlag` dan `StatusTombol.isrLastMs`, keduanya `volati
 | `T_ISTIRAHAT_S` | 60 | Istirahat antar percobaan |
 | ~~`T_UPDATE_HITUNG_MS`~~ | - | Dihapus di v5: layar hitung mundur ikut `T_REFRESH_LCD_MS` (500 ms); mengubah S2. Sejak v9 gambar ulang juga diminta tepat saat angka detik berubah (Bagian 6.4) |
 | `T_DEBOUNCE_MS` | 50 | Abaikan re-trigger ISR |
-| `REF_MIN_KG` / `REF_MAX_KG` | 0 / 80 | Validasi rentang (0 < ref ≤ 80 kg); batas atas juga dicek live di `GENGGAM`. 80 kg = kapasitas nominal CZL 601 (v4: 100 kg dari literatur, di atas kapasitas load cell) |
+| `REF_MIN_KG` / `REF_MAX_KG` | 0 / 40 | Validasi rentang (0 < ref ≤ 40 kg); batas atas juga dicek live di `GENGGAM`. 40 kg = batas susunan tekan telapak, ditentukan Spacer A (asal angka: Bagian 7.4). Sebelum firmware 1.3.0: 80 kg, kapasitas nominal CZL 601 |
 | `RENTANG_TARGET_KG` | 20-70 | Spesifikasi S1 (hanya spesifikasi, tidak ada di `config.h`) |
 | `ADC_MAX` | 8.388.607 | Skala penuh ADC 24 bit bertanda |
 | `SATURASI_FRAKSI` | 0,95 | Saturasi bila \|raw\| ≥ 0,95 × `ADC_MAX` ≈ 7.969.177 |
@@ -252,7 +252,8 @@ Hanya dua: `StatusTombol.isrFlag` dan `StatusTombol.isrLastMs`, keduanya `volati
 | `LCD_RESYNC_MS` | 2000 | Langkah 11: selang urutan sinkron ulang LCD + kirim ulang penuh (Bagian 5.18), menggantikan `LCD_HEAL_MS` |
 | `LCD_RESYNC_STEP_MS` | 5 | Jeda antarlangkah urutan sinkron ulang (datasheet HD44780: > 4,1 ms setelah `0x30` pertama) |
 | `SERIAL_TX_BUF` | 1024 | Buffer kirim serial (byte), dipasang sebelum `Serial.begin()` (langkah 10c). Tanpa buffer, `Serial.print()` menunggu bila FIFO UART 128 byte penuh; saat keluar `GENGGAM` satu putaran mencetak ≈ 200 byte |
-| `SUMMARY_PAGE_MS` | 2000 | `RINGKASAN` setelah semua ACK: baris 2 bergantian `Data tersimpan` / `Tekan: RESTART` (uji papan langkah 10: `Menyimpan...` hanya < 0,1 s, tidak terbaca) |
+| `SUMMARY_PAGE_MS` | 2000 | `RINGKASAN` setelah semua ACK: baris 2 bergantian `Tersimpan S12` / `Tekan: RESTART` (uji papan langkah 10: `Menyimpan...` hanya < 0,1 s, tidak terbaca) |
+| `FAULT_PAGE_MS` | 2000 | `ERROR`: baris 2 bergantian `RAW …` / `Tahan tmbl=ulang` (firmware 1.3.0) |
 | `LAJU_HX711` | 10 SPS | Bawaan papan modul (hanya spesifikasi, tidak ada di `config.h`; diatur pin RATE di modul, bukan firmware) |
 
 ### 3.2 Nilai awal yang disetel lewat eksperimen
@@ -318,7 +319,7 @@ Perpanjangan debounce: ISR menandai awal tekanan, `loop()` membaca level pin tia
 ### 4.7 Pembagian filosofi galat
 | Jenis | Contoh | Perlakuan |
 |-------|--------|-----------|
-| **Kegagalan sensor/hardware** | HX711 tidak siap (`HX711_TIMEOUT`), pembacaan tidak valid (`READING_INVALID`, v5), ADC mendekati saturasi, gaya di luar rentang (> 80 kg live di `GENGGAM`, v5; atau `ref` ≤ 0 / > 80 kg di `HITUNG`) | Masuk `ERROR`; dicatat otomatis ke CSV (jenis + `T+mm:ss`); tidak dihitung sebagai satu dari 3 percobaan |
+| **Kegagalan sensor/hardware** | HX711 tidak siap (`HX711_TIMEOUT`), pembacaan tidak valid (`READING_INVALID`, v5), ADC mendekati saturasi, gaya di luar rentang (> 40 kg live di `GENGGAM`; atau `ref` ≤ 0 / > 40 kg di `HITUNG`) | Masuk `ERROR`; dicatat otomatis ke CSV (jenis + `T+mm:ss`); tidak dihitung sebagai satu dari 3 percobaan |
 | **Human error** | Dilepas sebelum 3 detik | Auto-reset ringan ke fase 1 `GENGGAM`; tanpa pesan galat; tidak dicatat |
 
 > Pencatatan galat dipindah dari logbook manual ke CSV otomatis, karena logbook manual di tengah sesi sering terlewat.
@@ -389,7 +390,7 @@ One-shot: `ref = rata-rata buffer` (atau nilai buffer terbaik pada `BATAS_5S`); 
 **Nilai buffer terbaik (keputusan tim, langkah 6):** = **jendela terkuat**, yaitu rata-rata tertinggi dari jendela 5 sampel berurutan selama fase 2, hanya dari jendela yang semua sampelnya > `THRESHOLD_ONSET_KG`; dinilai sekali per sampel baru. Alasan: kekuatan genggaman adalah nilai maksimum, jadi bila genggaman tidak pernah stabil, yang dicatat adalah bagian terkuatnya (bukan bagian paling stabil, yang bisa jatuh pada gaya rendah). Rata-rata 5 sampel (bukan satu sampel puncak) tetap meredam lonjakan sesaat. Sejak langkah 6d dipakai hanya bila genggaman tidak pernah stabil; selain itu `ref` = jendela stabil terkuat.
 
 ### 5.12 `validasiRef(float ref)` ▣
-Dipanggil di titik masuk `RESPON_ISTIRAHAT`. `ref ≤ REF_MIN_KG` atau `ref > REF_MAX_KG` (80 kg) → `DI_LUAR_RENTANG`. Batas atas yang sama juga dicek live pada tiap sampel di `GENGGAM` (Bagian 6.2).
+Dipanggil di titik masuk `RESPON_ISTIRAHAT`. `ref ≤ REF_MIN_KG` atau `ref > REF_MAX_KG` (40 kg) → `DI_LUAR_RENTANG`. Batas atas yang sama juga dicek live pada tiap sampel di `GENGGAM` (Bagian 6.2).
 
 ### 5.13 `layaniRespon()` ▣
 Dua sub-fase (Bagian 6.2). Memakai `THRESHOLD_ONSET_KG` untuk mendeteksi pelepasan (LED mati pada saat itu), lalu hitung mundur 60 detik tanpa ganti layar; layar digambar ulang tepat saat angka detik berubah (v9).
@@ -417,7 +418,7 @@ Dipanggil sekali per `loop()`, dengan urutan tetap (v5): (1) **cek reset total**
 Mereset struct sesi (`memset`), lalu memasang `nomorSesi` dari `sessionNoNext()` (v9, `session_no.cpp`): nomor terakhir dibaca dari flash, ditambah 1, dan **disimpan sebelum dipakai**, jadi nomor tidak pernah kembali ke 1 dan tidak pernah terulang, juga setelah reboot atau kabel USB dicabut. Nomor boleh lompat (alat dinyalakan tanpa mengukur). Nomor kembali ke 1 hanya bila flash dihapus total ("Erase All Flash") atau papan ESP32 diganti. Bila flash tidak bisa ditulis, alat tetap mengukur dan mencetak peringatan `[SESI]`. Setelah itu `percobaanKe = 1`, `t0Ms = millis()`, state `SIAP` **dengan kedip restart** (Bagian 6.2). Dipanggil saat alat menyala, dari `RINGKASAN` (TAP) dan `GAGALSIMPAN` (TAHAN) setelah RESTART, dan **dari reset total (v5)** setelah baris `E` `FORCE_RESET` dikirim. `ERROR` → TAHAN tidak memanggil fungsi ini (sesi dan `percobaanKe` tetap), tetapi juga masuk `SIAP` dengan kedip restart.
 
 ### 5.21 `perintahSerial()` (`serialCmd()`) dan saklar `DEBUG_CMD` ▣
-Dipanggil tiap `loop()`; membaca satu karakter dari Serial bila ada (non-blocking) dan hanya aktif bila `DEBUG_CMD` = 1 di `config.h`. Perintah: `t` = tare ulang; `p` = cetak versi firmware, `raw`, `offset`, `kg`; **`x` = demo di luar rentang: skala dibagi `DEMO_SCALE_DIV` (40) sampai tare berikutnya, sehingga tekanan ≈ 2 kg terbaca > 80 kg dan memicu cek live di `GENGGAM` (X3)**. Langkah 8: pembagi 40, bukan 20, karena tekanan jari terkuat pada load cell tanpa housing ≈ 2,8 kg; `x` juga memudahkan uji batas 5 detik (X10), karena goyangan kecil menjadi besar. **Langkah 8c:** `x` bolak-balik dan **tidak lagi dibatalkan oleh tare**; mati oleh sesi baru, reset total, atau `x` lagi. Selama aktif layar `SIAP` menampilkan `SIAP x40 1/3`, dan percobaan yang diukur ditandai `demo` (serial `DEMO x40`) supaya langkah 9 tidak mencatatnya sebagai data nyata. **`s` (langkah 8c) = simulasi X2:** `raw` dipaksa ke skala penuh sehingga `ADC_SATURASI` terpicu lewat jalur galat normal; `s` lagi = kabel "dipasang kembali", lalu TAHAN untuk keluar `ERROR`. **`u` dan `r` (langkah 10):** uji U9/E5 (100 baris uji, waktu ACK terlama dan rata-rata) dan U10 (satu baris rusak → NAK → ACK); lihat Bagian 9.2. **Saklar `DEBUG_TEST_CMD` (v9):** `u`, `r`, dan `w` hanya ada bila nilainya 1; diubah ke 0 untuk build akhir, setelah uji watchdog (X18) dan uji ACK terakhir, karena `w` yang tak sengaja terketik di konsol me-reset alat di tengah sesi. Perintah `k` (rata-rata 10 sampel mentah) tidak ada di firmware utama; kalibrasi memakai sketsa `uji_hx711`. `t`, `p`, `x`, `s` dipakai untuk demo galat dan dibiarkan aktif di build akhir supaya X3 bisa ditunjukkan tanpa membebani load cell melewati kapasitasnya. Perintah ini tidak mengganggu `logger.py`: karakter tunggal bukan baris `ACK`/`NAK`.
+Dipanggil tiap `loop()`; membaca satu karakter dari Serial bila ada (non-blocking) dan hanya aktif bila `DEBUG_CMD` = 1 di `config.h`. Perintah: `t` = tare ulang; `p` = cetak versi firmware, `raw`, `offset`, `kg`; **`x` = demo di luar rentang: skala dibagi `DEMO_SCALE_DIV` (40) sampai tare berikutnya, sehingga tekanan sedikit di atas 1 kg terbaca > 40 kg dan memicu cek live di `GENGGAM` (X3)**. Langkah 8: pembagi 40, bukan 20, karena tekanan jari terkuat pada load cell tanpa housing ≈ 2,8 kg; `x` juga memudahkan uji batas 5 detik (X10), karena goyangan kecil menjadi besar (sejak batas 40 kg: tekan di bawah 1 kg, supaya tidak menjadi galat). **Langkah 8c:** `x` bolak-balik dan **tidak lagi dibatalkan oleh tare**; mati oleh sesi baru, reset total, atau `x` lagi. Selama aktif layar `SIAP` menampilkan `SIAP x40 1/3`, dan percobaan yang diukur ditandai `demo` (serial `DEMO x40`) supaya langkah 9 tidak mencatatnya sebagai data nyata. **`s` (langkah 8c) = simulasi X2:** `raw` dipaksa ke skala penuh sehingga `ADC_SATURASI` terpicu lewat jalur galat normal; `s` lagi = kabel "dipasang kembali", lalu TAHAN untuk keluar `ERROR`. **`u` dan `r` (langkah 10):** uji U9/E5 (100 baris uji, waktu ACK terlama dan rata-rata) dan U10 (satu baris rusak → NAK → ACK); lihat Bagian 9.2. **Saklar `DEBUG_TEST_CMD` (v9):** `u`, `r`, dan `w` hanya ada bila nilainya 1; diubah ke 0 untuk build akhir, setelah uji watchdog (X18) dan uji ACK terakhir, karena `w` yang tak sengaja terketik di konsol me-reset alat di tengah sesi. Perintah `k` (rata-rata 10 sampel mentah) tidak ada di firmware utama; kalibrasi memakai sketsa `uji_hx711`. `t`, `p`, `x`, `s` dipakai untuk demo galat dan dibiarkan aktif di build akhir supaya X3 bisa ditunjukkan tanpa membebani load cell melewati kapasitasnya. Perintah ini tidak mengganggu `logger.py`: karakter tunggal bukan baris `ACK`/`NAK`.
 
 ### 5.22 Fungsi sisi laptop ▣
 - `logger.py`: baca baris dari port serial → validasi checksum → tulis CSV sesi itu + `flush()` → balas `ACK`/`NAK`. Tombol `n` di konsolnya mengganti kode peserta (Bagian 9.4 butir 11).
@@ -458,7 +459,7 @@ SESI (3 percobaan)
    │    ├─ Fase 1  MENUNGGU_MULAI: LCD "Menunggu genggam"; baca kg; kg > THRESHOLD_ONSET → Fase 2
    │    ├─ Fase 2  MENGHITUNG: timer mulai; LCD "Tahan 3-5 detik";
    │    │          baca kg → bufTambah → bufPlateau → LED = bufPlateau()
-   │    ├─ Tiap sampel (fase 1 dan 2): kg > 80 kg → pengecualian → ERROR (DI_LUAR_RENTANG), LED kedip alarm
+   │    ├─ Tiap sampel (fase 1 dan 2): kg > 40 kg → pengecualian → ERROR (DI_LUAR_RENTANG), LED kedip alarm
    │    ├─ Keluar 1: kg < onset sebelum 3000 ms → kembali ke Fase 1 (tanpa pesan, tanpa catatan)
    │    ├─ Keluar 2: kg < onset pada 3000-5000 ms → HITUNG (pengguna memilih lepas; langkah 6d)
    │    └─ Keluar 3: masih digenggam pada 5000 ms → HITUNG (batas paksa)
@@ -482,6 +483,8 @@ SESI (3 percobaan)
    HX711_TIMEOUT / READING_INVALID / ADC_SATURASI / DI_LUAR_RENTANG ──► [ERROR]
    [ERROR]: faultEnter() (LED kedip alarm, layar galat, catat galat ke CSV); faultUpdate() tiap putaran;
             TAHAN → SIAP dengan kedip (percobaanKe tidak berubah)
+            galat saat RESPON_ISTIRAHAT: TAHAN → kembali ke RESPON_ISTIRAHAT (hasil tetap dipakai,
+            hitung mundur lanjut dari sisanya; firmware 1.4.0)
 
 [Reset total, dicek di mesinJalan() sebelum cek galat dan sebelum state aktif]
    Tombol ditahan ≥ FORCE_RESET_MS (15 s) di state apa pun (termasuk ERROR dan GAGALSIMPAN)
@@ -517,17 +520,17 @@ SESI (3 percobaan)
 - *Definisi (langkah 6):* **plateau genggaman** = buffer penuh, (maks − min) ≤ `THRESHOLD_STABIL_KG`, **dan semua 5 sampel > `THRESHOLD_ONSET_KG`**. Syarat terakhir ditambahkan karena tangan yang sudah lepas (kg ≈ 0, sangat stabil) terbaca sebagai plateau dan `ref` menjadi ≈ 0 kg (terjadi di uji langkah 5: ref −0,05 kg). **Nilai buffer terbaik** = jendela terkuat (rata-rata tertinggi jendela 5 sampel di atas onset), definisi di Bagian 5.11. Dilepas setelah 3 detik tanpa plateau: percobaan berakhir saat itu juga (langkah 6d) dengan nilai buffer terbaik dari saat masih digenggam.
 - *Serial (langkah 6):* `[GRIP] exit=EARLY_RELEASE t=…`, `[GRIP] exit=PLATEAU t=… sebaran=…`, `[GRIP] exit=TIMEOUT t=… jendela terkuat rata=…`.
 - Tidak ada kondisi "gaya turun ke ambang" generik untuk mengakhiri genggaman: akhir ditentukan plateau atau batas 5 detik. Threshold hanya menentukan kapan timer mulai dan kapan percobaan di-reset.
-- *Upaya dan rekaman (langkah 10c):* satu **upaya** = dari masuk `GENGGAM` (atau sesudah dilepas terlalu awal) sampai `GENGGAM` berakhir dengan cara apa pun; satu percobaan bisa punya beberapa upaya. Selama upaya terbuka, tiap sampel baru dikirim sebagai baris `G` (bila `LOG_RAW` = 1); saat upaya berakhir dikirim satu penanda `M` dengan jalur keluarnya (Bagian 9.2): dilepas awal, dilepas, batas 5 s (dari `HITUNG`, setelah ref dan cek rentang), galat (transisi pengecualian), reset total, atau penjaga nol. Sampel baru dicatat **sebelum** cek galat di `fsmRun()`, supaya sampel yang memicu galat (> 80 kg, saturasi) ikut terekam; galat tetap terpicu pada putaran yang sama. `HX711_TIMEOUT` tidak punya sampel, jadi tidak menambah baris `G`. Puncak upaya yang diputus galat hanya untuk rekaman: tidak pernah menjadi hasil percobaan dan tidak ikut Mx/Av.
-- *Cek rentang live (v5):* pada tiap sampel di kedua fase, kg > `REF_MAX_KG` (80 kg) → langsung `ERROR` (`DI_LUAR_RENTANG`), LED kedip alarm, tanpa menunggu percobaan selesai. Batas 80 kg = kapasitas nominal load cell CZL 601.
+- *Upaya dan rekaman (langkah 10c):* satu **upaya** = dari masuk `GENGGAM` (atau sesudah dilepas terlalu awal) sampai `GENGGAM` berakhir dengan cara apa pun; satu percobaan bisa punya beberapa upaya. Selama upaya terbuka, tiap sampel baru dikirim sebagai baris `G` (bila `LOG_RAW` = 1); saat upaya berakhir dikirim satu penanda `M` dengan jalur keluarnya (Bagian 9.2): dilepas awal, dilepas, batas 5 s (dari `HITUNG`, setelah ref dan cek rentang), galat (transisi pengecualian), reset total, atau penjaga nol. Sampel baru dicatat **sebelum** cek galat di `fsmRun()`, supaya sampel yang memicu galat (> 40 kg, saturasi) ikut terekam; galat tetap terpicu pada putaran yang sama. `HX711_TIMEOUT` tidak punya sampel, jadi tidak menambah baris `G`. Puncak upaya yang diputus galat hanya untuk rekaman: tidak pernah menjadi hasil percobaan dan tidak ikut Mx/Av.
+- *Cek rentang live (v5):* pada tiap sampel di kedua fase, kg > `REF_MAX_KG` (40 kg) → langsung `ERROR` (`DI_LUAR_RENTANG`), LED kedip alarm, tanpa menunggu percobaan selesai. Batas 40 kg = batas susunan tekan telapak (Bagian 7.4).
 
 **[HITUNG]**
 - One-shot. Tidak ada tampilan LCD (murni komputasi internal).
 - Nilai float disimpan penuh; relative HGS (HGS/BMI) **tidak** dihitung di firmware, tetapi di analisis pasca-pengukuran.
-- Validasi rentang `ref` (0 < ref ≤ 80 kg) terjadi di titik masuk `RESPON_ISTIRAHAT`, bukan di dalam `HITUNG`. Ini cek kedua; cek pertama berjalan live di `GENGGAM`.
+- Validasi rentang `ref` (0 < ref ≤ 40 kg) terjadi di titik masuk `RESPON_ISTIRAHAT`, bukan di dalam `HITUNG`. Ini cek kedua; cek pertama berjalan live di `GENGGAM`.
 
 **[RESPON_ISTIRAHAT]** (dua sub-fase)
 - *Sub-fase 1:* tampil hasil dan perintah lepas. LED masih menyala bila percobaan keluar lewat plateau. Begitu gaya turun di bawah `THRESHOLD_ONSET_KG` (nilai sama, simetris), LED mati dan hitung mundur 60 → 0 berjalan di tempat. Sisa waktu dihitung dari `millis()` tiap putaran `loop()`; layar digambar ulang tiap `T_REFRESH_LCD_MS` (500 ms) seperti layar lain. **Mengubah spesifikasi proposal S2** (update 100 ms ±10-20 ms): layar menampilkan detik bulat, jadi redraw 100 ms tidak tampak, dan modul praktikum melarang redraw lebih cepat dari dua kali per detik (A6, A7).
-- *Langkah 7 (kode):* tombol diabaikan selama hitung mundur (tekanan lama dibuang saat masuk sub-fase 2); sisa detik dibulatkan ke atas (`Lepas>Rest %2lus`, 60 … 1). **Digenggam lagi selama istirahat (keputusan tim, langkah 7b): hitung mundur dijeda** selama kg > `THRESHOLD_ONSET_KG` (angka di LCD berhenti) dan berlanjut dari angka yang sama saat dilepas; waktu menggenggam tidak dihitung sebagai istirahat (pemulihan otot). Serial: `[REST] dilepas, istirahat 60 s`, `[REST] digenggam lagi, jeda (sisa … ms)`, `[REST] dilepas lagi, lanjut`, `[REST] istirahat selesai`.
+- *Langkah 7 (kode):* tombol diabaikan selama hitung mundur (tekanan lama dibuang saat masuk sub-fase 2); sisa detik dibulatkan ke atas (`Istirahat %2lus`, 60 … 1). **Digenggam lagi selama istirahat (keputusan tim, langkah 7b): hitung mundur dijeda** selama kg > `THRESHOLD_ONSET_KG` (angka di LCD berhenti dan teksnya kembali `Lepas>Rest`) dan berlanjut dari angka yang sama saat dilepas; waktu menggenggam tidak dihitung sebagai istirahat (pemulihan otot). Serial: `[REST] dilepas, istirahat 60 s`, `[REST] digenggam lagi, jeda (sisa … ms)`, `[REST] dilepas lagi, lanjut`, `[REST] istirahat selesai`.
 - *Percobaan 3 (24 Okt. 2026, keputusan tim):* **tanpa istirahat**. Sub-fase 1 menampilkan hasil dan `Lepas>ringkasan` (tanpa angka hitung mundur); begitu dilepas (kg < `THRESHOLD_ONSET_KG`), LED mati dan langsung sub-fase 2. Alasan: istirahat untuk pemulihan otot sebelum genggaman berikutnya, dan setelah percobaan 3 tidak ada genggaman lagi. Teks `Lepas genggaman` tidak dipakai karena di `SIAP` artinya "alat masih ditekan".
 - *Sub-fase 2:* tampil hasil lagi dan "NEXT"; tunggu tombol. Pada percobaan ke-3 teksnya "NEXT > ringkasan".
 
@@ -539,6 +542,7 @@ SESI (3 percobaan)
 - Tahan sungguhan: alat berhenti, layar menampilkan jenis galat dan `raw` live, supaya pengawas memeriksa fisik alat.
 - Audiens: pengawas (bukan partisipan); larangan menampilkan angka mentah dikecualikan di sini.
 - Dicatat otomatis ke CSV (jenis + `T+mm:ss`). Percobaan yang error tidak dihitung.
+- **Galat saat istirahat (keputusan tim 4 Des. 2026, firmware 1.4.0):** hasil percobaan sudah sah sebelum galat, jadi **tetap dipakai**. Hitung mundur dijeda saat galat (lama galat tidak dihitung sebagai istirahat), layar galat sama seperti di state lain (`Tahan tmbl=ulang`, supaya pengguna hanya perlu mengingat satu tindakan), dan TAHAN 1,5 s mengembalikan alat ke istirahat dengan sisa hitungan yang sama, atau ke layar NEXT bila istirahat sudah selesai. Kode: `faultFromRest`, `restPauseForFault()`, `restResume` di `fsm.cpp`. Nol diambil ulang karena kabel yang tergeser bisa menggesernya. Bila sensor masih galat, alat langsung kembali ke `ERROR` dan sisa hitungan tetap tersimpan.
 
 **[ERROR] dan [GAGALSIMPAN]: LED kedip alarm 5 Hz terus** (v6, 27 Okt. 2026; sebelumnya dipaksa mati). LED tidak lagi mengikuti genggaman; kedipnya hanya tanda galat sampai TAHAN 1,5 s atau reset total.
 
@@ -568,9 +572,9 @@ SESI (3 percobaan)
 | GENGGAM f2 | kg < onset dan t < 3000 | reset buffer, LED off | GENGGAM f1 |
 | GENGGAM f2 | kg < onset (`THRESHOLD_ONSET_KG`, sama dengan onset dan dilepas-awal) dan 3000 ≤ t < 5000 (langkah 6d; proposal "Tahan 3-5 detik": pengguna memilih kapan lepas) | LED off; `ref` = jendela stabil terkuat, atau terkuat bila tidak pernah stabil (Bagian 5.11) | HITUNG |
 | GENGGAM f2 | t ≥ 5000 | LED tetap on bila sedang plateau, selain itu off; `ref` sama seperti di atas | HITUNG |
-| GENGGAM f1/f2 | kg > 80 kg (cek live) | catat galat, LED off | ERROR |
+| GENGGAM f1/f2 | kg > 40 kg (cek live) | catat galat, LED off | ERROR |
 | HITUNG | ref valid | simpan | RESPON_ISTIRAHAT |
-| HITUNG | ref tidak valid (≤ 0 atau > 80 kg) | catat galat, LED off | ERROR |
+| HITUNG | ref tidak valid (≤ 0 atau > 40 kg) | catat galat, LED off | ERROR |
 | RESPON f1 | kg < onset dan percobaanKe < 3 | LED off, mulai hitung mundur | RESPON f1 (menghitung) |
 | RESPON f1 | kg < onset dan percobaanKe = 3 | LED off, tanpa istirahat | RESPON f2 |
 | RESPON f1 | hitung mundur = 0 | - | RESPON f2 |
@@ -578,7 +582,8 @@ SESI (3 percobaan)
 | RESPON f2 | TAP dan percobaanKe = 3 | - | RINGKASAN |
 | RINGKASAN | semua ACK | - | tunggu TAP → sesi baru (SIAP, kedip) |
 | RINGKASAN | ACK gagal | LED off | GAGALSIMPAN |
-| ERROR | TAHAN | - | SIAP (kedip) |
+| ERROR (galat di SIAP, GENGGAM, HITUNG) | TAHAN | - | SIAP (kedip), percobaan diulang |
+| ERROR (galat di RESPON_ISTIRAHAT) | TAHAN | LED off, tare ulang | RESPON_ISTIRAHAT, sub-fase dan sisa hitung mundur sama |
 | GAGALSIMPAN | TAHAN | - | sesi baru (SIAP, kedip) |
 | (apa pun dalam SiklusPercobaan) | galat sensor (`HX711_TIMEOUT`, `READING_INVALID`, `ADC_SATURASI`) | catat, hentikan, LED off | ERROR |
 | (state apa pun) | tombol ditahan ≥ 15 s | hapus sesi, nomorSesi++, catat `E` FORCE_RESET, LED off, tare ulang | SIAP (kedip) |
@@ -625,7 +630,7 @@ stateDiagram-v2
     }
 
     SiklusPercobaan --> ERROR: galat sensor (HX711 / READING_INVALID / saturasi / di luar rentang)
-    ERROR --> SiklusPercobaan: TAHAN (RESTART)
+    ERROR --> SiklusPercobaan: TAHAN (RESTART; galat saat istirahat kembali ke istirahat)
 
     SiklusPercobaan --> SiklusPercobaan: percobaan < 3
     SiklusPercobaan --> RINGKASAN: percobaan = 3
@@ -680,7 +685,7 @@ skala  = counts per kg dari regresi kalibrasi
 | Pembacaan tidak valid (mis. SCK tercabut: DT tertahan rendah, sehingga `sensorPoll()` "membaca" di tiap putaran `loop()` dan hasilnya sampah: kebanyakan 0, kadang 255, 4.194.300, 8.388.600) | **Utama (langkah 4b):** `SHORT_GAP_N` (3) sampel berturut-turut masing-masing datang < `SAMPLE_MIN_GAP_MS` (40 ms) setelah sebelumnya; normal ≈ 85 ms pada 10 SPS. Selama DT tertahan, tiap putaran menambah hitungan, jadi galat tetap menyala. **Cadangan:** `T_SAMA_N` (10) nilai `raw` identik berturut-turut. Urutan cek: `HX711_TIMEOUT` → jarak pendek → `ADC_SATURASI` → nilai identik (sampah dari DT tertahan bisa mendekati skala penuh, tetapi masalahnya bukan ADC) | `READING_INVALID` (v5; di v4 hanya dicek di uji) |
 | ADC mendekati saturasi | \|raw\| ≥ 0,95 × 8.388.607 | `ADC_SATURASI` |
 | Load cell tidak terhubung dengan benar (mis. E− terputus, pasangan sinyal tertukar; langkah 8c) | Saat tare: \|`offset` − `OFFSET_EXPECTED`\| > `OFFSET_WINDOW` (−43700 ± 20000 counts, khusus unit ini; −39000 sebelum spacer dipasang). Langkah 8d: di luar jendela kurang dari `OFFSET_BAD_MS` (10 s) = tangan di load cell (tare diulang, "Nol ulang: lepas"); terus-menerus ≥ 10 s = `READING_INVALID` (E− terputus tetap ≈ +500 di setiap ulangan); satu tare di dalam jendela mengembalikan hitungan waktu. Hanya saat tare: putus di tengah percobaan tertangkap pada tare berikutnya | `READING_INVALID` |
-| Nilai di luar rentang fisik | Live di `GENGGAM`: kg > 80 kg pada sampel mana pun; di `HITUNG`: `ref ≤ 0` atau `ref > 80 kg`. 80 kg = kapasitas nominal CZL 601 (v4 memakai 100 kg dari data kekuatan genggam tertinggi di literatur `[sitasi]`, di atas kapasitas load cell) | `DI_LUAR_RENTANG` |
+| Nilai di luar rentang fisik | Live di `GENGGAM`: kg > 40 kg pada sampel mana pun; di `HITUNG`: `ref ≤ 0` atau `ref > 40 kg`. **Asal 40 kg (keputusan tim 4 Des. 2026, firmware 1.3.0):** batas susunan tekan telapak, bukan kapasitas load cell (80 kg). Load cell bekerja sebagai tuas di tepi meja (lengan beban 96 mm, lengan klem 16 mm), jadi tepi meja menahan 7 kali gaya telapak lewat dinding Spacer A seluas 221 mm². Dengan kuat tekan PLA 40 MPa (angka umum, belum diuji) dan faktor keamanan 3, batasnya ≈ 43 kg, dibulatkan ke bawah ([protokol kalibrasi](../kalibrasi/protokol-kalibrasi-hgd.md) pers. 5-9). Di atas 40 kg spacer tidak langsung retak; cadangannya yang turun di bawah 3. Firmware hanya memberi tanda, tidak menahan tekanan. Riwayat: 100 kg (v4, data kekuatan genggam tertinggi di literatur `[sitasi]`), lalu 80 kg (kapasitas CZL 601) | `DI_LUAR_RENTANG` |
 
 ### 7.5 Polaritas dan tanda
 Bila pembacaan turun saat beban naik, kabel sinyal ditukar atau `skala` dipakai negatif. ✔ 16 Okt. 2026: tekan searah genggaman memberi nilai positif dengan sambungan sekarang (tanpa `n`); setelah tahan ≈ 3 kg selama ≈ 9 s, kembali ke +0,004 kg dalam ≈ 12 s.
@@ -796,9 +801,16 @@ Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di tim
 *Regresi kalibrasi 4 Des. 2026. Atas: rata-rata titik dan garis regresi. Bawah: galat terhadap garis.*
 
 - **Galat di alat:** firmware memakai kg = (raw − offset) / skala, tanpa titik potong garis (−527 counts), jadi angka alat bergeser sekitar +12 g dari tabel di atas: +7,7 / +11,4 / +14,8 / +20,6 / +18,1 / +2,4 g di titik 1-6. Terbesar 20,6 g, masih di bawah ±24 g (0,03 % × 80 kg).
+- **Cek di alat ✔ (4 Des. 2026, firmware 1.3.0, papan nomor 1):** tas kosong 0,00 kg; dumbbell 2 kg saat tas diam 2,035 kg (seharusnya 2,023, +12 g); dumbbell 1 + 2 kg dan tas 3,302 kg (seharusnya 3,292, +10 g). Layar `Hasil` 3,45 kg karena `ref` = jendela stabil terkuat, yaitu saat tas baru diturunkan (gerakan menambah gaya sebentar).
+
+<p align="center"><img src="../kalibrasi/gambar/kal-10-cek-lcd.jpg" width="70%"></p>
+
+*Cek LCD: kiri tas kosong, kanan layar `Hasil`.*
+
 - **Faktor skala 21 % lebih kecil dari nilai nominal** (53.687, dari 2,0 mV/V), di luar toleransi datasheet ±10 %. Penyebabnya tidak diketahui. Ujung bebas menggantung tanpa menyentuh apa pun, dan ada pemeriksaan yang tidak ikut dipakai di regresi: berat tas + karabiner + sling menurut alat 255,6 g, menurut timbangan dapur 256 g. Jadi nilai hasil ukur yang dipakai.
 - **Cek tekan telapak** (penekan berdiri di timbangan badan; gaya = penurunan angka timbangan): 6,4 / 13,4 / 17,4 kg terbaca 6,6 / 13,0 / 16,8 kg, selisih +3,3 / −3,2 / −3,5 %. Angkanya dibaca bulat, jadi ini pemeriksaan, bukan kalibrasi.
 - **Batasan:** garis kalibrasi hanya 0-6 kg; di atasnya perpanjangan garis. Susunan sempat bergoyang saat ditekan telapak sambil berdiri, tetapi ujung tetap tidak terangkat (uji kertas lolos).
+- **Sesi tekan telapak pertama dengan firmware 1.3.0 (4 Des. 2026, satu orang, tiga percobaan):** 9,99 / 13,33 / 14,94 kg, puncak sesaat 17,30 kg. Menyimpang dari protokol: penekan **berdiri**, bukan duduk, karena tepi Spacer B terasa menggigit telapak; percobaan 1 dan 3 memakai lapisan lengan baju, percobaan 2 tidak. Jadi naiknya hasil antarpercobaan tidak boleh dibaca sebagai perubahan kekuatan saja. Susunan tidak bergeser ke samping. Nol sebelum dan sesudah tiga percobaan berbeda 75 counts (±2 g), jadi tidak ada tanda load cell berubah bentuk atau susunan bergeser. Di Clamp_Pad ada bekas klem berupa cincin halus berwarna lebih muda, tanpa lekukan; Spacer A dan load cell tanpa bekas.
 - **Nilai kg sebelum tanggal ini** (uji bench Okt. 2026, UTS) memakai skala nominal, jadi terbaca sekitar 21 % lebih kecil.
 
 ---
@@ -863,10 +875,10 @@ timestamp,boot,sesi,peserta,jenis,percobaan,gaya_kg,rerata_kg,catatan
 2026-12-03T14:38:57,5068,12,01,T,1,1.40,,
 2026-12-03T14:38:57,5068,12,01,S,0,1.60,1.52,
 ```
-**`hgd_galat_…`**: baris `E`. Galat saat istirahat membuat percobaan yang sudah sah diulang (Bagian 19, P5); `catatan` menyebut percobaan dan `ref` yang tidak dipakai. Firmware tidak mengirim catatan ini: `logger.py` menyusunnya dari penanda `M` percobaan yang sama yang datang sebelum baris `E`.
+**`hgd_galat_…`**: baris `E`. Galat saat istirahat tidak membatalkan percobaan (firmware 1.4.0; Bagian 19, P5); `catatan` menyebut percobaan dan `ref`-nya. Berkas dari firmware sebelum 1.4.0 berisi `tidak dipakai, diulang`, dan itu benar untuk berkas tersebut. Firmware tidak mengirim catatan ini: `logger.py` menyusunnya dari penanda `M` percobaan yang sama yang datang sebelum baris `E`.
 ```
 timestamp,boot,sesi,peserta,percobaan,kode,nama,detik_sesi,catatan
-2026-12-03T14:35:45,5068,12,01,2,1,HX711_TIMEOUT,163,"galat saat istirahat: percobaan 2 (ref 3.03 kg) tidak dipakai, diulang"
+2026-12-03T14:35:45,5068,12,01,2,1,HX711_TIMEOUT,163,"galat saat istirahat: percobaan 2 (ref 3.03 kg) tetap dipakai, istirahat dilanjutkan"
 ```
 **`hgd_genggam_…`**: tiap baris `G` lalu satu baris `M` per upaya. `t_onset_s` = (`ms` − `onset_ms`) / 1000, dihitung `logger.py` (negatif sebelum onset; kosong bila upaya tanpa onset). Kolom penanda kosong pada baris `G`.
 ```
@@ -893,7 +905,7 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 
 ### 9.5 Urutan di `RINGKASAN`
 1. Kirim 3 baris `T` (satu per percobaan), lalu 1 baris `S`; tiap baris menunggu `ACK` sendiri.
-2. Selama menunggu, baris 2 LCD `Menyimpan...` dan TAP diabaikan (langkah 9). Semua `ACK` diterima → baris 2 bergantian `Data tersimpan` dan `Tekan: RESTART` tiap `SUMMARY_PAGE_MS` (2 s); menunggu TAP (TAP langsung berlaku, tanpa penundaan). Dengan `logger.py`, `Menyimpan...` hanya tampil < 0,1 s, jadi `Data tersimpan` yang menjadi bukti data aman (uji papan langkah 10, 24 Okt. 2026). Bila `logger.py` tidak menjawab: ≈ 1 s (langkah 10: baris pertama 2 × 500 ms, lalu sisa kelompok dibuang; langkah 9b dengan 750 ms: terukur 1,54 s); sebelumnya ≈ 16 s (4 baris × 2 kiriman × 2 s), uji 23 Okt. 2026.
+2. Selama menunggu, baris 2 LCD `Menyimpan...` dan TAP diabaikan (langkah 9). Semua `ACK` diterima → baris 2 bergantian `Tersimpan S12` (nomor sesi, sama dengan nama folder CSV) dan `Tekan: RESTART` tiap `SUMMARY_PAGE_MS` (2 s); menunggu TAP (TAP langsung berlaku, tanpa penundaan). Dengan `logger.py`, `Menyimpan...` hanya tampil < 0,1 s, jadi `Tersimpan S…` yang menjadi bukti data aman (uji papan langkah 10, 24 Okt. 2026). Bila `logger.py` tidak menjawab: ≈ 1 s (langkah 10: baris pertama 2 × 500 ms, lalu sisa kelompok dibuang; langkah 9b dengan 750 ms: terukur 1,54 s); sebelumnya ≈ 16 s (4 baris × 2 kiriman × 2 s), uji 23 Okt. 2026.
 3. Ada baris yang gagal setelah satu kali kirim ulang → `GAGALSIMPAN`. Nilai tampil di konsol `logger.py` bila masih hidup; bila `logger.py` sudah berhenti, salin dari layar LCD `GAGALSIMPAN` (bergantian tiap 3 detik, Bagian 10.2). Jangan membuka Serial Monitor lebih dulu (me-reset ESP32, A8).
 4. Baris galat `E` dikirim saat masuk `ERROR`. Bila ACK-nya gagal, galat tetap tampil di LCD dan di konsol `logger.py` / Serial.
 5. Baris `E` `FORCE_RESET` dikirim saat reset total; kiriman lain yang masih menunggu ACK dibatalkan lebih dulu. Bila ACK-nya gagal, reset tetap berjalan (tidak masuk `GAGALSIMPAN`).
@@ -935,18 +947,18 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 | GENGGAM fase 1 (tare ulang, nol di luar jendela, langkah 8d) | `Menunggu genggam` | `Nol ulang: lepas` |
 | GENGGAM fase 2, t ≥ 3 s dan stabil (langkah 6d) | `Tahan 3-5 detik` | `25.34kg Lepas ok` (kg live + petunjuk boleh lepas) |
 | GENGGAM fase 2 | `Tahan 3-5 detik` | `25.34 kg  3.4s` (kg live + detik sejak onset) |
-| RESPON sub-fase 1 (sebelum lepas) | `Hasil 47.23 kg` (`ref`, `%5.2f`) | `Lepas>Rest 60s` |
-| RESPON sub-fase 1 (hitung mundur) | `Hasil 47.23 kg` | `Lepas>Rest 58s` (detik bulat, `%2lus`) |
+| RESPON sub-fase 1 (sebelum lepas, atau ditekan lagi: angka berhenti) | `Hasil 47.23 kg` (`ref`, `%5.2f`) | `Lepas>Rest 60s` |
+| RESPON sub-fase 1 (hitung mundur) | `Hasil 47.23 kg` | `Istirahat 58s` (detik bulat, `%2lus`) |
 | RESPON sub-fase 2 | `Hasil 47.23 kg` | `NEXT > lanjut` |
 | RESPON sub-fase 1 (percobaan 3, sebelum lepas; tanpa istirahat) | `Hasil 46.90 kg` | `Lepas>ringkasan` |
 | RESPON sub-fase 2 (percobaan 3, langsung setelah dilepas) | `Hasil 46.90 kg` | `NEXT > ringkasan` |
 | RINGKASAN (mengirim, menunggu ACK; langkah 9) | `Mx47.23 Av44.81` | `Menyimpan...` |
-| RINGKASAN (semua ACK; bergantian tiap 2 s) | `Mx47.23 Av44.81` | `Data tersimpan` / `Tekan: RESTART` |
-| ERROR | `ERR:HX711 TMOUT` | `RAW -1234567` |
+| RINGKASAN (semua ACK; bergantian tiap 2 s) | `Mx47.23 Av44.81` | `Tersimpan S12` / `Tekan: RESTART` |
+| ERROR (baris 2 bergantian tiap 2 s, semua jenis galat) | `ERR:HX711 TMOUT` | `RAW -1234567` / `Tahan tmbl=ulang` |
 | ERROR (`READING_INVALID`, v5) | `ERR:BACA TDK VLD` | `RAW 0` (nilai yang berulang) |
 | GAGALSIMPAN halaman 1 | `P1 47.23 kg` | `P2 43.10 kg` |
 | GAGALSIMPAN halaman 2 | `P3 44.10 kg` | `GAGAL SIMPAN` |
-| GAGALSIMPAN halaman 3 | `Mx47.23 Av44.81` | `GAGAL SIMPAN` |
+| GAGALSIMPAN halaman 3 | `Mx47.23 Av44.81` | `Tahan=sesi baru` (salin nilainya dulu) |
 | Reset total, hitung mundur (v5, tombol ditahan ≥ 3 s, di state apa pun) | `Reset total 12` | `Lepas = batal` |
 
 > Tiga jenis galat lain: `ERR:ADC SATURASI`, `ERR:DI LUAR RNTG`, dan `ERR:BACA TDK VLD` (`READING_INVALID`, v5). Semua teks ≤ 16 karakter.
@@ -998,8 +1010,8 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 | U6 | E+ dan E− modul HX711; DVDD dari VCC? | E− ke GND, E+ stabil | ✔ 24 Okt. 2026: E+ 2,98 V, E− 0,02 V, VCC modul 3,17 V ([hasil-multimeter-hgd.md](../pengukuran/hasil-multimeter-hgd.md) Bagian 8) |
 | U7 | Baca HX711 (sketsa `uji_hx711`): respons, noise, tare, tanda, lama tunggu DT | Tidak "NO RESPONSE", nilai berubah saat ditekan; lama tunggu DT dicatat (Bagian 18) | ✔ 15 Okt. 2026: DT turun, nilai berubah saat ditekan; ≈ 11,8 sampel/s |
 | U8 | Tombol dan LED: debounce, tap vs tahan. Sketsa `uji_tombol_led` (logika v4) dan **firmware utama langkah 1** (`hgd.ino` + `button.cpp`, logika v5: debounce saat lepas, `sawLow`, abaikan sampai dilepas, hitung mundur reset total). Uji 10/10 dijalankan dengan firmware utama | 10 tap = 10 TAP; 10 tahan = 10 TAHAN tanpa TAP tambahan saat dilepas | ◐ 15-16 Okt. 2026 kumulatif: 5 tap = 5 TAP, 3 tahan = 3 TAHAN, tanpa TAP tambahan; uji 10/10 belum |
-| U9 | ACK: 100 baris, tiap baris berbalas | 100/100 ACK | ✔ 23 Okt. 2026: 4 × 100/100 (perintah `u`, `logger.py` asli), terlama 33,3 ms |
-| U10 | Format baris dan checksum | Baris rusak dibalas NAK | ✔ 23 Okt. 2026: perintah `r` → `NAK,302` → kiriman ulang → `ACK,302`; ✔ 24 Okt. 2026 format 10c (dengan `boot`) |
+| U9 | ACK: 100 baris, tiap baris berbalas | 100/100 ACK | ✔ 23 Okt. 2026: 4 × 100/100 (perintah `u`, `logger.py` asli), terlama 33,3 ms; ✔ 4 Des. 2026 firmware 1.3.0: 100/100, terlama 9,7 ms, rata-rata 4,9 ms |
+| U10 | Format baris dan checksum | Baris rusak dibalas NAK | ✔ 23 Okt. 2026: perintah `r` → `NAK,302` → kiriman ulang → `ACK,302`; ✔ 24 Okt. 2026 format 10c (dengan `boot`); ✔ 4 Des. 2026 firmware 1.3.0: `NAK,126` → kiriman ulang → `ACK,126` |
 | U11 | Rekaman genggaman (langkah 10c): satu sesi penuh dengan `logger.py` | Tiap upaya punya satu penanda `M`; `n` = baris `G` diterima; jarak sampel ≈ 85 ms; jendela ref = 5 sampel | ✔ 24 Okt. 2026: 5 upaya, `n` = diterima di semua (130/70/82/147/82), jarak 61-103 ms, jendela 340 ms, puncak ≥ ref |
 | U12 | Dilepas sebelum 3 s, lalu genggaman penuh (langkah 10c) | Upaya dilepas awal dengan `keluar` `EARLY_RELEASE`, ref −1, lalu upaya baru dengan nomor berikutnya | ✔ 24 Okt. 2026 (upaya 1-2 → 3) |
 | U13 | Skala demo `x`, lalu satu percobaan (langkah 10c) | `demo` = 1 di semua baris `G` dan di penanda; `T`/`S` bertanda `DEMO` | ✔ 24 Okt. 2026: 163/163 baris `G` demo, `T` dan `S` bertanda `DEMO` |
@@ -1010,8 +1022,8 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 |----|----------|----------------------|
 | X1a | Cabut kabel DT HX711 | `ERROR: HX711 TMOUT` dalam ≤ 1 s (DT ditarik pull-up = tidak siap), dicatat, layar tahan, LED mati. ✔ **24 Okt. 2026** (langkah 11), dua kali saat menggenggam: terdeteksi **1001 ms** setelah sampel terakhir (rekaman genggaman), LED mati, penanda `FAULT`/`HX711_TIMEOUT`, baris di `hgd_galat_…`; DT dipasang lagi → `RAW` hidup → TAHAN → `SIAP` |
 | X1b | Cabut kabel SCK HX711 (v5) | `ERROR: BACA TDK VLD` (`READING_INVALID`) hampir seketika (≤ 0,1 s): DT tetap rendah, jadi tiap putaran `loop()` membaca sampel sampah dan 3 jarak pendek berturut-turut terkumpul dalam beberapa milidetik (langkah 4b; uji 23 Okt. 2026 dengan aturan 10 nilai identik saja: terdeteksi, tetapi berkedip). Dicatat, layar tahan, LED mati. **Catatan:** bila pin PD_SCK HX711 yang mengambang terbaca tinggi > 60 µs, HX711 masuk mode daya rendah, DT naik, dan hasilnya `HX711_TIMEOUT` (≤ 1 s); keduanya aman. **Uji 24 Okt. 2026 (langkah 11), dua kali: `HX711_TIMEOUT`** ≈ 1 s setelah SCK dicabut. Sebelum itu datang satu sampel rusak (`raw` = 0, lalu `raw` = 12080 = setengah terbaca), yang terbaca < 1 kg sehingga upaya yang berjalan berakhir sebagai `EARLY_RELEASE`, lalu galat terpicu. Bila terjadi setelah 3 s, sampel itu mengakhiri percobaan sebagai `RELEASE` dengan ref dari sampel sebelum dicabut (data asli), lalu galat terpicu di `RESPON_ISTIRAHAT`. `raw` = 0 tidak dijadikan galat: di sekitar 0,73 kg pembacaan asli melewati 0 (σ ≈ 35 counts, ≈ 1 % sampel), jadi akan memberi galat palsu |
-| X2 | Cabut satu kabel sinyal load cell (merah atau hijau) di modul HX711 saat alat menyala (v5). **Jangan** memberi eksitasi di luar rating (risiko merusak load cell/HX711) | Masukan mengambang → pembacaan menuju skala penuh → `ERROR: ADC SATURASI`, LED mati. **Bila uji bench menunjukkan \|raw\| tidak mencapai 0,95 × `ADC_MAX`**, tambahkan perintah `DEBUG_CMD` yang menyimulasikan saturasi, dan catat di sini metode mana yang dipakai (cabut kabel / simulasi). **Metode terpakai: simulasi (langkah 8c)**, perintah `s`: keempat kabel load cell disolder langsung ke HX711 tanpa konektor, jadi kabel sinyal tidak bisa dicabut saat alat menyala. Kasus fisik terkait (E− terputus) ditangkap jendela offset saat tare (Bagian 7.4) |
-| X3 | Melewati 80 kg disimulasikan: ketik `x` (skala dibagi 40, langkah 8) di konsol `logger.py` **saat layar menampilkan "Tekan tmbl START"** (langkah 8c: `x` bertahan melewati tare sampai sesi baru, reset total, atau `x` lagi; layar `SIAP x40 1/3`), yang meneruskannya ke ESP32 tanpa membuka Serial Monitor (A8); lalu START dan tekan ≈ 2 kg di `GENGGAM`. Beban nyata > 80 kg tidak diuji (melewati kapasitas load cell) | `ERROR: DI LUAR RNTG` **saat genggaman masih berlangsung** (cek live), LED mati seketika, baris `E` kode 3 |
+| X2 | Cabut satu kabel sinyal load cell (merah atau hijau) di modul HX711 saat alat menyala (v5). **Jangan** memberi eksitasi di luar rating (risiko merusak load cell/HX711) | Masukan mengambang → pembacaan menuju skala penuh → `ERROR: ADC SATURASI`, LED mati. **Bila uji bench menunjukkan \|raw\| tidak mencapai 0,95 × `ADC_MAX`**, tambahkan perintah `DEBUG_CMD` yang menyimulasikan saturasi, dan catat di sini metode mana yang dipakai (cabut kabel / simulasi). **Metode terpakai: simulasi (langkah 8c)**, perintah `s`: keempat kabel load cell disolder langsung ke HX711 tanpa konektor, jadi kabel sinyal tidak bisa dicabut saat alat menyala. Kasus fisik terkait (E− terputus) ditangkap jendela offset saat tare (Bagian 7.4). ✔ 4 Des. 2026 firmware 1.3.0: galat kembali muncul setiap keluar `ERROR` selama simulasi masih aktif, normal setelah `s` dimatikan |
+| X3 | Melewati batas 40 kg disimulasikan: ketik `x` (skala dibagi 40, langkah 8) di konsol `logger.py` **saat layar menampilkan "Tekan tmbl START"** (langkah 8c: `x` bertahan melewati tare sampai sesi baru, reset total, atau `x` lagi; layar `SIAP x40 1/3`), yang meneruskannya ke ESP32 tanpa membuka Serial Monitor (A8); lalu START dan tekan sedikit di atas 1 kg di `GENGGAM`. Beban nyata > 40 kg tidak diuji (melewati batas Spacer A). **Cara yang lebih mudah tanpa klem (4 Des. 2026):** START dulu dengan skala normal, tekan sampai sedikit di atas 1 kg, lalu ketik `x` selagi menekan; dengan `x` sejak awal, 25 g saja sudah melewati onset dan hitungan 5 s mulai terlalu cepat | `ERROR: DI LUAR RNTG` **saat genggaman masih berlangsung** (cek live), LED mati seketika, baris `E` kode 3. ✔ 4 Des. 2026 firmware 1.3.0 (batas 40 kg): galat di sampel pertama yang dinilai dengan skala demo, kg = 40,54 |
 | X4 | Matikan `logger.py` sebelum `RINGKASAN` (atau saat `RINGKASAN` menunggu ACK) | `GAGALSIMPAN`; LCD bergantian tiap 3 s menampilkan P1/P2, P3, lalu Mx/Av, sehingga semua nilai dapat disalin dari LCD tanpa membuka Serial Monitor (A8); TAHAN → sesi baru |
 | X5 | Putus kabel USB di tengah sesi atau saat kirim (juga skenario "power cycle" penguji). USB adalah satu-satunya catu, jadi alat ikut mati | Catu hilang: sesi di RAM hilang (baris yang belum ber-ACK tidak tersimpan; yang sudah ber-ACK aman di CSV). Saat USB disambung lagi: boot bersih ke `SIAP` dengan tare dan kedip restart, sesi 1. Bukan `GAGALSIMPAN` (v4 salah mengharapkan `GAGALSIMPAN`). **Langkah 11:** `logger.py` tidak perlu dijalankan ulang: ia mencetak `port … hilang`, menyimpan rekaman yang tertunda, dan membuka port lagi tiap 1 s. ✔ **24 Okt. 2026**: USB dicabut saat menggenggam → 219 baris `G` upaya itu ditulis `tanpa penanda`, `tersambung lagi`, boot baru (`76AA`), percobaan berikutnya ber-ACK tanpa menjalankan ulang `logger.py` |
 | X6 | Kirim baris rusak ke `logger.py` | NAK, baris tidak ditulis |
@@ -1024,10 +1036,12 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 | X11c | Reset total di `GAGALSIMPAN`: tahan tombol 15 s; ulangi dengan melepas pada detik ke-10 | 1,5 s: TAHAN → sesi baru (`nomorSesi` +1), `SIAP` dengan kedip. 15 s: reset total → `nomorSesi` +1 lagi (total +2), `E` `FORCE_RESET`. Lepas di detik ke-10: tetap di `SIAP` sesi baru (+1), tanpa TAP palsu |
 | X12 | Genggaman stabil (LED menyala) ditahan sampai 5 detik (langkah 6d) | Sejak 3 s baris 2 `Lepas ok`; percobaan berakhir tepat pada 5 s (`[GRIP] exit=TIMEOUT t=5000 ms`), `ref` = jendela stabil terkuat, LED tetap menyala sampai dilepas di `RESPON_ISTIRAHAT` |
 | X13 | Genggaman stabil dilepas pada ≈ 4 detik (langkah 6d) | Percobaan berakhir saat kg < 1,0 kg (`[GRIP] exit=RELEASE t≈4000 ms`), tidak menunggu 5 s; `ref` = jendela stabil terkuat; LED mati |
-| X15 | Galat saat menggenggam (langkah 10c): `s` (saturasi) selama fase 2; `x` + tekan sampai > 80 kg | Penanda `keluar` `FAULT` dengan kode galat; baris di `hgd_galat_…`; rekaman berakhir pada sampel yang memicu galat | ✔ 24 Okt. 2026: `ADC_SATURASI` dan `DI_LUAR_RENTANG`; setelah perbaikan rekaman berakhir pada 84,28 kg = nilai `[FAULT]`, puncak 84,28, ref −1 |
+| X15 | Galat saat menggenggam (langkah 10c): `s` (saturasi) selama fase 2; `x` + tekan sampai melewati batas (40 kg sejak firmware 1.3.0; diuji saat batasnya 80 kg) | Penanda `keluar` `FAULT` dengan kode galat; baris di `hgd_galat_…`; rekaman berakhir pada sampel yang memicu galat | ✔ 24 Okt. 2026: `ADC_SATURASI` dan `DI_LUAR_RENTANG`; setelah perbaikan rekaman berakhir pada 84,28 kg = nilai `[FAULT]`, puncak 84,28, ref −1 |
 | X17 | Aktuator terhalang (langkah 11): cabut LED D1 sebelum / saat menggenggam | Firmware tidak bisa merasakan LED (tanpa umpan balik), jadi pengukuran dan pencatatan berjalan normal; petunjuk `Lepas ok` di LCD tetap tampil. ✔ **24 Okt. 2026**: percobaan lengkap dengan LED dicabut (ref 1,33 kg, log `[TIMING]` tetap), LED dipasang lagi → menyala lagi. Batas desain dicatat di brief |
-| X18 | `loop()` macet (perintah debug `w`, langkah 11) | Watchdog reset ESP32 dalam ≈ 5 s, boot bersih ke `SIAP` dengan nomor boot baru. ✔ **24 Okt. 2026**, core 2.0.17 (3×) dan 3.3.11 (1×) |
+| X18 | `loop()` macet (perintah debug `w`, langkah 11) | Watchdog reset ESP32 dalam ≈ 5 s, boot bersih ke `SIAP` dengan nomor boot baru. ✔ **24 Okt. 2026**, core 2.0.17 (3×) dan 3.3.11 (1×); ✔ 4 Des. 2026 firmware 1.3.0 (3×), nomor sesi naik satu tiap reset |
+| X19 | Gangguan sambungan HX711 yang tidak disengaja (4 Des. 2026, firmware 1.3.0): kabel load cell tertarik, PCB goyang saat tombol ditekan, atau housing dibalik saat alat menyala | Terjadi 4 kali: 1 × `ADC_SATURASI` (raw 8 388 607), 3 × `READING_INVALID` (raw 0); kejadian keempat juga karena kabel tertarik atau tergeser. Tiap kali pengukuran berhenti, galat tercatat, dan setelah TAHAN bacaan normal lagi dengan nol yang sama; percobaan yang sedang atau baru selesai diulang (sejak firmware 1.4.0 percobaan yang baru selesai tidak diulang, X20). **Batasan purwarupa:** modul HX711 hanya ditahan satu baris soket 4 pin dan kabel load cell disolder langsung ke modul, jadi housing dan kabel tidak boleh digerakkan selama pengukuran |
 | X16 | Buka `hgd_genggam_…` di Excel selama sesi, tutup di tengah sesi (langkah 10c) | Penanda NAK dua kali lalu dibuang di ESP32, tanpa `GAGALSIMPAN`; ringkasan ber-ACK normal; setelah Excel ditutup, upaya tertunda ditulis terlambat, masing-masing tepat sekali | ✔ 24 Okt. 2026: upaya 7 dan 8 `ditulis terlambat` (82 + 69 baris `G`, lengkap dengan sesi, percobaan, `t_onset_s`), upaya 9 normal; `rekaman hilang: 0` |
+| X20 | Galat saat istirahat (firmware 1.4.0): ketik `s` saat `Istirahat` menghitung, lalu `s` lagi dan TAHAN 1,5 s; ulangi di layar `NEXT` | Layar galat biasa; setelah TAHAN hitung mundur lanjut dari sisa yang sama, atau kembali ke `NEXT`; nomor percobaan dan hasil tidak berubah. ✔ 4 Des. 2026: 2 × `s` (sekali TAHAN selagi simulasi masih aktif: langsung kembali ke `ERROR`, sisa hitungan tetap) dan 2 × load cell digoyang (`READING_INVALID`, raw 0), satu di antaranya setelah percobaan 3. Istirahat percobaan 1 tetap ±60 s di luar lama galat, dan hasil ketiga percobaan tidak berubah sampai ringkasan |
 | X14 | Buka CSV hari ini di Excel, lalu jalankan satu sesi dengan `logger.py` berjalan (langkah 10) | Baris tidak bisa ditulis → `logger.py` mencetak `GAGAL MENULIS … Tutup berkas itu` dan membalas NAK → ESP32 mengirim ulang sekali → `GAGALSIMPAN` (≈ 1 s); `logger.py` tetap berjalan; setelah Excel ditutup, sesi berikutnya tersimpan normal |
 
 ### 11.3 Sketsa uji modul
@@ -1076,12 +1090,13 @@ Langkah 10c: antrean log 8 × (96 + 2) byte (baris diperpanjang dari 64 untuk pe
 |------------------------|--------|--------|
 | Dilepas sebelum 3 detik | `GENGGAM` | Human error: auto-reset ke fase 1, tidak dicatat |
 | 5 detik tanpa plateau | `GENGGAM` | Force-stop; `HITUNG` memakai nilai buffer terbaik |
-| kg > 80 kg pada sampel mana pun | `GENGGAM` (cek live, v5) | Kegagalan sensor → `ERROR` seketika, LED kedip alarm; 80 kg = kapasitas nominal CZL 601 |
-| `ref ≤ 0` atau `ref > 80 kg` | Titik masuk `RESPON_ISTIRAHAT` | Kegagalan sensor → `ERROR` (v4: 100 kg) |
+| kg > 40 kg pada sampel mana pun | `GENGGAM` (cek live, v5) | Kegagalan sensor → `ERROR` seketika, LED kedip alarm; 40 kg = batas susunan tekan telapak (Bagian 7.4) |
+| `ref ≤ 0` atau `ref > 40 kg` | Titik masuk `RESPON_ISTIRAHAT` | Kegagalan sensor → `ERROR` (v4: 100 kg) |
 | Tidak ada sampel baru dalam `T_TUNGGU_HX711_MS` | `sensorCek` | `ERROR: HX711_TIMEOUT` |
 | 3 sampel berturut-turut datang < 40 ms (`SAMPLE_MIN_GAP_MS`, `SHORT_GAP_N`), atau cadangan `T_SAMA_N` (10) nilai `raw` identik | `sensorCek` | `ERROR: READING_INVALID` (v5; mis. SCK tercabut) |
 | \|raw\| ≥ 0,95 × skala penuh | `sensorCek` | `ERROR: ADC_SATURASI` |
 | Percobaan yang error | `ERROR` | Tidak dihitung sebagai satu dari 3 |
+| Galat saat istirahat | `RESPON_ISTIRAHAT` → `ERROR` | Hasil percobaan tetap dipakai; TAHAN melanjutkan istirahat dari sisa hitungan (firmware 1.4.0) |
 | `ERROR`, `GAGALSIMPAN` | Semua | LED kedip alarm 5 Hz terus sampai TAHAN / reset total (tanda galat, tidak mengikuti genggaman) |
 | ACK tidak datang / NAK dua kali | `RINGKASAN` | Data belum aman → `GAGALSIMPAN`; nilai di konsol `logger.py` dan bergantian di LCD tiap 3 s |
 | `logger.py` berhenti | `GAGALSIMPAN` | Salin dari LCD; jangan membuka Serial Monitor lebih dulu (me-reset ESP32, A8) |
@@ -1110,7 +1125,7 @@ Langkah 10c: antrean log 8 × (96 + 2) byte (baris diperpanjang dari 64 untuk pe
 | Bidang tumpu ≈ 22 mm antar ridge | Kalibrasi | Alas beban harus muat; tumpukan tinggi goyah |
 | Jangan menekan papan dengan tangan saat membaca | Kalibrasi | Tangan menambah gaya |
 | Kabel load cell tertarik | Housing | Terbaca sebagai gaya; penjepit di A |
-| Gaya > 96 kgf | Load cell | Di luar batas aman desain; tidak ada stop overload mekanis. Firmware hanya memberi tanda (`ERROR` di > 80 kg), tidak dapat menghentikan gaya |
+| Gaya > 96 kgf | Load cell | Di luar batas aman desain; tidak ada stop overload mekanis. Firmware hanya memberi tanda (`ERROR` di > 40 kg), tidak dapat menghentikan gaya |
 | Laptop host harus tersambung dan `logger.py` berjalan | Logging | Alat bukan data logger mandiri |
 | Hanya anggota tim yang diuji | Cakupan | Sesuai batas pengukuran non-invasif |
 | Nilai di luar 20-70 kgf tidak dijamin | Spesifikasi | Di luar rentang kalibrasi/target |
@@ -1121,7 +1136,7 @@ Langkah 10c: antrean log 8 × (96 + 2) byte (baris diperpanjang dari 64 untuk pe
 > Lampiran lama dari catatan proyek; Bagian 6 dan 10 yang berlaku bila berbeda.
 
 
-> **Catatan v5:** lampiran ini adalah teks lama dan **tidak diperbarui baris per baris**. Bila berbeda, Bagian 1-14 yang berlaku. Yang sudah diganti di v5: aturan LED (Bagian 10.3; menggantikan S5), tare dan baca HX711 non-blocking tanpa library (Bagian 5.7-5.8, 6.4), batas rentang 80 kg dengan cek live di `GENGGAM` (Bagian 6.2, 7.4), hitung mundur digambar ulang tiap 500 ms (mengubah S2), galat `READING_INVALID`, reset total, layar `GAGALSIMPAN` bergantian, dan konsol `logger.py` sebagai pengganti Serial Monitor (A8).
+> **Catatan v5:** lampiran ini adalah teks lama dan **tidak diperbarui baris per baris**. Bila berbeda, Bagian 1-14 yang berlaku. Yang sudah diganti di v5: aturan LED (Bagian 10.3; menggantikan S5), tare dan baca HX711 non-blocking tanpa library (Bagian 5.7-5.8, 6.4), batas rentang dengan cek live di `GENGGAM` (Bagian 6.2, 7.4; 40 kg sejak firmware 1.3.0), hitung mundur digambar ulang tiap 500 ms (mengubah S2), galat `READING_INVALID`, reset total, layar `GAGALSIMPAN` bergantian, dan konsol `logger.py` sebagai pengganti Serial Monitor (A8).
 
 Dirancang berlapis (hierarchical state, lihat §6.4) - bukan satu loop datar seperti draf awal. **Lapisan luar** menangani satu sesi (loop 3 percobaan + ringkasan). **Lapisan dalam** menangani satu percobaan tunggal (SIAP → GENGGAM → HITUNG → RESPON+ISTIRAHAT). `Istirahat` **bukan lagi state terpisah** di lapisan luar seperti draf sebelumnya - sudah melebur jadi sub-fase dalam `RESPON+ISTIRAHAT` di lapisan dalam (lihat §6.2), menyederhanakan hierarki.
 
@@ -1335,26 +1350,27 @@ Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa 
 
 ## 19. RENCANA PERUBAHAN FIRMWARE UNTUK PROYEK AKHIR
 
-*Ditulis 16 Nov. 2026, keputusan tim 3 Des. 2026. ▣ = sudah dikode di firmware 1.1.0-1.2.0 / `logger.py` (3-4 Des. 2026) tetapi **belum diuji di papan**; butir tanpa tanda belum dikode. Saat satu butir selesai diuji, tandai ✔ dengan tanggal, perbarui bagian yang terkait (Bagian 3, 6, 10, 11) dan uji ulang di papan.*
+*Ditulis 16 Nov. 2026, keputusan tim 3 Des. 2026. ▣ = sudah dikode di firmware 1.1.0-1.3.0 / `logger.py` (3-4 Des. 2026) tetapi **belum diuji di papan**; ✔ = selesai (butir firmware diuji di papan 4 Des. 2026 dengan firmware 1.3.0: sesi lengkap tersimpan, jeda istirahat, nomor sesi naik setelah USB dicabut, EN, reset total, dan RESTART); butir tanpa tanda belum dikode. Saat satu butir selesai diuji, tandai ✔ dengan tanggal, perbarui bagian yang terkait (Bagian 3, 6, 10, 11) dan uji ulang di papan.*
 
 | Kode | Prioritas | Rencana | Alasan |
 |------|-----------|---------|--------|
-| P1 | Tinggi | ▣ `SCALE_COUNTS_PER_KG` = −42 192 dari regresi kalibrasi 6 titik, 4 Des. 2026 (Bagian 8.10; sebelumnya −53 687, nilai nominal). Sisa: cek angka LCD dengan beban yang diketahui | Nilai kg sebelumnya belum terkalibrasi |
-| P2 | Tinggi | ▣ `OFFSET_EXPECTED` = −43 700 (nol terukur −43 708,5 di susunan tekan telapak, 4 Des. 2026); `OFFSET_WINDOW` tetap 20 000. Sisa: ulang E1 untuk `THRESHOLD_ONSET_KG` | Spacer dan baut menggeser offset jembatan; jendela lama bisa memicu `READING_INVALID` palsu |
+| P1 | Tinggi | ✔ `SCALE_COUNTS_PER_KG` = −42 192 dari regresi kalibrasi 6 titik, 4 Des. 2026 (Bagian 8.10; sebelumnya −53 687, nilai nominal). Angka LCD dicek dengan beban yang diketahui 4 Des. 2026 | Nilai kg sebelumnya belum terkalibrasi |
+| P2 | Tinggi | ✔ `OFFSET_EXPECTED` = −43 700 (nol terukur −43 708,5 di susunan tekan telapak, 4 Des. 2026); `OFFSET_WINDOW` tetap 20 000. Sisa: ulang E1 untuk `THRESHOLD_ONSET_KG` | Spacer dan baut menggeser offset jembatan; jendela lama bisa memicu `READING_INVALID` palsu |
 | P3 | Sedang | ✔ Perintah serial `k` **tidak ditambahkan** ke firmware utama dan dihapus dari dokumen (3 Des. 2026) | Kalibrasi memakai sketsa `uji_hx711`, yang punya `k` |
 | P4 | Sedang | Jalankan E2 (`THRESHOLD_STABLE_KG`), E4 (`HOLD_MS`), E6 (tarik kabel load cell) di housing, lalu sesuaikan konstanta | Masih nilai awal |
-| P5 | Sedang | ▣ **Perilaku tetap:** galat di `REST` membuat percobaan yang sudah sah diulang (`FAULT` → TAHAN → `READY`, nomor percobaan sama). Ditambah catatan di `hgd_galat_…` (Bagian 9.3), tanpa mengubah firmware | Sensor yang galat beberapa detik setelah percobaan membuat data percobaan itu layak diragukan |
-| P6 | Sedang | ▣ `FW_VERSION` di `config.h`, dicetak saat boot dan di perintah `p`; pesan boot "Langkah 10c: ..." diganti | Tahu pasti build mana yang ada di papan |
-| P7 | Sedang | ▣ Saklar `DEBUG_TEST_CMD`: `u`, `r`, `w` dimatikan di build akhir; `t`, `p`, `x`, `s` tetap untuk demo galat. **Nilainya masih 1**; ubah ke 0 setelah X18 dan uji ACK terakhir | Huruf yang tak sengaja terketik di konsol bisa me-reset alat di tengah sesi |
-| P8 | Rendah | ▣ Nomor boot lebih acak (gabungkan `esp_random()` dengan `micros()`) | Dua nomor boot di uji langkah 11 tampak tidak acak |
+| P5 | Sedang | ✔ **Diubah 4 Des. 2026 (firmware 1.4.0):** galat di `REST` tidak lagi membatalkan percobaan; TAHAN kembali ke `REST` dengan sisa hitung mundur yang sama (Bagian 6.2). Keputusan 3 Des. 2026 (percobaan diulang) tidak berlaku lagi. Catatan di `hgd_galat_…` tetap ada | Galat di papan 4 Des. 2026 berasal dari kabel yang tergeser saat alat tidak ditekan, setelah hasil percobaan sah; mengulang percobaan hanya menambah lelah |
+| P6 | Sedang | ✔ `FW_VERSION` di `config.h`, dicetak saat boot dan di perintah `p`; pesan boot "Langkah 10c: ..." diganti | Tahu pasti build mana yang ada di papan |
+| P7 | Sedang | ✔ Saklar `DEBUG_TEST_CMD`: `u`, `r`, `w` dimatikan di build akhir; `t`, `p`, `x`, `s` tetap untuk demo galat. Nilainya 0 sejak 4 Des. 2026, setelah U9, U10, dan X18 diulang dengan firmware 1.3.0 | Huruf yang tak sengaja terketik di konsol bisa me-reset alat di tengah sesi |
+| P8 | Rendah | ✔ Nomor boot lebih acak (gabungkan `esp_random()` dengan `micros()`) | Dua nomor boot di uji langkah 11 tampak tidak acak |
 | P9 | Rendah | **Tidak dikerjakan, dicatat sebagai batasan alat** (3 Des. 2026): kabel load cell yang putus di tengah percobaan baru tertangkap jendela offset saat tare berikutnya, jadi satu percobaan bisa berisi data salah | HX711 tetap mengirim angka, dan angka salah sulit dibedakan dari genggaman; aturan tambahan berisiko galat palsu |
 | P10 | Rendah | **Tidak dikerjakan, dicatat sebagai batasan alat** (3 Des. 2026): sampel rusak sebelum `HX711_TIMEOUT` (uji X1b) bisa menutup upaya sebagai `EARLY_RELEASE`. Galatnya tetap muncul sesudahnya dan percobaan diulang | Hanya label rekaman yang kurang tepat; aturan tambahan berisiko galat palsu |
 | P11 | - | ✔ Riwayat sesi sebelumnya **tidak ditampilkan di LCD** (3 Des. 2026); perbandingan antarsesi dari CSV | Data sudah tersimpan per sesi di laptop |
 | P12 | Rendah | ✔ Core tidak disamakan (3 Des. 2026); **semua uji akhir memakai build Arduino IDE** (core 3.3.11) | Build yang dikumpulkan adalah build itu |
 | P13 | Sedang | ▣ Hitung mundur istirahat berganti tepat di batas detik (gambar ulang saat angka detik berubah, bukan hanya tiap `LCD_REFRESH_MS`) | Sebelumnya angka baru muncul terlambat sampai 0,5 s; lama istirahat sendiri sudah tepat |
-| P14 | Sedang | ▣ `logger.py`: satu folder CSV per sesi, bukan berkas per hari; kode peserta (Bagian 9.3, 9.4) | Sesi mudah dicari dan jelas saat diunggah ke Colab (usulan tim) |
+| P14 | Sedang | ✔ `logger.py`: satu folder CSV per sesi, bukan berkas per hari; kode peserta (Bagian 9.3, 9.4) | Sesi mudah dicari dan jelas saat diunggah ke Colab (usulan tim) |
 | P15 | Sedang | ▣ Judul grafik (`plot_grip.py`, `plot_session.py`) memuat peserta, sesi, boot, tanggal, dan jam | Grafik bisa dikenali tanpa membuka CSV |
-| P16 | Sedang | ▣ Nomor sesi disimpan di flash dan tidak pernah kembali ke 1 (Bagian 5.20) | Nomor sesi di RAM mulai lagi dari 1 tiap alat menyala, jadi satu hari bisa punya beberapa "sesi 1" |
-| LCD | Sedang | Desain ulang teks LCD ([teks-lcd-hgd.md](teks-lcd-hgd.md)), termasuk `--.--` selama tare | Kosmetik; perilaku tidak berubah |
+| P16 | Sedang | ✔ Nomor sesi disimpan di flash dan tidak pernah kembali ke 1 (Bagian 5.20) | Nomor sesi di RAM mulai lagi dari 1 tiap alat menyala, jadi satu hari bisa punya beberapa "sesi 1" |
+| P17 | Tinggi | ✔ `MAX_FORCE_KG` 80 → 40 kg (4 Des. 2026, Bagian 7.4) | Firmware memberi tanda di batas susunan, sama dengan protokol kalibrasi |
+| LCD | Sedang | ✔ Empat teks diubah ([teks-lcd-hgd.md](teks-lcd-hgd.md), 4 Des. 2026): `Tahan tmbl=ulang`, `Tahan=sesi baru`, `Istirahat 58s`, `Tersimpan S12`. Teks lain tetap seperti UTS; `--.--` selama tare tidak perlu karena layar `Menyesuaikan nol` tidak menampilkan angka. Layar `GAGAL SIMPAN` diuji 4 Des. 2026 dengan `logger.py` dihentikan sebelum ringkasan: tiga halaman bergantian, LED kedip alarm | Petunjuk keluar dan keadaan alat terbaca di layar; alur tidak berubah |
 
 Setelah perubahan: kompilasi di kedua build, uji ulang di papan (sesi penuh dengan `logger.py`, lima skenario galat, E8), lalu catat hasilnya di Bagian 11 dan perbarui [teks-lcd-hgd.md](teks-lcd-hgd.md) bila teks berubah.
