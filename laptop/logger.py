@@ -455,7 +455,6 @@ def handle_hgd(line, port, log, grips, recent, stats):
         elif kind == "E":
             row = fault_row(fields, log.fault_note(fields))
             log.write(target, boot, sesi, [row])
-            log.valid.pop((boot, sesi, fields[5]), None)  # sudah dicatat; percobaan ini diulang
             shown = "sesi %s: galat %s %s%s" % (sesi, row[2], row[3], "; " + row[5] if row[5] else "")
         else:  # M
             log.note_valid(fields)
