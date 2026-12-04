@@ -791,6 +791,11 @@ Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di tim
 | Galat posisi (sling digeser ±2,5 mm, 3 kg) | +2,8 g |
 | Nol alat tanpa tas dan sling | −43.708,5 counts → `OFFSET_EXPECTED` = −43.700 |
 
+<p align="center"><img src="../kalibrasi/gambar/kal-09-regresi.png" width="70%"></p>
+
+*Regresi kalibrasi 4 Des. 2026. Atas: rata-rata titik dan garis regresi. Bawah: galat terhadap garis.*
+
+- **Galat di alat:** firmware memakai kg = (raw − offset) / skala, tanpa titik potong garis (−527 counts), jadi angka alat bergeser sekitar +12 g dari tabel di atas: +7,7 / +11,4 / +14,8 / +20,6 / +18,1 / +2,4 g di titik 1-6. Terbesar 20,6 g, masih di bawah ±24 g (0,03 % × 80 kg).
 - **Faktor skala 21 % lebih kecil dari nilai nominal** (53.687, dari 2,0 mV/V), di luar toleransi datasheet ±10 %. Penyebabnya tidak diketahui. Ujung bebas menggantung tanpa menyentuh apa pun, dan ada pemeriksaan yang tidak ikut dipakai di regresi: berat tas + karabiner + sling menurut alat 255,6 g, menurut timbangan dapur 256 g. Jadi nilai hasil ukur yang dipakai.
 - **Cek tekan telapak** (penekan berdiri di timbangan badan; gaya = penurunan angka timbangan): 6,4 / 13,4 / 17,4 kg terbaca 6,6 / 13,0 / 16,8 kg, selisih +3,3 / −3,2 / −3,5 %. Angkanya dibaca bulat, jadi ini pemeriksaan, bukan kalibrasi.
 - **Batasan:** garis kalibrasi hanya 0-6 kg; di atasnya perpanjangan garis. Susunan sempat bergoyang saat ditekan telapak sambil berdiri, tetapi ujung tetap tidak terangkat (uji kertas lolos).
