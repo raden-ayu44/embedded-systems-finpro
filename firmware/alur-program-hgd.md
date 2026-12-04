@@ -797,6 +797,12 @@ Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di tim
 *Regresi kalibrasi 4 Des. 2026. Atas: rata-rata titik dan garis regresi. Bawah: galat terhadap garis.*
 
 - **Galat di alat:** firmware memakai kg = (raw − offset) / skala, tanpa titik potong garis (−527 counts), jadi angka alat bergeser sekitar +12 g dari tabel di atas: +7,7 / +11,4 / +14,8 / +20,6 / +18,1 / +2,4 g di titik 1-6. Terbesar 20,6 g, masih di bawah ±24 g (0,03 % × 80 kg).
+- **Cek di alat ✔ (4 Des. 2026, firmware 1.3.0, papan nomor 1):** tas kosong 0,00 kg; dumbbell 2 kg saat tas diam 2,035 kg (seharusnya 2,023, +12 g); dumbbell 1 + 2 kg dan tas 3,302 kg (seharusnya 3,292, +10 g). Layar `Hasil` 3,45 kg karena `ref` = jendela stabil terkuat, yaitu saat tas baru diturunkan (gerakan menambah gaya sebentar).
+
+<p align="center"><img src="../kalibrasi/gambar/kal-10-cek-lcd.jpg" width="70%"></p>
+
+*Cek LCD: kiri tas kosong, kanan layar `Hasil`.*
+
 - **Faktor skala 21 % lebih kecil dari nilai nominal** (53.687, dari 2,0 mV/V), di luar toleransi datasheet ±10 %. Penyebabnya tidak diketahui. Ujung bebas menggantung tanpa menyentuh apa pun, dan ada pemeriksaan yang tidak ikut dipakai di regresi: berat tas + karabiner + sling menurut alat 255,6 g, menurut timbangan dapur 256 g. Jadi nilai hasil ukur yang dipakai.
 - **Cek tekan telapak** (penekan berdiri di timbangan badan; gaya = penurunan angka timbangan): 6,4 / 13,4 / 17,4 kg terbaca 6,6 / 13,0 / 16,8 kg, selisih +3,3 / −3,2 / −3,5 %. Angkanya dibaca bulat, jadi ini pemeriksaan, bukan kalibrasi.
 - **Batasan:** garis kalibrasi hanya 0-6 kg; di atasnya perpanjangan garis. Susunan sempat bergoyang saat ditekan telapak sambil berdiri, tetapi ujung tetap tidak terangkat (uji kertas lolos).
@@ -1340,7 +1346,7 @@ Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa 
 
 | Kode | Prioritas | Rencana | Alasan |
 |------|-----------|---------|--------|
-| P1 | Tinggi | ▣ `SCALE_COUNTS_PER_KG` = −42 192 dari regresi kalibrasi 6 titik, 4 Des. 2026 (Bagian 8.10; sebelumnya −53 687, nilai nominal). Sisa: cek angka LCD dengan beban yang diketahui | Nilai kg sebelumnya belum terkalibrasi |
+| P1 | Tinggi | ✔ `SCALE_COUNTS_PER_KG` = −42 192 dari regresi kalibrasi 6 titik, 4 Des. 2026 (Bagian 8.10; sebelumnya −53 687, nilai nominal). Angka LCD dicek dengan beban yang diketahui 4 Des. 2026 | Nilai kg sebelumnya belum terkalibrasi |
 | P2 | Tinggi | ▣ `OFFSET_EXPECTED` = −43 700 (nol terukur −43 708,5 di susunan tekan telapak, 4 Des. 2026); `OFFSET_WINDOW` tetap 20 000. Sisa: ulang E1 untuk `THRESHOLD_ONSET_KG` | Spacer dan baut menggeser offset jembatan; jendela lama bisa memicu `READING_INVALID` palsu |
 | P3 | Sedang | ✔ Perintah serial `k` **tidak ditambahkan** ke firmware utama dan dihapus dari dokumen (3 Des. 2026) | Kalibrasi memakai sketsa `uji_hx711`, yang punya `k` |
 | P4 | Sedang | Jalankan E2 (`THRESHOLD_STABLE_KG`), E4 (`HOLD_MS`), E6 (tarik kabel load cell) di housing, lalu sesuaikan konstanta | Masih nilai awal |
