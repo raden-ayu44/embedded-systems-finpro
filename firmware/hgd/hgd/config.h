@@ -122,9 +122,10 @@ const size_t SERIAL_TX_BUF = 1024;
 // 0 = semua perintah itu diabaikan.
 #define DEBUG_CMD 1
 // 1 = perintah khusus pengujian ikut aktif: u (uji ACK), r (baris rusak), w (loop() sengaja macet).
-// Ubah ke 0 untuk build akhir, setelah uji watchdog (X18) dan uji ACK terakhir: huruf w yang tak
-// sengaja terketik di konsol logger.py me-reset alat di tengah sesi. t, p, x, s tetap aktif untuk demo.
-#define DEBUG_TEST_CMD 1
+// 0 = build akhir (sejak uji watchdog dan uji ACK terakhir, 4 Des. 2026): huruf w yang tak sengaja
+// terketik di konsol logger.py me-reset alat di tengah sesi. t, p, x, s tetap aktif untuk demo.
+// Ubah ke 1 hanya bila uji u, r, w perlu diulang.
+#define DEBUG_TEST_CMD 0
 // 1 = tiap sampel HX711 selama GRIP dikirim sebagai baris G tanpa ACK (rekaman genggaman, langkah
 // 10c). 0 = hanya penanda M per upaya (tetap dengan ACK). Beban serial ~400 byte/s (~3,5 % dari
 // 115200 baud), Bagian 9.6.
