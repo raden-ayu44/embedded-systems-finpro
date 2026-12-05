@@ -398,7 +398,7 @@ Dumbbell yang ada hanya 1, 2, dan 3 kg, jadi beberapa titik berarti **menukar** 
 
 Faktor skala dihitung dari semua titik sekaligus: satu garis lurus hitungan terhadap kg (Pengolahan data).
 
-> [!NOTE]
+> **Catatan: histeresis di sini hanya perkiraan**
 > Karena ada penukaran dumbbell, seri naik tidak benar-benar naik terus. Dari titik 1 ke titik 2, misalnya, tas sempat kosong saat 1 kg dikeluarkan, baru kemudian naik ke 2 kg. Uji histeresis baku hanya menambah beban saat naik dan hanya mengurangi saat turun, jadi selisih naik-turun di sini adalah **perkiraan** histeresis. Pengaruhnya kecil karena beban paling besar 6 kg (7,5 % kapasitas), tetapi ditulis di Batasan.
 
 **Mengisi Tabel 9 di Laporan Kalibrasi**
