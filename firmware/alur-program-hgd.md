@@ -3,9 +3,11 @@ title: Alur Program - Hand Grip Dynamometer
 
 ---
 
-# Alur Program - Hand Grip Dynamometer (v12)
+# Alur Program - Hand Grip Dynamometer (v13)
 **Proyek akhir - embedded system**
 
+> **v13 (15 Des. 2026), dibekukan untuk UAS: firmware 1.4.1** = 1.4.0 dengan hitung mundur istirahat kembali digambar ulang tiap 500 ms seperti UTS (P13 dikembalikan, Bagian 19); dikompilasi, uji papan menyusul. Verifikasi kalibrasi 8 Des. 2026 di Bagian 8.10; penyebab galat X19 ditemukan dan diperbaiki 15 Des. 2026 (Bagian 11).
+>
 > **Status (16 Nov. 2026): firmware langkah 0-11 dan `laptop/logger.py` sudah dikode dan diuji di papan, termasuk build akhir Arduino IDE core 3.3.11** (`firmware/hgd/`, `laptop/`), ditambah LED alarm galat (butir 12, 27 Okt. 2026). **Versi ini dikumpulkan untuk UTS (27 Okt. 2026)**; 12 Nov. 2026 komentar yang usang dirapikan tanpa mengubah kode. **Perubahan untuk proyek akhir ada di Bagian 19.** **v11 (4 Des. 2026): firmware 1.3.0: batas tekan 40 kg (Bagian 7.4) dan empat teks LCD (Bagian 10.2)**; sudah dikompilasi, belum diuji di papan. **v10 (4 Des. 2026): firmware 1.2.0, faktor skala dan jendela offset dari kalibrasi (Bagian 8.10)**; sudah dikompilasi, belum diuji di papan. v9 (3 Des. 2026): firmware 1.1.0 (nomor sesi disimpan di flash, nomor versi, hitung mundur tepat di batas detik, nomor boot, saklar `DEBUG_TEST_CMD`) dan `logger.py` dengan satu folder CSV per sesi dan kode peserta; sudah dikode dan dikompilasi (core 3.3.11), **belum diuji di papan**. Skrip grafik sudah ada (`laptop/plot_grip.py`, `laptop/plot_session.py`); `kalibrasi.py` belum dikode. v7 (16 Nov. 2026): status ini dan Bagian 19. Bagian yang bertanda ✔ sudah selesai. Sketsa uji modul (U4, U7, U8) sudah ada di `sketches/` (Bagian 11.3); langkah uji bench ada di [protokol-uji-bench-hgd.md](protokol-uji-bench-hgd.md). Versi v5 (18 Okt. 2026), perubahan:
 > - (1) **Aturan LED baru** (menyala selama plateau di `GENGGAM`, tetap menyala sampai genggaman dilepas, kedip 5 detik setelah tiap restart, mati di galat; sejak v6 kedip cepat terus di galat, butir 12) **menggantikan spesifikasi proposal S5** (LED menyala sepanjang `GENGGAM`), karena LED kini memberi dua sinyal: "genggaman stabil" dan "restart" (Bagian 10.3).
 > - (2) **S2 diubah**: hitung mundur istirahat digambar ulang tiap `T_REFRESH_LCD_MS` = 500 ms, bukan 100 ms ±10-20 ms (aturan modul praktikum; A6 dan A7 selesai).
@@ -44,7 +46,7 @@ Dokumen ini memuat semua yang berkaitan dengan firmware ESP32 dan program sisi l
 16. Lampiran: narasi pengalaman pengguna (dari catatan proyek)
 17. Lampiran: catatan platform, ESP32 vs Raspberry Pi (dari catatan proyek)
 18. Hal terbuka dari pemeriksaan terhadap modul praktikum
-19. Rencana perubahan firmware untuk proyek akhir (belum dikode)
+19. Perubahan firmware untuk proyek akhir (1.1.0-1.4.1)
 
 ---
 
@@ -811,6 +813,7 @@ Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di tim
 - **Cek tekan telapak** (penekan berdiri di timbangan badan; gaya = penurunan angka timbangan): 6,4 / 13,4 / 17,4 kg terbaca 6,6 / 13,0 / 16,8 kg, selisih +3,3 / −3,2 / −3,5 %. Angkanya dibaca bulat, jadi ini pemeriksaan, bukan kalibrasi.
 - **Batasan:** garis kalibrasi hanya 0-6 kg; di atasnya perpanjangan garis. Susunan sempat bergoyang saat ditekan telapak sambil berdiri, tetapi ujung tetap tidak terangkat (uji kertas lolos).
 - **Sesi tekan telapak pertama dengan firmware 1.3.0 (4 Des. 2026, satu orang, tiga percobaan):** 9,99 / 13,33 / 14,94 kg, puncak sesaat 17,30 kg. Menyimpang dari protokol: penekan **berdiri**, bukan duduk, karena tepi Spacer B terasa menggigit telapak; percobaan 1 dan 3 memakai lapisan lengan baju, percobaan 2 tidak. Jadi naiknya hasil antarpercobaan tidak boleh dibaca sebagai perubahan kekuatan saja. Susunan tidak bergeser ke samping. Nol sebelum dan sesudah tiga percobaan berbeda 75 counts (±2 g), jadi tidak ada tanda load cell berubah bentuk atau susunan bergeser. Di Clamp_Pad ada bekas klem berupa cincin halus berwarna lebih muda, tanpa lekukan; Spacer A dan load cell tanpa bekas.
+- **Verifikasi 8 Des. 2026 ✔ (lab, firmware 1.4.0, spacer tidak dilepas):** beban lab 5 kg terbaca +20 g (+0,4 %), masih dalam ±30 g. Dumbbell 1 + 2 kg dengan tas terbaca +38 g (4 Des.: +10 g), sedikit di luar ±30 g, kemungkinan karena tas masih berayun saat dibaca.
 - **Nilai kg sebelum tanggal ini** (uji bench Okt. 2026, UTS) memakai skala nominal, jadi terbaca sekitar 21 % lebih kecil.
 
 ---
@@ -1039,7 +1042,7 @@ timestamp,boot,sesi,peserta,percobaan,upaya,jenis,ms,t_onset_s,kg,fase,demo,kelu
 | X15 | Galat saat menggenggam (langkah 10c): `s` (saturasi) selama fase 2; `x` + tekan sampai melewati batas (40 kg sejak firmware 1.3.0; diuji saat batasnya 80 kg) | Penanda `keluar` `FAULT` dengan kode galat; baris di `hgd_galat_…`; rekaman berakhir pada sampel yang memicu galat | ✔ 24 Okt. 2026: `ADC_SATURASI` dan `DI_LUAR_RENTANG`; setelah perbaikan rekaman berakhir pada 84,28 kg = nilai `[FAULT]`, puncak 84,28, ref −1 |
 | X17 | Aktuator terhalang (langkah 11): cabut LED D1 sebelum / saat menggenggam | Firmware tidak bisa merasakan LED (tanpa umpan balik), jadi pengukuran dan pencatatan berjalan normal; petunjuk `Lepas ok` di LCD tetap tampil. ✔ **24 Okt. 2026**: percobaan lengkap dengan LED dicabut (ref 1,33 kg, log `[TIMING]` tetap), LED dipasang lagi → menyala lagi. Batas desain dicatat di brief |
 | X18 | `loop()` macet (perintah debug `w`, langkah 11) | Watchdog reset ESP32 dalam ≈ 5 s, boot bersih ke `SIAP` dengan nomor boot baru. ✔ **24 Okt. 2026**, core 2.0.17 (3×) dan 3.3.11 (1×); ✔ 4 Des. 2026 firmware 1.3.0 (3×), nomor sesi naik satu tiap reset |
-| X19 | Gangguan sambungan HX711 yang tidak disengaja (4 Des. 2026, firmware 1.3.0): kabel load cell tertarik, PCB goyang saat tombol ditekan, atau housing dibalik saat alat menyala | Terjadi 4 kali: 1 × `ADC_SATURASI` (raw 8 388 607), 3 × `READING_INVALID` (raw 0); kejadian keempat juga karena kabel tertarik atau tergeser. Tiap kali pengukuran berhenti, galat tercatat, dan setelah TAHAN bacaan normal lagi dengan nol yang sama; percobaan yang sedang atau baru selesai diulang (sejak firmware 1.4.0 percobaan yang baru selesai tidak diulang, X20). **Batasan purwarupa:** modul HX711 hanya ditahan satu baris soket 4 pin dan kabel load cell disolder langsung ke modul, jadi housing dan kabel tidak boleh digerakkan selama pengukuran |
+| X19 | Gangguan sambungan HX711 yang tidak disengaja (4 Des. 2026, firmware 1.3.0): kabel load cell tertarik, PCB goyang saat tombol ditekan, atau housing dibalik saat alat menyala | Terjadi 4 kali: 1 × `ADC_SATURASI` (raw 8 388 607), 3 × `READING_INVALID` (raw 0); kejadian keempat juga karena kabel tertarik atau tergeser. Tiap kali pengukuran berhenti, galat tercatat, dan setelah TAHAN bacaan normal lagi dengan nol yang sama; percobaan yang sedang atau baru selesai diulang (sejak firmware 1.4.0 percobaan yang baru selesai tidak diulang, X20). **Batasan purwarupa:** modul HX711 hanya ditahan satu baris soket 4 pin dan kabel load cell disolder langsung ke modul, jadi housing dan kabel tidak boleh digerakkan selama pengukuran. **Penyebab ditemukan 15 Des. 2026:** empat kabel load cell tanpa selubung di dalam housing elektronik ikut tertarik dan tergesek saat kabel luar bergerak. Perbaikan: kabel diikat cable tie di selubung hitam (tarikan ditahan di lubang housing), bagian bawah modul HX711 diselotip; kabel ditarik dan digoyang kuat tanpa galat |
 | X16 | Buka `hgd_genggam_…` di Excel selama sesi, tutup di tengah sesi (langkah 10c) | Penanda NAK dua kali lalu dibuang di ESP32, tanpa `GAGALSIMPAN`; ringkasan ber-ACK normal; setelah Excel ditutup, upaya tertunda ditulis terlambat, masing-masing tepat sekali | ✔ 24 Okt. 2026: upaya 7 dan 8 `ditulis terlambat` (82 + 69 baris `G`, lengkap dengan sesi, percobaan, `t_onset_s`), upaya 9 normal; `rekaman hilang: 0` |
 | X20 | Galat saat istirahat (firmware 1.4.0): ketik `s` saat `Istirahat` menghitung, lalu `s` lagi dan TAHAN 1,5 s; ulangi di layar `NEXT` | Layar galat biasa; setelah TAHAN hitung mundur lanjut dari sisa yang sama, atau kembali ke `NEXT`; nomor percobaan dan hasil tidak berubah. ✔ 4 Des. 2026: 2 × `s` (sekali TAHAN selagi simulasi masih aktif: langsung kembali ke `ERROR`, sisa hitungan tetap) dan 2 × load cell digoyang (`READING_INVALID`, raw 0), satu di antaranya setelah percobaan 3. Istirahat percobaan 1 tetap ±60 s di luar lama galat, dan hasil ketiga percobaan tidak berubah sampai ringkasan |
 | X14 | Buka CSV hari ini di Excel, lalu jalankan satu sesi dengan `logger.py` berjalan (langkah 10) | Baris tidak bisa ditulis → `logger.py` mencetak `GAGAL MENULIS … Tutup berkas itu` dan membalas NAK → ESP32 mengirim ulang sekali → `GAGALSIMPAN` (≈ 1 s); `logger.py` tetap berjalan; setelah Excel ditutup, sesi berikutnya tersimpan normal |
@@ -1348,7 +1351,7 @@ Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa 
 
 ---
 
-## 19. RENCANA PERUBAHAN FIRMWARE UNTUK PROYEK AKHIR
+## 19. PERUBAHAN FIRMWARE UNTUK PROYEK AKHIR (1.1.0-1.4.1)
 
 *Ditulis 16 Nov. 2026, keputusan tim 3 Des. 2026. ▣ = sudah dikode di firmware 1.1.0-1.3.0 / `logger.py` (3-4 Des. 2026) tetapi **belum diuji di papan**; ✔ = selesai (butir firmware diuji di papan 4 Des. 2026 dengan firmware 1.3.0: sesi lengkap tersimpan, jeda istirahat, nomor sesi naik setelah USB dicabut, EN, reset total, dan RESTART); butir tanpa tanda belum dikode. Saat satu butir selesai diuji, tandai ✔ dengan tanggal, perbarui bagian yang terkait (Bagian 3, 6, 10, 11) dan uji ulang di papan.*
 
