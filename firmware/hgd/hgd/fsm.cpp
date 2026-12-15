@@ -43,14 +43,12 @@ static uint32_t restElapsedMs() {
   if (restPaused) return restDoneMs;
   return restDoneMs + (millis() - restStartMs);
 }
-// Sisa istirahat dalam detik, dibulatkan ke atas (59,2 s -> 60, 0,4 s -> 1). Dipakai layar dan
-// handleRest(), supaya keduanya selalu memakai angka yang sama.
+// Sisa istirahat dalam detik, dibulatkan ke atas (59,2 s -> 60, 0,4 s -> 1). Dipakai layar REST.
 static uint32_t restLeftS() {
   uint32_t elapsed = restElapsedMs();
   uint32_t total = REST_S * 1000UL;
   return (elapsed >= total) ? 0 : (total - elapsed + 999) / 1000;
 }
-static uint32_t  restShownS = 0;           // angka hitung mundur yang terakhir diminta tampil
 static uint32_t  gripStartMs = 0;          // millis() saat onset (fase 2 mulai, timer 3-5 s)
 static uint32_t  gripDurMs = 0;            // lama fase 2 saat keluar GRIP
 static GripExit  gripExit = EXIT_NONE;     // jalur keluar GRIP terakhir
@@ -536,7 +534,6 @@ static State handleRest(Press press) {
         ledSteady(false);
         restCounting = true;
         restStartMs = millis();
-        restShownS = restLeftS();
         displayRequest();
         Serial.printf("[REST] dilepas, istirahat %lu s\n", (unsigned long)REST_S);
       }
@@ -563,12 +560,9 @@ static State handleRest(Press press) {
       buttonReset();                        // sub-fase 2 menunggu tombol: tekanan lama dibuang
       displayRequest();
       Serial.println("[REST] istirahat selesai");
-    } else if (restLeftS() != restShownS) {
-      // Angka detik berubah: minta gambar ulang SEKARANG. Tanpa ini angka baru menunggu jadwal
-      // LCD_REFRESH_MS dan bisa tampil terlambat sampai 0,5 s. Tetap satu permintaan per detik.
-      restShownS = restLeftS();
-      displayRequest();
     }
+    // Angka hitung mundur digambar ulang mengikuti jadwal LCD_REFRESH_MS (500 ms), sama seperti
+    // versi UTS. Lama istirahat tetap tepat karena dihitung dari millis().
     return REST;
   }
 
@@ -700,7 +694,7 @@ static void drawScreen() {
         snprintf(l1, sizeof(l1), "Lepas>ringkasan");
       } else if (restPhase == RELEASE_REST) {
         // Alat masih atau kembali ditekan: "Lepas>Rest", angkanya berhenti. Sudah dilepas:
-        // "Istirahat" dan angka berjalan; handleRest() meminta gambar ulang saat angkanya berubah.
+        // "Istirahat" dan angka berjalan, digambar ulang tiap LCD_REFRESH_MS (500 ms).
         bool resting = restCounting && !restPaused;
         snprintf(l1, sizeof(l1), resting ? "Istirahat %2lus" : "Lepas>Rest %2lus",
                  (unsigned long)restLeftS());

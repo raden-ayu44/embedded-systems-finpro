@@ -7,7 +7,7 @@
 // ---------------- Versi ----------------
 // Dicetak saat boot dan oleh perintah p, supaya jelas build mana yang ada di papan. Naikkan setiap
 // kali perilaku firmware berubah. 1.0.0 = versi UTS (27 Okt. 2026).
-#define FW_VERSION "1.4.0"
+#define FW_VERSION "1.4.1"
 
 // ---------------- Pin (desain-pcb-hgd.md Bagian 2) ----------------
 const uint8_t PIN_BUTTON = 25;   // tombol ke GND, INPUT_PULLUP, interrupt FALLING

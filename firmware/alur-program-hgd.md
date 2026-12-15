@@ -235,7 +235,7 @@ Hanya dua: `StatusTombol.isrFlag` dan `StatusTombol.isrLastMs`, keduanya `volati
 | `JUMLAH_PERCOBAAN` | 3 | Percobaan per sesi |
 | `UKURAN_BUF` | 5 | Sampel buffer plateau |
 | `T_ISTIRAHAT_S` | 60 | Istirahat antar percobaan |
-| ~~`T_UPDATE_HITUNG_MS`~~ | - | Dihapus di v5: layar hitung mundur ikut `T_REFRESH_LCD_MS` (500 ms); mengubah S2. Sejak v9 gambar ulang juga diminta tepat saat angka detik berubah (Bagian 6.4) |
+| ~~`T_UPDATE_HITUNG_MS`~~ | - | Dihapus di v5: layar hitung mundur ikut `T_REFRESH_LCD_MS` (500 ms); mengubah S2. Sejak v9 gambar ulang juga diminta tepat saat angka detik berubah; **dikembalikan di firmware 1.4.1** (15 Des. 2026, P13): hanya jadwal 500 ms, seperti UTS |
 | `T_DEBOUNCE_MS` | 50 | Abaikan re-trigger ISR |
 | `REF_MIN_KG` / `REF_MAX_KG` | 0 / 40 | Validasi rentang (0 < ref ≤ 40 kg); batas atas juga dicek live di `GENGGAM`. 40 kg = batas susunan tekan telapak, ditentukan Spacer A (asal angka: Bagian 7.4). Sebelum firmware 1.3.0: 80 kg, kapasitas nominal CZL 601 |
 | `RENTANG_TARGET_KG` | 20-70 | Spesifikasi S1 (hanya spesifikasi, tidak ada di `config.h`) |
@@ -393,7 +393,7 @@ One-shot: `ref = rata-rata buffer` (atau nilai buffer terbaik pada `BATAS_5S`); 
 Dipanggil di titik masuk `RESPON_ISTIRAHAT`. `ref ≤ REF_MIN_KG` atau `ref > REF_MAX_KG` (40 kg) → `DI_LUAR_RENTANG`. Batas atas yang sama juga dicek live pada tiap sampel di `GENGGAM` (Bagian 6.2).
 
 ### 5.13 `layaniRespon()` ▣
-Dua sub-fase (Bagian 6.2). Memakai `THRESHOLD_ONSET_KG` untuk mendeteksi pelepasan (LED mati pada saat itu), lalu hitung mundur 60 detik tanpa ganti layar; layar digambar ulang tepat saat angka detik berubah (v9).
+Dua sub-fase (Bagian 6.2). Memakai `THRESHOLD_ONSET_KG` untuk mendeteksi pelepasan (LED mati pada saat itu), lalu hitung mundur 60 detik tanpa ganti layar; layar digambar ulang tiap `T_REFRESH_LCD_MS` (500 ms), seperti versi UTS (firmware 1.4.1, P13).
 
 ### 5.14 `ringkas()` ▣
 Sekali setelah percobaan ke-3: `peak = maks(hasil[].ref)`, `avg = rata-rata(hasil[].ref)`; memanggil `catatKirimSesi()`.
@@ -595,7 +595,7 @@ SESI (3 percobaan)
 | SIAP | Tare = 10 sampel dikumpulkan lintas putaran `loop()` (≈ 1 s); kedip restart `LED_BLINK_MS` dengan `millis()` | Non-blocking |
 | GENGGAM | Tiap sampel baru (≈ 10 SPS): buffer, plateau, LED, cek rentang live | Non-blocking |
 | HITUNG | One-shot | Non-blocking |
-| RESPON_ISTIRAHAT | Sisa waktu dari `millis()`; `restLeftS()` memberi angka detik, dan layar digambar ulang saat angka itu berubah (v9; sebelumnya menunggu jadwal 500 ms, terlambat sampai 0,5 s) | Non-blocking; mengubah S2: angka berganti tepat di batas detik, bukan tiap 100 ms |
+| RESPON_ISTIRAHAT | Sisa waktu dari `millis()`; `restLeftS()` memberi angka detik, digambar ulang tiap 500 ms (firmware 1.4.1 kembali ke cara UTS; angka bisa tampil terlambat sampai 0,5 s, lama istirahat tetap tepat) | Non-blocking; mengubah S2: tiap 500 ms, bukan tiap 100 ms |
 | RINGKASAN | Kirim non-blocking; ACK dengan timeout | `T_ACK_MS` |
 | ERROR / GAGALSIMPAN | Menunggu TAHAN, non-blocking | Layar diperbarui live |
 | Semua (tombol) | ISR FALLING + debounce 50 ms; TAP/TAHAN dan reset total 15 s dari level pin dan `millis()` | Interrupt + non-blocking |
@@ -1366,7 +1366,7 @@ Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa 
 | P10 | Rendah | **Tidak dikerjakan, dicatat sebagai batasan alat** (3 Des. 2026): sampel rusak sebelum `HX711_TIMEOUT` (uji X1b) bisa menutup upaya sebagai `EARLY_RELEASE`. Galatnya tetap muncul sesudahnya dan percobaan diulang | Hanya label rekaman yang kurang tepat; aturan tambahan berisiko galat palsu |
 | P11 | - | ✔ Riwayat sesi sebelumnya **tidak ditampilkan di LCD** (3 Des. 2026); perbandingan antarsesi dari CSV | Data sudah tersimpan per sesi di laptop |
 | P12 | Rendah | ✔ Core tidak disamakan (3 Des. 2026); **semua uji akhir memakai build Arduino IDE** (core 3.3.11) | Build yang dikumpulkan adalah build itu |
-| P13 | Sedang | ▣ Hitung mundur istirahat berganti tepat di batas detik (gambar ulang saat angka detik berubah, bukan hanya tiap `LCD_REFRESH_MS`) | Sebelumnya angka baru muncul terlambat sampai 0,5 s; lama istirahat sendiri sudah tepat |
+| P13 | Sedang | ↩ **Dikembalikan 15 Des. 2026 (firmware 1.4.1):** hitung mundur kembali digambar ulang hanya tiap `LCD_REFRESH_MS` (500 ms), sama seperti versi UTS. Di 1.1.0-1.4.0 angka berganti tepat di batas detik | Perilaku S2 disamakan dengan UTS; angka bisa terlambat tampil sampai 0,5 s, lama istirahat tetap tepat |
 | P14 | Sedang | ✔ `logger.py`: satu folder CSV per sesi, bukan berkas per hari; kode peserta (Bagian 9.3, 9.4) | Sesi mudah dicari dan jelas saat diunggah ke Colab (usulan tim) |
 | P15 | Sedang | ▣ Judul grafik (`plot_grip.py`, `plot_session.py`) memuat peserta, sesi, boot, tanggal, dan jam | Grafik bisa dikenali tanpa membuka CSV |
 | P16 | Sedang | ✔ Nomor sesi disimpan di flash dan tidak pernah kembali ke 1 (Bagian 5.20) | Nomor sesi di RAM mulai lagi dari 1 tiap alat menyala, jadi satu hari bisa punya beberapa "sesi 1" |
