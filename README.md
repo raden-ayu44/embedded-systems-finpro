@@ -7,11 +7,12 @@ Design and documentation for a hand grip strength meter, made for an embedded sy
 - Grip housing (since 18 Nov. 2026, no plates): three PLA parts printed at 100 % infill. Spacer A (14 mm) sits under the fixed end and holds the cable clamp (notch + zip tie); Spacer B (14 mm) sits on the free end, with two ridges for the calibration sling, and takes the palm; Clamp_Pad (3 mm) sits under the C-clamp screw. Spacers are joined to the load cell with M6 × 25 stainless flange bolts, no washers.
 - Budget: maximum Rp300.000.
 
-**Status (21 Nov. 2026):** breadboard prototype working; the mid-term (UTS) stage is finished (firmware, brief and video submitted 27 Oct. 2026). Now in the final-project stage: PCB being printed at the fab, housings, calibration and the planned firmware changes.
-- **Firmware:** steps 0-11 written and tested on the board (state machine, non-blocking HX711 reading, LED rule, fault handling, watchdog, logging with ACK), built with Arduino IDE core 3.3.11. This is the version submitted for the UTS; outdated comments were cleaned up on 12 Nov. 2026 (no code change). The changes planned for the final project (calibration, version number, countdown timing, debug switch, LCD text redesign) are listed in `firmware/alur-program-hgd.md` section 19 and are not coded yet.
-- **Laptop logger:** `laptop/logger.py` works: it writes one CSV folder per session (results, grip traces, faults), tagged with a numeric participant code, answers ACK/NAK, and reconnects after a USB unplug.
-- **Hardware design:** KiCad schematic and PCB v1 approved; Gerber Revision 2 (12 Nov. 2026) sent for fabrication and the board is being printed (21 Nov. 2026); the same ZIP is in `pcb/kicad/gerber/`. Push button from lab stock; female header sockets wait for the board and a lab stock check. Electronics housing modelled in Fusion 360 (STEP and PDF drawings, 16 Nov. 2026). Grip housing for the palm press modelled in Fusion 360 (Spacer A with cable clamp, Spacer B with ridges, Clamp_Pad; STEP checked for sizes and clashes, 20 Nov. 2026). Calibration protocol v2: 0–6 kg with a dumbbell bag hung from Spacer B, plus a bathroom-scale check of the palm press up to 40 kg. Neither housing is printed yet. Bench tests: ESP32 pins, load cell, LCD (I2C 0x27), HX711; unloaded noise σ ≈ 0.7 g.
-- **Not yet done:** printing the grip parts and the electronics housing, assembling the PCB when it arrives, calibration (force values still use the nominal scale, uncalibrated), the final-project firmware changes.
+**Status (15 Dec. 2026): final-project (UAS) stage, frozen.** The prototype runs on the PCB inside the printed housings, calibrated.
+- **Firmware 1.4.1** (`firmware/hgd/hgd/`): the UTS firmware plus the final-project changes: session number kept in flash, version number, calibration scale and zero, 40 kg force limit, four new LCD texts, and a fault during the rest no longer discards the trial. In 1.4.1 the rest countdown is redrawn every 500 ms again, exactly as in the UTS version. 1.4.0 was tested on the board on 4 and 8 Dec. 2026; 1.4.1 is compiled, board test pending. Details: `firmware/alur-program-hgd.md` section 19.
+- **Calibration** (4 Dec. 2026): 6 points 0-6 kg, two series, scale −42 192 counts/kg, R² 0.99999, largest point error 10 g. Check on 8 Dec. 2026: a 5 kg lab weight reads +20 g (+0.4 %). Above 6 kg the line is extrapolated; palm-press check against a bathroom scale up to about 17 kg within 3.5 %.
+- **Hardware:** PCB `hgd-v1` (board 1) soldered on 2 Dec. 2026, rails 3V3 3.29 V and VIN 5.0 V; electronics housing and palm-press parts (Spacer A, Spacer B, Clamp_Pad, PLA) assembled. The short lab-stock push button is pressed through the lid with a pen tip. On 15 Dec. 2026 the cause of the occasional HX711 faults was found (the unsheathed load cell wires inside the housing were pulled and rubbed) and fixed with a cable tie on the cable jacket.
+- **Laptop logger:** `laptop/logger.py` writes one CSV folder per session (results, grip traces, faults), tagged with a numeric participant code, answers ACK/NAK, and reconnects after a USB unplug. Lab sessions on 4, 8 and 15 Dec. 2026 were saved completely (all lines ACK).
+- **Limits of the prototype:** palm press while standing instead of a seated grip, no aluminium plates, 40 kg limit, total current not measured (no USB tester in the lab).
 
 If two documents disagree, the current status is in `catatan-proyek-hgd.md` section 15 and the newest dated entry wins.
 
@@ -19,13 +20,13 @@ Documents are written in Indonesian.
 
 ## Mulai di sini: firmware dan purwarupa
 
-Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmware di repo sama dengan yang dikumpulkan untuk UTS (hanya komentar dirapikan 12 Nov. 2026); rencana perubahan untuk proyek akhir ada di Bagian 19 alur program.
+Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmware di repo adalah versi akhir 1.4.1 (dibekukan 15 Des. 2026); perubahan sejak UTS tercatat di Bagian 19 alur program.
 
 1. `README.md` (berkas ini): gambaran dan status.
 2. [`catatan-proyek-hgd.md`](catatan-proyek-hgd.md): **hanya** gambaran proyek (Bagian 1), tujuan dan spesifikasi target S1-S5 (Bagian 2), fungsi perangkat (Bagian 6), riwayat keputusan (Bagian 14), dan status (Bagian 15). Bagian lain (sumber, anggaran, risiko, audit) tidak diperlukan untuk memahami firmware.
-3. [`firmware/alur-program-hgd.md`](firmware/alur-program-hgd.md) **Bagian 1-13 dan 19**: arsitektur, struktur data, konstanta, fungsi, state machine, HX711, logging, antarmuka, uji, build, memori; Bagian 19 = rencana perubahan firmware untuk proyek akhir. Bagian 15-17 adalah lampiran lama dari catatan proyek; Bagian 6 dan 10 yang berlaku bila berbeda.
+3. [`firmware/alur-program-hgd.md`](firmware/alur-program-hgd.md) **Bagian 1-13 dan 19**: arsitektur, struktur data, konstanta, fungsi, state machine, HX711, logging, antarmuka, uji, build, memori; Bagian 19 = perubahan firmware sejak UTS (1.1.0-1.4.1). Bagian 15-17 adalah lampiran lama dari catatan proyek; Bagian 6 dan 10 yang berlaku bila berbeda.
 4. [`firmware/teks-lcd-hgd.md`](firmware/teks-lcd-hgd.md): semua layar LCD persis seperti dicetak firmware.
-5. Kode firmware di [`firmware/hgd/hgd/`](firmware/hgd/hgd/) (mulai dari `hgd.ino`, lalu `config.h`, `types.h`, `fsm.cpp`). Folder ini juga isi ZIP firmware yang dikumpulkan untuk UTS.
+5. Kode firmware di [`firmware/hgd/hgd/`](firmware/hgd/hgd/) (mulai dari `hgd.ino`, lalu `config.h`, `types.h`, `fsm.cpp`). Folder ini berisi firmware akhir 1.4.1; versi UTS tersimpan di riwayat Git (27 Okt. 2026).
 6. [`laptop/logger.py`](laptop/logger.py): pencatat di laptop (CSV, ACK/NAK).
 7. [`laptop/panduan-menjalankan-hgd.md`](laptop/panduan-menjalankan-hgd.md): cara menjalankan dari nol di laptop mana pun (pasang, flash, logger, uji bench satu sesi, buka CSV, grafik genggaman).
 
