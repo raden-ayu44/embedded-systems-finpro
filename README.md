@@ -7,8 +7,8 @@ Design and documentation for a hand grip strength meter, made for an embedded sy
 - Grip housing (since 18 Nov. 2026, no plates): three PLA parts printed at 100 % infill. Spacer A (14 mm) sits under the fixed end and holds the cable clamp (notch + zip tie); Spacer B (14 mm) sits on the free end, with two ridges for the calibration sling, and takes the palm; Clamp_Pad (3 mm) sits under the C-clamp screw. Spacers are joined to the load cell with M6 × 25 stainless flange bolts, no washers.
 - Budget: maximum Rp300.000.
 
-**Status (15 Dec. 2026): final-project (UAS) stage, frozen.** The prototype runs on the PCB inside the printed housings, calibrated.
-- **Firmware 1.4.1** (`firmware/hgd/hgd/`): the UTS firmware plus the final-project changes: session number kept in flash, version number, calibration scale and zero, 40 kg force limit, four new LCD texts, and a fault during the rest no longer discards the trial. In 1.4.1 the rest countdown is redrawn every 500 ms again, exactly as in the UTS version. 1.4.0 was tested on the board on 4 and 8 Dec. 2026; 1.4.1 is compiled, board test pending. Details: `firmware/alur-program-hgd.md` section 19.
+**Status (16 Dec. 2026): project finished, permanently frozen after the UAS demo on 16 Dec. 2026.** The prototype runs on the PCB inside the printed housings, calibrated.
+- **Firmware 1.4.1** (`firmware/hgd/hgd/`): the UTS firmware plus the final-project changes: session number kept in flash, version number, calibration scale and zero, 40 kg force limit, four new LCD texts, and a fault during the rest no longer discards the trial. In 1.4.1 the rest countdown is redrawn every 500 ms again, exactly as in the UTS version. 1.4.0 was tested on the board on 4 and 8 Dec. 2026; 1.4.1 was tested on the board during the UAS demo on 16 Dec. 2026 (a full session saved, every line acknowledged). Details: `firmware/alur-program-hgd.md` section 19.
 - **Calibration** (4 Dec. 2026): 6 points 0-6 kg, two series, scale −42 192 counts/kg, R² 0.99999, largest point error 10 g. Check on 8 Dec. 2026: a 5 kg lab weight in its bag reads 20 g more, which is the weight of the bag, so the weight itself reads correctly. Above 6 kg the line is extrapolated; palm-press check against a bathroom scale up to about 17 kg within 3.5 %.
 - **Hardware:** PCB `hgd-v1` (board 1) soldered on 2 Dec. 2026, rails 3V3 3.29 V and VIN 5.0 V; electronics housing and palm-press parts (Spacer A, Spacer B, Clamp_Pad, PLA) assembled. The short lab-stock push button is pressed through the lid with a pen tip. On 15 Dec. 2026 the cause of the occasional HX711 faults was found (the unsheathed load cell wires inside the housing were pulled and rubbed) and fixed with a cable tie on the cable jacket.
 - **Laptop logger:** `laptop/logger.py` writes one CSV folder per session (results, grip traces, faults), tagged with a numeric participant code, answers ACK/NAK, and reconnects after a USB unplug. Lab sessions on 4, 8 and 15 Dec. 2026 were saved completely (all lines ACK).
@@ -20,7 +20,7 @@ Documents are written in Indonesian.
 
 ## Mulai di sini: firmware dan purwarupa
 
-Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmware di repo adalah versi akhir 1.4.1 (dibekukan 15 Des. 2026); perubahan sejak UTS tercatat di Bagian 19 alur program.
+Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmware di repo adalah versi akhir 1.4.1 (diuji di papan dan dibekukan 16 Des. 2026); perubahan sejak UTS tercatat di Bagian 19 alur program.
 
 1. `README.md` (berkas ini): gambaran dan status.
 2. [`catatan-proyek-hgd.md`](catatan-proyek-hgd.md): **hanya** gambaran proyek (Bagian 1), tujuan dan spesifikasi target S1-S5 (Bagian 2), fungsi perangkat (Bagian 6), riwayat keputusan (Bagian 14), dan status (Bagian 15). Bagian lain (sumber, anggaran, risiko, audit) tidak diperlukan untuk memahami firmware.
