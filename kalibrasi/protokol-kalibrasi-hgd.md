@@ -1,6 +1,8 @@
-# Protokol Kalibrasi Hand Grip Dynamometer (v4)
+# Protokol Kalibrasi Hand Grip Dynamometer (v5)
 
 **Kelompok 01 · embedded system · kalibrasi 0–6 kg**
+
+> **Status akhir (16 Des. 2026):** protokol ini dijalankan di lab pada 4 Des. 2026 (6 titik 0–6 kg, dua seri naik-turun): faktor skala −42.192 hitungan/kg, R² 0,99999, galat titik terbesar 10 g, cek tekan telapak sampai ±17 kg (selisih ±3 %). Verifikasi 8 Des. 2026: beban lab 5 kg terbaca 20 g lebih (berat tasnya, jadi beban sendiri tepat); 1 + 2 kg dengan tas terbaca +38 g, sedikit di luar ±30 g, kemungkinan karena tas masih berayun. Hasil lengkap di Bagian 8.10 [alur-program-hgd.md](../firmware/alur-program-hgd.md). Meja lab dipilih dan dicek aman 2 Des. 2026. Kalimat "belum" dan "rencana" di bawah sudah diganti hasilnya; kekuatan PLA Spacer A tetap belum diuji (batasan).
 
 | Kegiatan | Durasi | Orang | Keluaran |
 |---|---|---|---|
@@ -53,7 +55,7 @@ Semua gambar diambil dari model Fusion "calibration rig" (hanya untuk gambar, bu
 > - Tepi meja harus padat dan tidak getas (tidak mudah gompal atau retak).
 > - Bagian bawah daun meja harus rata di tempat rahang bawah klem.
 > - Meja tidak boleh goyang; goyangan ikut terbaca.
-> - Meja di lab belum disurvei. Meja yang dipakai masih dicek di lab atau menunggu konfirmasi asisten.
+> - Meja di lab dipilih dan dicek memenuhi syarat di atas pada 2 Des. 2026, lalu dipakai untuk kalibrasi 4 Des. 2026.
 
 Urutan dari atas ke bawah:
 
@@ -124,7 +126,7 @@ Bagian ini menjawab dua pertanyaan secara berurutan: apakah spacer mengubah baca
 | $A_B$ | luas muka atas Spacer B (tempat telapak) | 27 × 34 = 918 mm² | ukuran cetak |
 | $A_A$ | luas dinding kantong Spacer A yang menumpu tepi meja | 6,5 × 34 = 221 mm² | ukuran cetak |
 | $\sigma_{\mathrm{PLA}}$ | kuat tekan PLA cetak | 40 MPa (batas bawah angka umum 40–60 MPa) | belum diuji |
-| $k$ | faktor skala | −42.192 hitungan/kg | hasil kalibrasi 4 Des. 2026; perkiraan sebelum kalibrasi ±53.687, masih dipakai di contoh hitungan dokumen ini |
+| $k$ | faktor skala | −42.192 hitungan/kg | hasil kalibrasi 4 Des. 2026; contoh hitungan di dokumen ini ditulis sebelum kalibrasi dan memakai perkiraan lama ±53.687 |
 | $m_s$ | massa Spacer B dan dua baut | ±0,03 kg | perkiraan, ditimbang setelah cetak |
 
 ### 2. Gaya beban
@@ -217,7 +219,7 @@ Angka 20 kg berasal dari satu anggota tim yang mencoba menekan timbangan badan d
 
 ### Kekurangan yang jujur
 
-- **Rasa di telapak belum diketahui.** Ini satu-satunya kekurangan ide spacer yang tidak bisa dijawab dengan hitungan: kami belum pernah menekan Spacer B, jadi belum tahu rasanya. Saat UTS, menekan load cell telanjang membuat telapak sedikit memar.
+- **Rasa di telapak (sudah dicoba):** tepi Spacer B menekan telapak. Sejak sesi lab Desember 2026 pengguna berdiri dan telapak dialasi kain di atas 10 kg. Saat UTS, menekan load cell telanjang membuat telapak sedikit memar.
 - **Kekuatan PLA masih dianggap titik lemah sampai terbukti sebaliknya.** Pada 20 kg, $n \approx 6$, dan pers. (9) memberi $n \ge 3$ sampai ±43 kg. Namun 20 kg baru hasil coba satu orang, dan kuat tekan 40 MPa adalah angka umum, bukan hasil uji. Risiko baru bisa dinilai setelah kalibrasi selesai dan kekuatan maksimum setiap anggota diukur dengan alat ini (Langkah Terpandu 6). Karena itu batas tekan telapak dibuat 40 kg, sedikit di bawah ±43 kg. Bila nanti ada anggota yang bisa menekan lebih dari 40 kg, batas ini baru dinaikkan setelah Spacer A diperiksa atau dibuat lebih kuat.
 - **Pemeriksaan retak:** saat uji tekan maksimum, periksa Spacer A setelah setiap orang selesai mencoba. Bila ada retak atau PLA memutih di dinding kantong, hentikan uji dan cetak ulang sebelum dipakai lagi. Retak bisa membuat load cell bergeser di bawah klem.
 
@@ -244,7 +246,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 - **Faktor skala hanya berlaku untuk rakitan yang dikalibrasi.** Kalau spacer dilepas sesudah kalibrasi, titik tumpu dan titik tekan berubah, sehingga faktor skala bisa bergeser. Membiarkan spacer terpasang dari kalibrasi sampai UAS justru cara paling aman untuk "tidak mengubah apa-apa". *Cara menguji:* sebelum UAS, gantung satu kombinasi dumbbell dan bandingkan dengan hasil kalibrasi.
 - **Telapak tidak bisa menekan bagian tengah load cell.** Spacer B mengangkat telapak 14 mm, jadi telapak hanya menyentuh Spacer B, bukan lapisan lunak penutup strain gauge yang tidak boleh ditekan. Saat UTS telapak menekan load cell telanjang, sehingga bagian tengah bisa ikut tertekan. *Cara menguji:* amati apakah telapak menyentuh bagian lain selain Spacer B.
 - **Posisi tekan lebih seragam.** Telapak mendarat di bidang menonjol yang sama (27 × 34 mm) di setiap percobaan, jadi posisi tekan lebih mirip antarpercobaan dan antarorang. *Cara menguji:* bandingkan sebaran hasil tiga percobaan dengan data UTS.
-- **Lebih nyaman daripada load cell telanjang.** Ini dugaan paling lemah dan belum diuji (lihat Keselamatan).
+- **Lebih nyaman daripada load cell telanjang.** Terbukti sebagian: sampai ±10 kg tanpa alas; di atas itu telapak perlu dialasi kain (lihat Keselamatan).
 
 **Yang justru bisa merusak bila salah**
 
@@ -270,7 +272,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 3. **Timbang setiap dumbbell sendiri-sendiri** di timbangan dapur (resolusi 1 g), lalu catat massa sebenarnya di **Laporan Kalibrasi Tabel 7**. Label massa biasanya meleset beberapa persen. Massa gabungan (misalnya 2 + 3) adalah jumlah massa masing-masing, jadi tidak perlu ditimbang bersama.
 4. **Timbang wadah beban** (tas + karabiner + sling) dan Spacer B dengan dua bautnya, lalu catat di Tabel 7. Angka ini hanya untuk dokumentasi; beratnya hilang saat dinolkan.
 5. **Ukur klem C**: dalam leher (harus lebih dari 30 mm) dan bukaan maksimal (harus lebih dari tebal daun meja + 38,5 mm, yaitu load cell 21,5 + Spacer A 14 + Clamp_Pad 3). Klem kami: dalam leher 34,5 mm, bukaan 103,2 mm, jadi daun meja paling tebal ±64 mm.
-6. **Pilih meja yang boleh dijepit.** Meja di lab belum disurvei. Tanyakan dulu ke laboran atau asisten meja mana yang boleh dijepit, lalu cek syarat di kotak "Pemilihan meja adalah hal paling penting": tebal daun meja, tepi, bagian bawah, dan goyangan.
+6. **Pilih meja yang boleh dijepit.** (Sudah dilakukan 2 Des. 2026.) Tanyakan dulu meja mana yang boleh dijepit, lalu cek syarat di kotak "Pemilihan meja adalah hal paling penting": tebal daun meja, tepi, bagian bawah, dan goyangan.
 7. **Unggah sketsa `firmware/sketches/uji_hx711`**, bukan firmware utama (alasannya di Langkah Terpandu 3).
 8. **Cetak Bagian 5 Laporan Kalibrasi** (tabel pengukuran) dan bawa ke lab. **Semua angka ditulis di sana**, bukan di modul ini. Modul ini hanya menjelaskan cara mengerjakan dan cara mengisi.
 
@@ -293,7 +295,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 
 > **Keselamatan**
 > - Load cell berkapasitas 80 kg; batas beban berlebih yang dianggap aman di dokumen ini 120 % kapasitas (96 kgf). **Batas tekan telapak 40 kg**, ditentukan oleh Spacer A (PLA), bukan oleh load cell: di atas ±43 kg faktor keamanan PLA turun di bawah 3 (pers. 9). Selalu sambil **duduk, satu tangan**, berhenti di 40 kg, jangan menumpukan berat badan. Posisi tubuh mengubah hasil (coba awal satu anggota: ±15 kg berdiri membungkuk, ±20 kg duduk), jadi semua tekan telapak dilakukan dalam posisi duduk yang sama. Pengecualian: Langkah Terpandu 6 dilakukan sambil berdiri di timbangan badan, paling tinggi 20 kg, karena yang dicek adalah alatnya, bukan kekuatan orangnya.
-> - **Kenyamanan telapak belum diuji.** Saat UTS, menekan load cell telanjang membuat telapak sedikit memar. Tekan Spacer B (PLA) belum pernah dicoba, jadi mulai dengan tekanan ringan dan naikkan bertahap. Berhenti bila terasa sakit; jangan memaksakan angka tinggi.
+> - **Kenyamanan telapak.** Tepi Spacer B menekan telapak: mulai dengan tekanan ringan dan naikkan bertahap, dan alasi telapak dengan kain di atas 10 kg (cara yang dipakai di semua sesi lab). Berhenti bila terasa sakit; jangan memaksakan angka tinggi.
 > - **Panah stiker harus menghadap ke bawah.** Ini arah pasang dari pabrik dan menentukan bagian mana yang melentur. Tanda bacaan tidak ditentukan panah saja: untuk unit dan kabel kami, dengan panah ke bawah dan ujung kabel diklem, tekanan dari atas membuat hitungan HX711 **turun** (dicek 2 Des. 2026). Karena itu faktor skala di firmware bertanda minus. Bila firmware utama membaca tekanan sebagai kg negatif, penjaga nol menolkan ulang terus dan alat tidak pernah memulai percobaan: periksa tanda faktor skala, bukan kabel.
 > - Jangan menekan atau menjepit **bagian tengah load cell**. Strain gauge ada di bawah lapisan lunak di tengah.
 > - Jangan menjepit kabel load cell dengan klem.
@@ -463,7 +465,7 @@ Kalibrasi hanya sampai 6 kg, sedangkan tekan telapak dipakai sampai ±20 kg atau
 3. Hitung R² dan **galat di setiap titik** (selisih titik terhadap garis, dalam kg).
 4. Histeresis: selisih terbesar antara bacaan naik dan turun di massa yang sama.
 5. Drift: selisih R0 dan R-akhir.
-6. Masukkan faktor skala ke `SCALE_COUNTS_PER_KG` di `firmware/hgd/hgd/config.h` (rencana P1), lalu ukur ulang jendela offset di susunan tekan telapak (rencana P2).
+6. Masukkan faktor skala ke `SCALE_COUNTS_PER_KG` di `firmware/hgd/hgd/config.h` (P1, dikerjakan di firmware 1.2.0), lalu ukur ulang jendela offset di susunan tekan telapak (P2: `OFFSET_EXPECTED` −43.700, 4 Des. 2026).
 7. Verifikasi: setelah faktor skala dipasang di firmware, gantung satu kombinasi yang dihitung ulang (misalnya 1 + 2 kg) dan bandingkan angka LCD dengan massa timbang.
 
 Satuan: alat menampilkan kilogram-gaya. Karena acuannya massa yang ditimbang, faktor skala langsung dalam hitungan per kg. Bila perlu dalam newton: F = m × g; tuliskan g yang dipakai (9,81 m/s² standar).
@@ -484,4 +486,4 @@ Satuan: alat menampilkan kilogram-gaya. Karena acuannya massa yang ditimbang, fa
 - Beban kalibrasi bekerja di satu titik (tengah Spacer B); telapak nyata menekan bidang yang lebih lebar dan bisa meleset.
 - Batas tekan telapak ditentukan oleh uji kertas (klem C) dan oleh Spacer A (40 kg, pers. 9), bukan oleh load cell.
 - Kekuatan Spacer A (PLA) belum diuji. Dari pers. (9), faktor keamanan $n \ge 3$ terpenuhi sampai ±43 kg bila kuat tekan PLA 40 MPa; angka 40 MPa adalah angka umum, bukan hasil uji.
-- Kenyamanan menekan Spacer B (PLA) belum diuji. Bila telapak sakit sebelum batas uji kertas, batas praktis tekan telapak ditentukan oleh rasa sakit, bukan oleh alat.
+- Tepi Spacer B menekan telapak; di atas 10 kg telapak perlu dialasi kain. Batas praktis tekan telapak ditentukan oleh rasa sakit, bukan oleh alat.

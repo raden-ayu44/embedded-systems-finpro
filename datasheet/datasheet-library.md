@@ -1,5 +1,7 @@
 # DS Library - rak "Komponen & Datasheet"
 
+> **Status akhir (16 Des. 2026):** rak ini ditutup bersama proyek. Entri yang terisi tetap berlaku; dokumen yang belum diambil saat proyek selesai ditandai **Tidak diambil** dan tidak dibutuhkan untuk alat akhir (nilai pentingnya sudah diukur sendiri, lihat [hasil-multimeter-hgd.md](../pengukuran/hasil-multimeter-hgd.md)). Daftar cek saat barang tiba yang kosong berarti butir itu tidak dicatat.
+
 Rak ini menampung sumber tingkat komponen. Rak teori dan literatur (buku dan paper teoretis) ada di Bagian 11 `catatan-proyek-hgd.md`. Satu komponen = satu entri `DS-xxx`.
 
 **Konvensi sumber untuk setiap entri**
@@ -12,19 +14,19 @@ Rak ini menampung sumber tingkat komponen. Rak teori dan literatur (buku dan pap
 
 **Label hasil pemeriksaan silang (S1 terhadap S2):** Konsisten / Lebih konservatif (S1 lebih ketat dari S2) / Tidak dinyatakan (S1 diam) / Konflik (S1 berbeda dengan S2 atau dokumen komponen lain).
 
-## Indeks entri (daftar datasheet yang harus diambil, urut prioritas)
+## Indeks entri (urut prioritas)
 
-Status: **Terisi** = entri sudah ada di file ini; **Punya** = dokumennya sudah ada, entri belum ditulis; **Ambil** = dokumen belum ada; **Opsional** = hanya bila disitasi atau dipakai.
+Status: **Terisi** = entri ada di file ini; **Punya, entri tidak ditulis** = dokumennya ada tetapi entri tidak dibuat; **Tidak diambil** = dokumen tidak dicari sampai proyek selesai; **Opsional** = hanya bila disitasi atau dipakai.
 
 ### Prioritas 1: membawa keputusan desain atau noise
 
 | No | Kode | Dokumen | Yang diambil / catatan | Status |
 |---|---|---|---|---|
-| 1 | DS-HX1 | Datasheet chip HX711 (Avia) | Sudah ada. Ambil juga **skema modul HX711 yang benar-benar dibeli**: papan klon yang menentukan catu, filter, dan pengaturan rate yang sebenarnya didapat. | Terisi; skema papan: Ambil |
-| 2 | DS-LC1 | Datasheet Eagle Weigh CZL 601 | Sudah ada halaman Eagle Weigh dan PDF GJ Impex (lihat entri). Ambil gambar resmi pabrikan dengan **kedalaman lubang dan posisi keluar kabel** bila diterbitkan. | Terisi; gambar resmi: Ambil |
+| 1 | DS-HX1 | Datasheet chip HX711 (Avia) | Sudah ada. Ambil juga **skema modul HX711 yang benar-benar dibeli**: papan klon yang menentukan catu, filter, dan pengaturan rate yang sebenarnya didapat. | Terisi; skema papan: tidak diambil |
+| 2 | DS-LC1 | Datasheet Eagle Weigh CZL 601 | Sudah ada halaman Eagle Weigh dan PDF GJ Impex (lihat entri). Ambil gambar resmi pabrikan dengan **kedalaman lubang dan posisi keluar kabel** bila diterbitkan. | Terisi; gambar resmi: tidak diambil |
 | 3 | DS-ESP1 | Datasheet modul ESP32-WROOM-32D (Espressif) | Modul yang dipilih tim: ESP32-WROOM-32D. | Terisi |
 | 4 | DS-ESP2 | Papan ESP32 DevKit V1 | Papan yang dipilih tim. Posisi pin, fungsi pin, regulator, dan chip USB sudah ada (dari S3); skema V1 yang dirujuk halaman S3 bisa diambil bila perlu. | Terisi; papan sudah ada. Terverifikasi sebagian (enam pin proyek, 3V3 dan VIN); sisa: cetakan modul, penanda regulator, chip USB |
-| 5 | DS-REG1 | Datasheet regulator tegangan pada papan itu | Sering AMS1117-3.3 atau setara. Penting untuk noise catu dan batas arus. | Ambil |
+| 5 | DS-REG1 | Datasheet regulator tegangan pada papan itu | Sering AMS1117-3.3 atau setara. Penting untuk noise catu dan batas arus. | Tidak diambil |
 
 ### Prioritas 2: elektronik lain di BOM
 
@@ -32,38 +34,38 @@ Status: **Terisi** = entri sudah ada di file ini; **Punya** = dokumennya sudah a
 |---|---|---|---|---|
 | 6 | DS-LCD1 | Datasheet modul LCD HS1602A (pengontrol SPLC780, kompatibel HD44780) | Modul pada foto vendor. | Terisi, menunggu verifikasi saat barang tiba |
 | 7 | DS-I2C1 | Datasheet chip backpack I2C (PCF8574/PCF8574A) | Untuk alamat dan catu. Panduan Adafruit yang tersedia adalah backpack **MCP23008**, bukan PCF8574 (lihat entri). | Terisi, menunggu verifikasi chip pada backpack |
-| 8 | DS-LED1 | Datasheet LED 5 mm | Tegangan dan arus maju LED yang benar-benar dibeli. | Ambil |
-| 9 | DS-BTN1 | Datasheet tombol tactile | Arus kontak, waktu bounce, dimensi. | Ambil |
+| 8 | DS-LED1 | Datasheet LED 5 mm | Tegangan dan arus maju LED yang benar-benar dibeli. | Tidak diambil |
+| 9 | DS-BTN1 | Datasheet tombol tactile | Arus kontak, waktu bounce, dimensi. | Tidak diambil |
 | 10 | DS-RES1 | Datasheet resistor pembatas LED | Toleransi dan daya; hanya jika ingin disitasi. | Opsional |
 | 11 | DS-CAP1 | Kapasitor decoupling untuk catu HX711 | Tipe dan tegangan kerja; hanya jika ditambahkan. | Opsional |
 | 12 | DS-CON1 | Pin header/konektor untuk PCB | Hanya jika dimensi housing bergantung padanya. | Opsional |
-| 12a | DS-LLS1 | Modul level shifter dua arah 4 kanal (BSS138) | Ditambahkan 15 Okt. 2026 untuk SDA/SCL LCD 5 V. Datasheet MOSFET BSS138 dan gambar dimensi modul yang dibeli. | Terisi sebagian; datasheet BSS138: Ambil |
+| 12a | DS-LLS1 | Modul level shifter dua arah 4 kanal (BSS138) | Ditambahkan 15 Okt. 2026 untuk SDA/SCL LCD 5 V. Datasheet MOSFET BSS138 dan gambar dimensi modul yang dibeli. | Terisi sebagian; datasheet BSS138: tidak diambil |
 
 ### Prioritas 3: bahan dan mekanik
 
 | No | Kode | Dokumen | Yang diambil / catatan | Status |
 |---|---|---|---|---|
 | 13 | DS-MAT1 | Datasheet pelat aluminium dari pemasok | Paduan dan temper, modulus E, kuat luluh. Perhitungan defleksi dan tegangan kita memakai E = 70 GPa. | Tidak perlu: pelat tidak dipakai sejak 18 Nov. 2026 |
-| 14 | DS-MAT2 | Technical data sheet filamen PLA | Modulus, suhu transisi gelas, catatan creep. | Ambil |
-| 15 | DS-MAT3 | Standar baut M6 | ISO 898-1 (kelas kekuatan) + standar dimensi ISO/DIN untuk tipe baut yang dipakai. | Ambil |
+| 14 | DS-MAT2 | Technical data sheet filamen PLA | Modulus, suhu transisi gelas, catatan creep. | Tidak diambil |
+| 15 | DS-MAT3 | Standar baut M6 | ISO 898-1 (kelas kekuatan) + standar dimensi ISO/DIN untuk tipe baut yang dipakai. | Tidak diambil |
 | 16 | DS-MAT4 | Bahan alas karet/spacer | Hanya jika rig kalibrasi menyitasinya. | Opsional |
 
 ### Prioritas 4: instrumen dan standar
 
 | No | Kode | Dokumen | Yang diambil / catatan | Status |
 |---|---|---|---|---|
-| 17 | DS-STD1 | OIML R60 | - | Punya, entri belum ditulis |
-| 18 | DS-STD2 | VPG 11864 (dokumen teknis) | - | Punya, entri belum ditulis |
+| 17 | DS-STD1 | OIML R60 | - | Punya, entri tidak ditulis |
+| 18 | DS-STD2 | VPG 11864 (dokumen teknis) | - | Punya, entri tidak ditulis |
 | 19 | DS-INS1 | Spesifikasi multimeter DT9205A | Akurasi dan resolusi; dipakai saat memeriksa resistansi jembatan 350/400 ohm, tegangan catu, dan arus total. | Terisi |
-| 20 | DS-INS2 | Spesifikasi jangka sorong | Resolusi dan akurasi; dipakai untuk dimensi load cell. | Ambil |
-| 21 | DS-INS3 | Spesifikasi timbangan badan | Resolusi dan akurasi; instrumen massa acuan. **Paling berpengaruh pada ketidakpastian kalibrasi.** | Ambil |
+| 20 | DS-INS2 | Spesifikasi jangka sorong | Resolusi dan akurasi; dipakai untuk dimensi load cell. | Tidak diambil |
+| 21 | DS-INS3 | Spesifikasi timbangan badan | Resolusi dan akurasi; instrumen massa acuan. **Paling berpengaruh pada ketidakpastian kalibrasi.** | Tidak diambil |
 | 22 | DS-INS4 | Toleransi label dumbbell | Bila pabrik menyebutnya. Opsional karena kita menimbangnya sendiri. | Opsional |
 
 ### Prioritas 5: manufaktur
 
 | No | Kode | Dokumen | Yang diambil / catatan | Status |
 |---|---|---|---|---|
-| 23 | DS-MFG1 | Kemampuan pabrik PCB dan persyaratan Gerber | Lebar jalur minimum, ukuran lubang, format berkas. Di sinilah konflik tenggat di catatan proyek muncul. | Ambil |
+| 23 | DS-MFG1 | Kemampuan pabrik PCB dan persyaratan Gerber | Lebar jalur minimum, ukuran lubang, format berkas. Di sinilah konflik tenggat di catatan proyek muncul. | Tidak diambil |
 | 24 | DS-MFG2 | Pengaturan printer 3D dan slicer di lab | Hanya jika parameter cetak disitasi. | Opsional |
 
 **Tidak diperlukan:** datasheet CZL 882 dan sel generik 180 kg, karena keduanya sudah diganti. Simpan CZL 882 hanya jika laporan menjelaskan alasan penolakannya.
@@ -167,7 +169,7 @@ Ini hitungan dari noise Avia, **bukan** pengukuran; E+ yang sebenarnya pada catu
 | 6 | Status pad rate (10 SPS bawaan?) | Sekitar 11,8 sampel/s terukur (706 sampel dalam 60 s): mode 10 SPS (15 Okt. 2026) |
 | 7 | Tegangan logika pada DT saat bekerja | |
 | 8 | Polaritas pembacaan dengan kabel sesuai datasheet CZL 601 | |
-| 9 | Uji noise 1000 sampel, 10 dan 80 SPS | 10 SPS saja, 706 sampel (E1, 15 Okt. 2026): σ 38,2 counts = 0,0007 kg, peak-to-peak 206 counts. 80 SPS belum |
+| 9 | Uji noise 1000 sampel, 10 dan 80 SPS | 10 SPS saja, 706 sampel (E1, 15 Okt. 2026): σ 38,2 counts = 0,0007 kg, peak-to-peak 206 counts. 80 SPS tidak diuji (firmware memakai 10 SPS) |
 
 ### Daftar pustaka DS-HX1 (IEEE)
 
@@ -236,7 +238,7 @@ Nomor [1]-[3] mengikuti urutan kemunculan di tabel Identitas. Seperti kode lokal
 5. **Error gabungan +-0,03 %RO sekitar +-24 g**; ini batas bawah ketidakpastian kita (pemasangan dan kalibrasi menambah).
 6. **Warna kabel:** pengukuran resistansi 10 Okt. 2026 menunjukkan eksitasi = hitam dan putih, sinyal = merah dan hijau (bukan seperti datasheet). Jangan menyambung berdasarkan warna datasheet. Polaritas dicek lewat tanda pembacaan di uji pertama; bila terbalik, tukar dua kabel sinyal.
 7. **Kabel kelima:** hubungkan perisai di sisi elektronik saja, setelah uji kontinuitas.
-8. **Arah pembebanan** (ujung tetap/bebas) belum diketahui; tentukan sebelum cetak final.
+8. **Arah pembebanan:** ditetapkan 2 Des. 2026: ujung kabel dijepit (ujung tetap), panah stiker di ujung bebas menghadap ke bawah, tekanan dari atas membuat hitungan turun (skala negatif; Bagian 7 alur program).
 
 ### Daftar cek saat load cell tiba
 
@@ -403,7 +405,7 @@ Belum diukur: 3V3 dan 5 V dengan beban (HX711, LCD, LED), arus total.
 | Fungsi pin GPIO (ADC, touch, DAC, strapping) | Sesuai tabel pin S3 | Sesuai Tabel 3 modul dan Tabel header V4 | **Konsisten** | Fungsi berasal dari chip yang sama |
 | Catu | Pin VIN dan 3V3 tersedia; aturan satu sumber tidak dinyatakan | Tiga cara, tidak boleh dua sekaligus: Micro-USB, 5V, 3V3 | Tidak dinyatakan untuk V1 | Perlakukan sama: **satu sumber saja** |
 | Catatan C15 (boot ke mode download, mengganggu clock GPIO0) | - | Khusus V4 awal | Tidak berlaku/tidak diketahui untuk V1 | Jika papan masuk mode download sendiri, periksa C15 |
-| USB-UART | CP2102 pada desain asli; klon sering memakai CH340 (S3) | Satu chip USB-UART (3 Mbps) | Beda papan; chip pada papan kita belum diketahui | Cek penanda chip (driver komputer) |
+| USB-UART | CP2102 pada desain asli; klon sering memakai CH340 (S3) | Satu chip USB-UART (3 Mbps) | Beda papan; papan kita memakai CP210x (Windows: "Silicon Labs CP210x USB to UART Bridge") | Selesai |
 | Regulator | AMS1117-3.3 (S3). Teks "About" di halaman S3 menyebut "high-efficiency LDO", yang tidak cocok dengan AMS1117 | Tidak dibahas pada bab yang kita pakai | **Konflik di dalam S3** | Penting untuk noise catu dan batas arus; selesaikan lewat DS-REG1 dan penanda pada papan |
 | Rangkaian auto-reset | Tidak dinyatakan | Tombol EN dan BOOT dijelaskan | Tidak dinyatakan untuk V1 | - |
 
@@ -436,7 +438,7 @@ Semua enam GPIO proyek dikeluarkan di header V1.
 |---|---|---|
 | 1 | Foto papan: label pin, tombol EN/BOOT, jenis soket USB | |
 | 2 | Cetakan modul (WROOM-32D?) | |
-| 3 | Penanda regulator (AMS1117-3.3?) dan chip USB-UART (CP2102 atau CH340?) | |
+| 3 | Penanda regulator (AMS1117-3.3?) dan chip USB-UART (CP2102 atau CH340?) | Chip USB: CP210x (nama driver di Windows). Penanda regulator tidak dicatat |
 | 4 | Tegangan pin 3V3 dan VIN dengan USB tersambung | **3,30 V dan 5,03 V**, 10 Okt. 2026 (DT9205A, tanpa beban) |
 | 5 | Posisi 18, 19, 21, 22, 25, 27 cocok dengan tabel pin S3 | Enam pin lulus loopback 8 Okt. 2026; kecocokan letak dengan label di papan belum dicatat |
 | 6 | Jumlah pin header (30?) | **15 per baris, 30 total** (diukur sendiri, 10 Okt. 2026) |
@@ -562,11 +564,11 @@ Nomor melanjutkan DS-LC1 ([4]-[6]).
 
 | Item | Isi |
 |---|---|
-| Komponen | Backpack I2C untuk LCD 1602 pada listing vendor; chip yang tertera pada backpack **belum diperiksa**. Dugaan: PCF8574 atau PCF8574A (alamat 0x27 atau 0x3F pada catatan kita). |
+| Komponen | Backpack I2C untuk LCD 1602 pada listing vendor; chip pada backpack: PCF8574T, alamat 0x27 terbaca (uji U4, 15 Okt. 2026; Bagian 1 desain PCB). |
 | S1 | Listing vendor CNC Store Bandung [11]: varian "+ I2C" (DSP-0014 dan DSP-0052). Spesifikasi listing hanya menyebut "Interface: I2C"; tidak ada chip, alamat, atau level logika. **ISI** penandaan chip dan jumper alamat dari foto atau saat barang tiba. |
 | S2 | NXP Semiconductors, *PCF8574; PCF8574A: Remote 8-bit I/O expander for I2C-bus with interrupt*, Rev. 5, 27 Mei 2013 [13]. Datasheet chip (resmi). |
 | S3 | lady ada (Adafruit), *I2C/SPI LCD Backpack* [14], diperbarui 18 Sep. 2026. **Bukan backpack yang sama:** memakai MCP23008 (I2C) dan 74HC595 (SPI), alamat bawaan 0x20, rangkaian boost 3-5 V dan pergeseran level di SDA/SCL. Dipakai hanya sebagai contoh desain dan untuk pernyataan umum. |
-| Catatan | Backpack murah biasanya memakai PCF8574 dengan resistor pull-up langsung ke VCC. Itu **belum terbukti** untuk barang kita; periksa. |
+| Catatan | Backpack murah biasanya memakai PCF8574 dengan resistor pull-up langsung ke VCC. Pull-up pada backpack kita diukur 17 Okt. 2026 (Bagian 5 [hasil-multimeter-hgd.md](../pengukuran/hasil-multimeter-hgd.md)). |
 
 ### Tabel A: PCF8574 (sumber: S2 [13])
 
@@ -594,7 +596,7 @@ Nomor melanjutkan DS-LC1 ([4]-[6]).
 
 | No | Pemeriksaan | Hasil |
 |---|---|---|
-| 1 | Penandaan chip (PCF8574T? PCF8574AT? atau lainnya) | |
+| 1 | Penandaan chip (PCF8574T? PCF8574AT? atau lainnya) | PCF8574T (alamat 0x27) |
 | 2 | Jumper A0-A2 dan alamat hasil pindai I2C | 0x27 (U4, 15 Okt. 2026) |
 | 3 | Nilai dan tujuan resistor pull-up SDA/SCL (ke VCC?) | **4,67 kΩ** SDA ke VCC (multimeter Ω, catu mati, backpack lepas; 17 Okt. 2026): pull-up 4,7 kΩ ke VCC |
 | 4 | Tegangan SDA dan SCL saat diam, dengan backpack dicatu 5 V | **4,93 V** (U5): pull-up ke VCC. Melebihi batas GPIO ESP32 → level shifter (DS-LLS1) |
@@ -736,7 +738,7 @@ Dengan ketidakpastian 5 Ω, selisih 350 Ω dan 400 Ω jelas terbedakan. Untuk ar
 7. Cabut kabel ukur dari rangkaian sebelum memutar saklar rentang atau fungsi. Periksa isolasi kabel ukur dan kontinuitasnya sebelum dipakai.
 8. Soket kapasitansi: kapasitor harus sudah dikosongkan, dan adaptor dilepas sebelum ganti fungsi (peringatan buku).
 
-### Langkah pengukuran DS-ESP1 dan DS-LC1 (usulan, belum dijalankan)
+### Langkah pengukuran DS-ESP1 dan DS-LC1 (usulan awal)
 
 | No | Pengukuran | Langkah singkat | Dicatat |
 |---|---|---|---|
@@ -747,7 +749,7 @@ Dengan ketidakpastian 5 Ω, selisih 350 Ω dan 400 Ω jelas terbedakan. Untuk ar
 | 5 | Resistansi jembatan load cell | Load cell terlepas dari modul; ukur antar kabel (E+ ke E-, A+ ke A-) pada rentang 2 kΩ; catat warna kabel | Ω per pasangan |
 | 6 | Kontinuitas perisai (kawat kelima) | Mode kontinuitas antara perisai dan tiap kabel sinyal, dan dengan badan load cell | Bunyi atau tidak |
 
-Hasil pengukuran ditulis di tabel "Daftar cek saat modul tiba" masing-masing entri (DS-ESP1 no. 2 dan 2a, DS-LC1 untuk resistansi jembatan). Hasil di entri itu masih kosong sampai pengukuran dilakukan.
+Hasil pengukuran ditulis di tabel "Daftar cek saat modul tiba" masing-masing entri (DS-ESP1 no. 2 dan 2a, DS-LC1 untuk resistansi jembatan). Yang dijalankan: tegangan rail dan resistansi jembatan (hasilnya di [hasil-multimeter-hgd.md](../pengukuran/hasil-multimeter-hgd.md)); arus total (no. 4) dan kontinuitas perisai (no. 6) tidak dijalankan.
 
 ### Daftar pustaka DS-INS1 (IEEE)
 

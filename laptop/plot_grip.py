@@ -29,7 +29,8 @@ Cara pakai di Google Colab (pandas dan matplotlib sudah ada):
 Judul memuat identitas sesi: kode peserta, nomor sesi, boot, tanggal, dan jam.
 logger.py menulis satu berkas per sesi, jadi boot/sesi hanya perlu untuk CSV lama (satu berkas per
 hari). Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas.
-Nilai kg memakai skala firmware; sebelum kalibrasi itu skala nominal.
+Nilai kg memakai skala firmware: sejak firmware 1.2.0 skala hasil kalibrasi 4 Des. 2026
+(-42192 counts/kg); CSV dari firmware yang lebih lama memakai skala nominal.
 """
 
 import argparse
@@ -254,7 +255,7 @@ def plot_trial(df, boot, sesi, p, mk, out):
     dt = t.diff().median()
     ax.set_title(f"Percobaan {p} · {session_title(df, boot, sesi)}", loc="left", fontsize=13, color=INK, pad=24)
     ax.text(0, 1.02, f"{len(g)} sampel, selang median {dt * 1000:.0f} ms "
-            f"({comma(round(1 / dt, 1))} sampel/s). Skala nominal, belum terkalibrasi. "
+            f"({comma(round(1 / dt, 1))} sampel/s). Skala hasil kalibrasi 4 Des. 2026 (firmware ≥ 1.2.0). "
             "Kg di CSV dibulatkan 0,01, jadi jendela tepat di batas 0,50 kg bisa berbeda dari LED nyata.",
             transform=ax.transAxes, fontsize=9.5, color=INK_2)
 

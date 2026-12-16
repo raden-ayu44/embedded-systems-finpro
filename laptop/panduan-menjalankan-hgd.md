@@ -3,17 +3,17 @@ title: Panduan Menjalankan Purwarupa - Hand Grip Dynamometer
 
 ---
 
-# Panduan Menjalankan Purwarupa - Hand Grip Dynamometer (v3)
+# Panduan Menjalankan Purwarupa - Hand Grip Dynamometer (v4)
 **Proyek akhir - embedded system**
 
-Dari nol sampai satu sesi tercatat di CSV, di laptop Windows mana pun: pasang perangkat lunak, flash firmware, jalankan `logger.py`, uji bench satu sesi, dan buka hasilnya. Ditulis dari uji bench resmi v1 (pra-kalibrasi) 24 Okt. 2026 dan masalah yang ditemui saat menyiapkannya. Isi teknis firmware dan logger ada di [alur-program-hgd.md](../firmware/alur-program-hgd.md); di sini hanya cara menjalankannya.
+Dari nol sampai satu sesi tercatat di CSV, di laptop Windows mana pun: pasang perangkat lunak, flash firmware, jalankan `logger.py`, uji bench satu sesi, dan buka hasilnya. Ditulis dari uji bench resmi v1 (pra-kalibrasi) 24 Okt. 2026 dan masalah yang ditemui saat menyiapkannya; diperbarui untuk firmware akhir 1.4.1 (dipakai di demo UAS 16 Des. 2026). Isi teknis firmware dan logger ada di [alur-program-hgd.md](../firmware/alur-program-hgd.md); di sini hanya cara menjalankannya.
 
 ## 1. Yang dibutuhkan
 
 | Perangkat lunak | Versi | Catatan |
 |---|---|---|
 | Arduino IDE | 2.x | untuk build dan flash firmware |
-| Paket papan **esp32** (Espressif Systems) | **3.3.11** | build akhir UTS diuji dengan versi ini. **Jangan klik Update** walau versi lebih baru ditawarkan |
+| Paket papan **esp32** (Espressif Systems) | **3.3.11** | build UTS dan build akhir 1.4.1 diuji dengan versi ini (baris boot: `core 3.3.11`). **Jangan klik Update** walau versi lebih baru ditawarkan |
 | Library **LiquidCrystal_I2C** | **1.1.4** | lewat Library Manager |
 | Python 3 + **pyserial** | pyserial **3.5** | untuk `logger.py` (diuji dengan Python 3.11) |
 | VS Code (opsional) | | hanya terminalnya yang dipakai; lihat Bagian 3 |
@@ -50,7 +50,7 @@ Bila tercetak `3.5`, Python ini bisa langsung dipakai untuk `logger.py` (Bagian 
 
 ## 4. Flash firmware (Arduino IDE)
 
-Perlu hanya bila papan belum berisi firmware UTS, atau setelah kode berubah.
+Perlu hanya bila papan belum berisi firmware akhir (baris boot `HGD firmware v1.4.1`), atau setelah kode berubah.
 
 1. Tutup `logger.py` (**Ctrl + C**) dan Serial Monitor apa pun: hanya satu program yang bisa memegang port.
 2. **File → Open…** → `firmware/hgd/hgd/hgd.ino` di folder repo. Tab `button.cpp`, `config.h`, `fsm.cpp`, ... muncul: semuanya satu program. Bila IDE menawarkan memindahkan berkas ke folder "hgd", pilih **Cancel**: berkas yang dibuka salah.
@@ -63,7 +63,7 @@ Perlu hanya bila papan belum berisi firmware UTS, atau setelah kode berubah.
 
 Peringatan `library LiquidCrystal_I2C claims to run on avr architecture(s)` normal dan tidak berpengaruh.
 
-**Pengaturan Tools yang dipakai untuk build UTS** (nilai bawaan papan, tidak perlu diubah; tercatat di `build.options.json` build 24 Okt. 2026): Core Debug Level **None**, Flash Frequency **80 MHz**, Upload Speed **921600**, Erase All Flash Before Upload **Disabled**. Menu "Events Run On" tidak ada untuk papan ini. Ukuran: 313 739 byte flash (23 %), 25 404 byte RAM (7 %); build `arduino-cli` dari salinan folder bersih 313 675 byte dengan pengaturan sama (selisih 64 byte kemungkinan dari path berkas yang ikut dikompilasi; perilaku sama).
+**Pengaturan Tools yang dipakai sejak build UTS** (nilai bawaan papan, tidak perlu diubah; tercatat di `build.options.json` build 24 Okt. 2026): Core Debug Level **None**, Flash Frequency **80 MHz**, Upload Speed **921600**, Erase All Flash Before Upload **Disabled**. Menu "Events Run On" tidak ada untuk papan ini. Ukuran: 313 739 byte flash (23 %), 25 404 byte RAM (7 %); build `arduino-cli` dari salinan folder bersih 313 675 byte dengan pengaturan sama (selisih 64 byte kemungkinan dari path berkas yang ikut dikompilasi; perilaku sama).
 
 ## 5. Mencari port COM
 
@@ -90,7 +90,7 @@ Tekan **↑** di terminal untuk memanggil perintah yang sama lagi.
 - **Kode peserta** ditanyakan lebih dulu: ketik angka (mis. `01`), lalu Enter. Enter saja = kosong (uji bench). Pakai kode, **jangan nama**; daftar kode dan nama disimpan tim sendiri. Tanpa ditanya: tambahkan `--peserta 01`.
 - Harus muncul `[logger] port COM3 terbuka (115200 baud), CSV di ...`.
 - **Beberapa baris `[INFO] loop terlama ...` sekaligus di awal itu normal**: isi buffer chip USB selama logger tertutup. Setelah habis, satu baris tiap 5 s.
-- Tekan **p** (tanpa Enter): harus muncul `[CMD] p: v1.1.0 boot=XXXX ... kg=+0.00x state=READY`. Itu bukti tombol diteruskan dan papan menjawab.
+- Tekan **p** (tanpa Enter): harus muncul `[CMD] p: v1.4.1 boot=XXXX ... kg=+0.00x state=READY`. Itu bukti tombol diteruskan dan papan menjawab.
 - Membuka atau menutup `logger.py` **tidak me-reset** papan. Bila kabel USB tercabut, `logger.py` menunggu dan tersambung lagi sendiri.
 - **Ganti peserta:** setelah sesi tersimpan, tekan **n**, ketik kode, Enter. Bila sesi sudah punya data, kode baru berlaku mulai sesi berikutnya.
 - Tiap sesi baru diberi garis `========== SESI 12 | peserta 01 ==========`. Nomor sesi naik terus, juga setelah alat dimatikan.
@@ -102,7 +102,7 @@ Tekan **↑** di terminal untuk memanggil perintah yang sama lagi.
 2. **Percobaan 1:** tekan tombol, lalu tekan load cell **kuat dan stabil** sampai LED D1 menyala dan LCD `Lepas ok`, lalu lepas. Hitung mundur istirahat 60 s berjalan; di `NEXT > lanjut` tekan tombol.
 3. **Percobaan 2:** sama.
 4. **Percobaan 3:** sama; setelah dilepas **tanpa** istirahat, langsung `NEXT > ringkasan`; tekan tombol.
-5. **Ringkasan:** `Mx … Av …` lalu `Data tersimpan` / `Tekan: RESTART`. Tekan tombol sekali: sesi baru.
+5. **Ringkasan:** `Mx … Av …` dengan `Menyimpan...`, lalu bergantian `Tersimpan S..` / `Tekan: RESTART`. Tekan tombol sekali: sesi baru.
 6. **Ctrl + C**, cek baris terakhir (Bagian 6).
 
 Yang wajar terjadi:
@@ -111,7 +111,7 @@ Yang wajar terjadi:
 
 Hasil uji bench resmi v2 (wiring akhir: C3 dan C4 di +5V sesuai skema, pra-kalibrasi, 25 Okt. 2026): 3 percobaan 3,62 / 3,25 / 3,06 kg (semua dilepas), puncak 3,62, rerata 3,31 kg, tanpa galat dalam sesi, semua baris hasil dan ringkasan tercatat, rekaman genggaman lengkap (141 / 120 / 119 baris sama dengan `n` penanda).
 
-Hasil uji bench resmi v1 (pra-kalibrasi, 24 Okt. 2026, sebelum C3/C4 dipindah ke +5V): 3 percobaan 2,89 / 1,76 / 2,75 kg, puncak 2,89, rerata 2,47 kg, semua baris ringkasan ber-ACK, `rekaman hilang: 0`. Nilai gaya memakai skala nominal 53 687 counts/kg (belum terkalibrasi).
+Hasil uji bench resmi v1 (pra-kalibrasi, 24 Okt. 2026, sebelum C3/C4 dipindah ke +5V): 3 percobaan 2,89 / 1,76 / 2,75 kg, puncak 2,89, rerata 2,47 kg, semua baris ringkasan ber-ACK, `rekaman hilang: 0`. Nilai gaya kedua uji bench memakai skala nominal 53 687 counts/kg (sebelum kalibrasi); sejak firmware 1.2.0 skala hasil kalibrasi −42 192 counts/kg.
 
 ## 8. Membuka CSV
 

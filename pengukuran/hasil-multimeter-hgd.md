@@ -3,10 +3,10 @@ title: Hasil Pengukuran Multimeter - Hand Grip Dynamometer
 
 ---
 
-# Hasil Pengukuran Multimeter - Hand Grip Dynamometer (v1)
+# Hasil Pengukuran Multimeter - Hand Grip Dynamometer (v2)
 **Proyek akhir - embedded system**
 
-Semua pembacaan multimeter proyek di satu tempat, urut tanggal: tegangan, resistansi, arus, kontinuitas, dan kapasitansi, dari komponen yang baru tiba (10 Okt. 2026) sampai purwarupa breadboard lengkap (25 Okt. 2026). Tiap bagian menyebut kondisi, rentang alat, hasil, batas yang dipakai, dan dokumen asalnya; cara mengukur per jenis pembacaan ada di Bagian 1.1-1.7. Dokumen asal tetap memuat pembacaannya; berkas ini rangkumannya.
+Semua pembacaan multimeter proyek di satu tempat, urut tanggal: tegangan, resistansi, arus, kontinuitas, dan kapasitansi, dari komponen yang baru tiba (10 Okt. 2026) sampai purwarupa breadboard lengkap (25 Okt. 2026) dan PCB `hgd-v1` (30 Nov. dan 2 Des. 2026, Bagian 11). Tiap bagian menyebut kondisi, rentang alat, hasil, batas yang dipakai, dan dokumen asalnya; cara mengukur per jenis pembacaan ada di Bagian 1.1-1.7. Dokumen asal tetap memuat pembacaannya; berkas ini rangkumannya.
 
 ## 1. Alat
 
@@ -79,6 +79,8 @@ Multimeter dipasang **seri** menggantikan satu kabel catu, jack **mA**, rentang 
 |---|---|---|---|---|
 | 3V3 | 3,30 V | 3,26 V (LV1/LV2) | 3,25 V (C1, C2, GPIO25) | 3,17 V (VCC HX711, LV1/LV2) |
 | 5 V (VIN) | 5,03 V | 4,98 V (HV1/HV2) | 4,95 V (C3, C4) | 4,91-4,94 V (HV1/HV2, VCC backpack) |
+
+PCB `hgd-v1` papan nomor 1, dirakit lengkap (2 Des. 2026): 3V3 3,29 V, VIN 5,0 V (Bagian 11).
 
 Tegangan turun sedikit seiring beban bertambah, tetap di dalam rentang regulator 3,3 V dan USB 5 V ± 5 %.
 
@@ -238,12 +240,27 @@ Pembacaan kapasitor pertama memakai rentang yang salah (20 nF untuk keramik, 200
 - Sinyal jembatan hanya ≈ 0,075 mV per kg (2,0 mV/V × 2,98 V / 80 kg). Multimeter melihat langkah 0,1 mV; satu count HX711 (gain 128, 24 bit) ≈ 1,4 nV, sekitar 70 000 kali lebih halus. Multimeter cukup untuk membuktikan jembatan bekerja dan arahnya benar, **tidak cukup untuk kalibrasi**.
 - Nilai kg memakai skala nominal 53 687 counts/kg (belum terkalibrasi).
 
-## 11. Belum diukur
+## 11. 30 Nov. dan 2 Des. 2026: PCB `hgd-v1`
 
-- Arus papan DevKit sendiri (ESP32, CP2102, regulator): hanya estimasi (Bagian 5.1 desain PCB); butuh pemutusan jalur 5 V USB.
+**Tanpa daya (30 Nov. 2026), mode continuity, dari sisi bawah papan:**
 
-## 12. Riwayat versi
+| Cek | Papan | Hasil |
+|---|---|---|
+| Pendek sebelum solder: 3V3-GND, VIN-GND, 3V3-VIN, SDA LV-HV, SCL LV-HV | 1, 2, 3 | Semua tidak bunyi (OK) |
+| Sambungan 31 jalur (3V3, 5 V, GND, DT, SCK, SDA/SCL kedua sisi, tombol, LED, LED daya) | 1 | Semua bunyi (OK) |
+| Pendek ulang setelah solder, sebelum DevKit dan USB | 1 | Semua tidak bunyi (OK); DevKit boleh dicolok |
+
+Cek SDA/SCL sisi LV ke sisi HV memastikan 5 V tidak bisa sampai ke GPIO21/22.
+
+**Berdaya (2 Des. 2026), papan nomor 1 dirakit lengkap:** 3V3 3,29 V, VIN 5,0 V; LCD dan HX711 bekerja.
+
+## 12. Tidak diukur (batasan)
+
+- Arus total alat dan arus papan DevKit sendiri (ESP32, CP2102, regulator): hanya estimasi (Bagian 5.1 desain PCB); butuh USB tester (tidak tersedia di lab) atau pemutusan jalur 5 V USB.
+
+## 13. Riwayat versi## 12. Riwayat versi
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| v2 | 16 Des. 2026 | Bagian 11 baru: cek pendek dan sambungan PCB `hgd-v1` (30 Nov. 2026) dan tegangan rail papan nomor 1 (2 Des. 2026); "Belum diukur" menjadi "Tidak diukur (batasan)" |
 | v1 | 25 Okt. 2026 | Rangkuman semua pembacaan multimeter 10-25 Okt. 2026, termasuk U6 (E+/E−), tegangan pin modul, komponen lepas, pembacaan dua tangan, cara mengukur per jenis pembacaan (Bagian 1.1-1.7), dan penelusuran selisih tegangan 3V3 (pembacaan lubang kosong salah; rail bawah ≈ 0,04 V di bawah pin) yang baru |
