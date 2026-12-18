@@ -3,7 +3,7 @@ title: Sitasi dan Daftar Pustaka - Hand Grip Dynamometer
 
 ---
 
-# Sitasi dan Daftar Pustaka - Hand Grip Dynamometer (v1)
+# Sitasi dan Daftar Pustaka - Hand Grip Dynamometer (v2)
 **Proyek akhir - embedded system**
 
 > Teori buku dan temuan paper yang menjadi dasar keputusan, kode sitasi lokal, dan daftar pustaka gaya IEEE. Kode (M1, W1, V1, dst.) dipakai di semua dokumen proyek. Induk: [catatan-proyek-hgd.md](../catatan-proyek-hgd.md).
@@ -88,11 +88,11 @@ title: Sitasi dan Daftar Pustaka - Hand Grip Dynamometer
 
 ### 1.9 Sumber desain housing (dipindah)
 
-Rujukan desain housing grip (dokumentasi alat komersial KG1, GA1, VN1, BP1, PP1, SP1, WM1 dan diskusi komunitas FP1; semuanya bukan peer-review) dipindah ke [desain-housing-load-cell.md, HL18](../housing-load-cell/desain-housing-load-cell.md#hl18-sumber-rujukan-housing-bukan-peer-review) karena hanya dipakai di sana.
+Rujukan desain housing grip (dokumentasi alat komersial KG1, GA1, VN1, BP1, PP1, SP1, WM1 dan diskusi komunitas FP1; semuanya bukan peer-review) dipindah ke [desain-housing-load-cell.md, HL5](../housing-load-cell/desain-housing-load-cell.md#hl5-sumber-rujukan-housing-bukan-peer-review) karena hanya dipakai di sana.
 
 ### 1.10 Daftar pustaka (gaya IEEE)
 
-Daftar ini melengkapi sitasi lokal di atas: kode lokal (M, W, V, R, G, B, C, RU, BJ) tetap dipakai di badan teks, dan tabel di bawah memetakan tiap kelompok kode ke entri IEEE. Datasheet komponen (DS-*) memakai daftar IEEE sendiri di `datasheets/datasheet-library.md` ([1] sampai [16]); sumber desain housing (KG1 dan seterusnya) ada di `desain-housing-load-cell.md`, HL18.
+Daftar ini melengkapi sitasi lokal di atas: kode lokal (M, W, V, R, G, B, C, RU, BJ) tetap dipakai di badan teks, dan tabel di bawah memetakan tiap kelompok kode ke entri IEEE. Datasheet komponen (DS-*) memakai daftar IEEE sendiri di `datasheet/datasheet-library.md`; sumber desain housing (KG1 dan seterusnya) ada di `desain-housing-load-cell.md`, HL5.
 
 | Kode lokal | Entri IEEE |
 |---|---|
@@ -126,11 +126,11 @@ Daftar ini melengkapi sitasi lokal di atas: kode lokal (M, W, V, R, G, B, C, RU,
 
 [9] F. P. Beer, E. R. Johnston, Jr., and J. T. DeWolf, *Mechanics of Materials*, 3rd ed. New York, NY, USA: McGraw-Hill, 2002, ch. 5, "Analysis and Design of Beams for Bending." Slide kuliah pendamping oleh J. W. Oler.
 
-*Catatan: entri [4] memakai tahun dan bulan yang tercetak pada PDF artikel (Vol. 1, No. 2, November 2019). Entri [8] (penerbit dan kota) ditulis dari pengetahuan umum, belum dicocokkan dengan salinan buku; cek halaman judul bukunya.*
+*Catatan: entri [4] memakai tahun dan bulan yang tercetak pada PDF artikel (Vol. 1, No. 2, November 2019). Entri [8] (penerbit dan kota) ditulis dari pengetahuan umum, tidak dicocokkan dengan halaman judul buku sampai proyek selesai.*
 
 ### 1.11 Beer, Johnston, dan DeWolf, *Mechanics of Materials* (ed. 3, 2002), Bab 5
 
-Dipakai untuk hitungan gaya housing grip ([desain-housing-load-cell.md, HL9](../housing-load-cell/desain-housing-load-cell.md#hl9-temuan-kekakuan-batang-dan-usulan-bahan)).
+Dipakai untuk hitungan kekakuan pelat pada desain pelat yang tidak dipakai ([desain-housing-load-cell.md, HL4](../housing-load-cell/desain-housing-load-cell.md#hl4-riwayat-desain-pelat-okt-nov-2026-tidak-dipakai); rinciannya di riwayat Git).
 
 | Kode | Isi (parafrase) | Asal |
 |---|---|---|
@@ -141,9 +141,9 @@ Dipakai untuk hitungan gaya housing grip ([desain-housing-load-cell.md, HL9](../
 
 ---
 
-## 2. TOPIK YANG MASIH BUTUH SUMBER
+## 2. TOPIK TANPA SUMBER (DITUTUP)
 
-> Topik di alur program yang bertanda `[sitasi]` dan belum punya sumber. Kolom sumber diisi dari daftar pustaka di Bagian 1 setelah dipilih.
+> Topik yang bertanda `[sitasi]` di catatan proyek dan alur program. Sampai proyek selesai (16 Des. 2026) sumbernya tidak dicari, jadi klaim bertanda `[sitasi]` adalah pengetahuan umum tim yang belum didukung pustaka (batasan dokumentasi).
 
 | Tanda | Topik yang butuh sumber | Sumber |
 |-------|-------------------------|--------|

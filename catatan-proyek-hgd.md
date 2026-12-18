@@ -3,7 +3,7 @@ title: Catatan Proyek - Hand Grip Dynamometer
 
 ---
 
-# Catatan Proyek - Hand Grip Dynamometer (v74)
+# Catatan Proyek - Hand Grip Dynamometer (v77)
 **Proyek akhir - embedded system**
 
 > Catatan kerja proyek akhir mata kuliah embedded system, sekaligus **dokumen induk**: ringkasan, kebutuhan, rumusan masalah, spesifikasi, BOM, risiko, jadwal, anggaran, keselamatan, riwayat keputusan, dan log audit ada di sini; bahan teknis dipecah ke dokumen di peta di bawah. Ditulis supaya bisa dibaca sendiri (offline). Dipakai untuk G2-G4, makalah akhir, dan demo.
@@ -12,26 +12,25 @@ title: Catatan Proyek - Hand Grip Dynamometer
 
 | Dokumen | Isi | Status |
 |---|---|---|
-| [firmware/alur-program-hgd.md](firmware/alur-program-hgd.md) | Seluruh firmware dan perangkat lunak laptop: struktur berkas, struktur data, konstanta, fungsi, state machine, HX711 dan sinyal, kalibrasi (pengolahan data), logging, antarmuka, uji modul, build, constraint, hal terbuka (Bagian 18) | v13; **firmware akhir 1.4.1, dibekukan untuk UAS 15 Des. 2026**; **firmware utama langkah 0-11 sudah dikode dan diuji di papan** (sampai 24 Okt. 2026, `firmware/hgd/`), dikumpulkan untuk UTS 27 Okt. 2026; perubahan proyek akhir (1.1.0-1.4.1) di Bagian 19, termasuk `laptop/logger.py` (tiga CSV harian: hasil, galat, rekaman genggaman); tanpa istirahat setelah percobaan 3; langkah 11 (watchdog, sinkron ulang LCD, pengukuran waktu E8, lima skenario galat, build akhir core 3.3.11) selesai 24 Okt. 2026; LED alarm galat 27 Okt. 2026; komentar usang dirapikan 12 Nov. 2026 (tanpa ubah kode); tanda `SCALE_COUNTS_PER_KG` dibalik (−53 687) 2 Des. 2026 untuk susunan tekan telapak; sketsa uji U4, U7, U8 dan sketsa bench `uji_bench_hgd` ada di `firmware/sketches/`; hasil uji bench 15 Okt. 2026 tercatat |
-| [firmware/teks-lcd-hgd.md](firmware/teks-lcd-hgd.md) | Semua layar LCD persis seperti dicetak firmware (baris 1/2, jumlah karakter, format di kode), untuk ditinjau | v4 (16 Nov. 2026); rujukan utama tetap Bagian 10.2 di alur program |
-| [pcb/desain-pcb-hgd.md](pcb/desain-pcb-hgd.md) | Skema dan PCB: komponen, alokasi pin, rantai sinyal, load cell, catu, keputusan catu LCD, wiring, netlist KiCad `hgd-v1`, usulan penempatan, pemeriksaan komponen, sisa pekerjaan; gambar di `pcb/gambar/` | v10: **skema dan PCB v1 disetujui; Gerber Revision 2 (12 Nov. 2026) dikumpulkan dan diteruskan ke pabrik PCB**; versi akhir 26 Okt. 2026 (judul "Digital Hand Grip Dynamometer", belokan 45°, ERC dan DRC 0 error, Gerber dicek di JLCDFM), revisi 12 Nov. 2026 (garis silkscreen footprint dirapikan, D2 digeser 0,52 mm, Gerber dicek ulang di JLCDFM); daftar Assign Footprints (Bagian 8.1a); setelan KiCad langkah demi langkah (Bagian 8.5); arus tiap rail terukur (Bagian 5.1); berkas KiCad, PDF skema, dan STEP di `pcb/kicad/`; tangkapan dan render di `pcb/gambar/`; log kerja di `pcb/log-kerja-kicad-hgd.md` |
-| [pcb/pcb_netlist.xlsx](pcb/pcb_netlist.xlsx) | Netlist; komponen dengan nama umum, nama part resmi, simbol dan footprint KiCad; modul di luar PCB; asumsi dan sisa | Sesuai skema `hgd-v1` (15 Okt. 2026) |
-| [pcb/kicad/README.md](pcb/kicad/README.md) | Hub berkas KiCad: simbol dan footprint (DevKit dari SnapEDA), struktur folder untuk proyek, pustaka, PDF, dan Gerber | v8; proyek, skema, papan (12 Nov. 2026), dan STEP (26 Okt. 2026) ada di `proyek/`; PDF skema di `pdf/`; ZIP Gerber Revision 2 yang dikumpulkan ada di `gerber/` |
-| [housing-load-cell/desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md) | Housing grip load cell: layout dua batang, kekakuan batang, kalibrasi, pengadaan pelat, rujukan | Ada (v19): desain pelat (riwayat); sejak 20 Nov. 2026 berisi catatan model tekan telapak (Spacer A, Spacer B, Clamp_Pad) |
-| [housing-load-cell/asumsi.md](housing-load-cell/asumsi.md) | Asumsi dan keputusan di balik gambar housing; gambar SVG di `gambar/`, parameter Fusion di `fusion/` | Gabungan |
-| [housing-elektronik/desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md) | Housing PCB, ESP32, LCD, HX711, level shifter, tombol, LED; ukuran LCD, parameter Fusion dan STEP di `fusion/`, kompensasi susut, aturan cetak 3D | v11: **desain v1 disetujui (dikonfirmasi 17 Nov. 2026)**, tiang PCB dimodelkan; sisa sebelum cetak: kupon uji pas (fit coupon) sesuai modul cetak 3D; belum dicetak (menunggu PCB); lubang LED D2 di lid sudah di x −15,0 sesuai PCB 12 Nov. (model 16 Nov. 2026) |
-| [firmware/protokol-uji-bench-hgd.md](firmware/protokol-uji-bench-hgd.md) | Langkah uji bench dengan sketsa `uji_bench_hgd` (U4, U7, U8, pemanasan, E1, arah tekan, tare ulang), cara membaca log, dan tabel hasil | v3 (wiring level shifter); E1 resmi 16 Okt. 2026 |
-| [kalibrasi/protokol-kalibrasi-hgd.md](kalibrasi/protokol-kalibrasi-hgd.md) | Protokol kalibrasi 0–6 kg: tas berisi dumbbell digantung di ujung bebas, tekan telapak di Spacer B | v4: **dijalankan 4 Des. 2026**; sling tanpa simpul, cek tekan telapak sambil berdiri di timbangan badan |
-| [kalibrasi/hgd_perhitungan.xlsx](kalibrasi/hgd_perhitungan.xlsx) | Perhitungan dengan rumus: tab Mekanik (kekakuan, tegangan, celah, spacer, baut, massa) dan tab Elektrik (sinyal, ADC, noise, galat, regresi kalibrasi) | Berjalan |
-| [kalibrasi/dimensi_dumbbell.xlsx](kalibrasi/dimensi_dumbbell.xlsx) | Dimensi dumbbell heksagonal untuk rig kalibrasi | Berjalan |
-| [pengukuran/tabel-pengukuran-hgd.xlsx](pengukuran/tabel-pengukuran-hgd.xlsx) | Tabel pengukuran jangka sorong, satu tab per komponen, dengan angka resmi bila ada | Sebagian terisi; LCD dan HX711 per 15 Okt. 2026 |
-| [laptop/panduan-menjalankan-hgd.md](laptop/panduan-menjalankan-hgd.md) | Cara menjalankan purwarupa dari nol di laptop Windows mana pun: pasang (Arduino IDE, core 3.3.11, Python + pyserial, termasuk kasus Python MSYS2), flash, port COM, `logger.py`, uji bench satu sesi, buka CSV | v2 (25 Okt. 2026); berisi hasil uji bench resmi v1 dan v2 (pra-kalibrasi; v2 pada wiring akhir) |
-| [pengukuran/hasil-multimeter-hgd.md](pengukuran/hasil-multimeter-hgd.md) | Semua pembacaan multimeter 10-25 Okt. 2026 di satu tempat (tegangan rail dan pin modul, resistansi load cell dan pull-up, arus rail, kontinuitas, komponen lepas, sinyal jembatan) | v1 (25 Okt. 2026) |
-| [pengukuran/protokol-arus-rail-hgd.md](pengukuran/protokol-arus-rail-hgd.md) | Protokol pengukuran arus tiap rail dengan satu multimeter oleh satu orang (wiring breadboard sampai UTS dengan gambar Wokwi, keselamatan, kontinuitas, rentang, tanda dari alat, templat hasil) | v2 (24 Okt. 2026); hasil di Bagian 5.1 desain PCB |
-| [pengukuran/e1-noise-hgd.xlsx](pengukuran/e1-noise-hgd.xlsx) | Semua baris uji noise E1 (15 dan 16 Okt. 2026), pemanasan, uji tekan, log mentah; ringkasan dengan rumus dan grafik; lembar kosong untuk E1 rakitan akhir | Berjalan |
-| [datasheet/datasheet-library.md](datasheet/datasheet-library.md) | Catatan datasheet per komponen (DS-LC1, DS-HX1, DS-ESP1, DS-ESP2, DS-LCD1, DS-I2C1, DS-LLS1, DS-INS1, dan lainnya) beserta daftar cek kedatangan; PDF di `datasheet/pdf/` | Berjalan; memuat hasil ukur 10 dan 15 Okt. 2026 |
-| [datasheet/daftar-isian-datasheet.md](datasheet/daftar-isian-datasheet.md) | Nilai datasheet yang belum terisi | Berjalan |
-| [sitasi/sitasi-hgd.md](sitasi/sitasi-hgd.md) | Teori buku, temuan paper, kode sitasi lokal, daftar pustaka gaya IEEE; PDF di `sitasi/pdf/` | Berjalan (v1) |
+| [membuat-ulang-hgd.md](membuat-ulang-hgd.md) | Urutan membuat alat yang sama dari nol: salin repo, komponen, PCB, cetak 3D, solder, nyala pertama, firmware, kalibrasi ulang, uji akhir, dan batasannya | v1 (18 Des. 2026) |
+| [firmware/alur-program-hgd.md](firmware/alur-program-hgd.md) | Seluruh firmware dan perangkat lunak laptop: struktur berkas, struktur data, konstanta, fungsi, state machine, HX711 dan sinyal, kalibrasi (pengolahan data), logging, antarmuka, uji modul dan uji galat, build, constraint, perubahan sejak UTS (Bagian 19) | v16; **firmware akhir 1.4.1, diuji di papan saat demo UAS 16 Des. 2026, dibekukan**. Versi UTS (langkah 0-11) dikumpulkan 27 Okt. 2026; perubahan proyek akhir 1.1.0-1.4.1 di Bagian 19; hasil kalibrasi di Bagian 8.10; semua uji di Bagian 11 |
+| [firmware/teks-lcd-hgd.md](firmware/teks-lcd-hgd.md) | Semua layar LCD persis seperti dicetak firmware (baris 1/2, jumlah karakter, format di kode) | v5 (4 Des. 2026); sama dengan firmware akhir 1.4.1 |
+| [pcb/desain-pcb-hgd.md](pcb/desain-pcb-hgd.md) | Skema dan PCB: komponen, alokasi pin, rantai sinyal, load cell, catu, keputusan catu LCD, wiring, netlist KiCad `hgd-v1`, penempatan, pemeriksaan komponen; gambar di `pcb/gambar/` | v12: skema dan PCB v1 disetujui, Gerber Revision 2 (12 Nov. 2026) dicetak pabrik; **papan nomor 1 disolder 2 Des. 2026** (3V3 3,29 V, VIN 5,0 V) dan dipakai sampai demo UAS; berkas KiCad, PDF skema, dan STEP di `pcb/kicad/`; log kerja di `pcb/log-kerja-kicad-hgd.md` |
+| [pcb/pcb_netlist.xlsx](pcb/pcb_netlist.xlsx) | Netlist; komponen dengan nama umum, nama part resmi, simbol dan footprint KiCad; modul di luar PCB | Sesuai skema akhir `hgd-v1` |
+| [pcb/kicad/README.md](pcb/kicad/README.md) | Hub berkas KiCad: struktur folder, simbol dan footprint yang dipakai (DevKit dari SnapEDA), PDF, dan Gerber | v9; proyek, skema, papan (12 Nov. 2026), dan STEP ada di `proyek/`; PDF skema di `pdf/`; ZIP Gerber Revision 2 di `gerber/` |
+| [housing-load-cell/desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md) | Housing grip versi akhir: susunan tekan telapak (Spacer A, Spacer B, Clamp_Pad), pembanding alat komersial, riwayat desain pelat; model dan parameter Fusion di `fusion/`, berkas cetak di `stl/` | v21 (18 Des. 2026); dicetak 24 Nov. 2026 dan dipakai sampai demo UAS |
+| [housing-elektronik/desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md) | Housing PCB, ESP32, LCD, HX711, level shifter, tombol, LED; ukuran LCD, parameter Fusion dan STEP di `fusion/`, kompensasi susut, aturan cetak 3D | v13 (18 Des. 2026); dicetak, dirakit dengan papan nomor 1 (2 Des. 2026), dan dipakai sampai demo UAS |
+| [firmware/protokol-uji-bench-hgd.md](firmware/protokol-uji-bench-hgd.md) | Langkah uji bench di breadboard dengan sketsa `uji_bench_hgd` (U4, U7, U8, pemanasan, E1, arah tekan, tare ulang), cara membaca log, dan tabel hasil | v3; tahap UTS (Okt. 2026); E1 resmi 16 Okt. 2026 |
+| [kalibrasi/protokol-kalibrasi-hgd.md](kalibrasi/protokol-kalibrasi-hgd.md) | Protokol kalibrasi 0–6 kg: tas berisi dumbbell digantung di ujung bebas, tekan telapak di Spacer B; hitungan gaya dan batas 40 kg | v6: **dijalankan 4 Des. 2026**, hasil di Bagian 8.10 alur program; verifikasi 8 Des. 2026 |
+| [kalibrasi/hgd_perhitungan.xlsx](kalibrasi/hgd_perhitungan.xlsx) | Perhitungan elektrik dengan rumus (sinyal, ADC, noise, galat) dan regresi kalibrasi 4 Des. 2026 | Bisa dipakai ulang untuk kalibrasi unit lain |
+| [kalibrasi/dimensi_dumbbell.xlsx](kalibrasi/dimensi_dumbbell.xlsx) | Dimensi dumbbell heksagonal | Data ukur |
+| [pengukuran/tabel-pengukuran-hgd.xlsx](pengukuran/tabel-pengukuran-hgd.xlsx) | Tabel pengukuran jangka sorong, satu tab per komponen, dengan angka resmi bila ada | Data ukur Okt.-Nov. 2026, selesai |
+| [laptop/panduan-menjalankan-hgd.md](laptop/panduan-menjalankan-hgd.md) | Cara menjalankan purwarupa dari nol di laptop Windows mana pun: pasang (Arduino IDE, core 3.3.11, Python + pyserial), flash, port COM, `logger.py`, satu sesi, buka CSV, grafik | v4 (16 Des. 2026); firmware 1.4.1 |
+| [pengukuran/hasil-multimeter-hgd.md](pengukuran/hasil-multimeter-hgd.md) | Semua pembacaan multimeter di satu tempat: breadboard 10-25 Okt. 2026 (tegangan rail dan pin modul, resistansi, arus rail, kontinuitas, komponen lepas, sinyal jembatan) dan rail PCB 2 Des. 2026 | v2 (16 Des. 2026) |
+| [pengukuran/protokol-arus-rail-hgd.md](pengukuran/protokol-arus-rail-hgd.md) | Protokol pengukuran arus tiap rail dengan satu multimeter oleh satu orang (wiring breadboard tahap UTS dengan gambar Wokwi, keselamatan, kontinuitas, rentang, tanda dari alat, templat hasil) | v2 (24 Okt. 2026); hasil di Bagian 5.1 desain PCB |
+| [pengukuran/e1-noise-hgd.xlsx](pengukuran/e1-noise-hgd.xlsx) | Semua baris uji noise E1 (15 dan 16 Okt. 2026), pemanasan, uji tekan, log mentah; ringkasan dengan rumus dan grafik | Data ukur |
+| [datasheet/datasheet-library.md](datasheet/datasheet-library.md) | Catatan datasheet per komponen (DS-LC1, DS-HX1, DS-ESP1, DS-ESP2, DS-LCD1, DS-I2C1, DS-LLS1, DS-INS1, dan lainnya) beserta daftar cek kedatangan; PDF di `datasheet/pdf/` | Selesai (16 Des. 2026) |
+| [sitasi/sitasi-hgd.md](sitasi/sitasi-hgd.md) | Teori buku, temuan paper, kode sitasi lokal, daftar pustaka gaya IEEE; PDF di `sitasi/pdf/` | v2 (16 Des. 2026) |
 
 Kode sitasi lokal (M1, W1, V1, dst.) dijelaskan di [sitasi-hgd.md](sitasi/sitasi-hgd.md).
 
@@ -40,9 +39,7 @@ Kode sitasi lokal (M1, W1, V1, dst.) dijelaskan di [sitasi-hgd.md](sitasi/sitasi
 | Tanda | Arti |
 |-------|------|
 | ✔ | **Terverifikasi**: sudah diukur atau diuji sendiri (tanggal dicantumkan) |
-| ▣ | **Rencana**: keputusan sudah diambil dan akan dikerjakan |
-| ◐ | **Sedang dikerjakan** (WIP) |
-| `[sitasi]` | Klaim yang bersandar pada literatur; sumbernya disusun di Bagian 2 di [sitasi-hgd.md](sitasi/sitasi-hgd.md) |
+| `[sitasi]` | Klaim yang bersandar pada literatur tetapi sumbernya tidak dicari sampai proyek selesai; daftarnya di Bagian 2 [sitasi-hgd.md](sitasi/sitasi-hgd.md) |
 | *nilai awal* | Angka rencana yang dipakai sebagai titik mulai dan **disetel lewat eksperimen** yang dinamai di sebelahnya (E1, E2, ...). Hasil eksperimen menggantikannya |
 
 ---
@@ -52,7 +49,7 @@ Kode sitasi lokal (M1, W1, V1, dst.) dijelaskan di [sitasi-hgd.md](sitasi/sitasi
 | Item | Detail |
 |------|--------|
 | Mata kuliah | Embedded system, proyek akhir berkelompok (3 orang) |
-| Posisi saat ini (15 Des. 2026) | **Tahap UAS, semua dibekukan (15 Des. 2026):** firmware **1.4.1** = 1.4.0 dengan hitung mundur istirahat kembali digambar ulang tiap 500 ms seperti UTS (P13 dikembalikan); dikompilasi, uji papan menyusul. Verifikasi kalibrasi 8 Des. 2026: beban lab 5 kg terbaca 20 g lebih, yaitu berat tasnya, jadi bebannya terbaca tepat. Sesi lab 8 dan 15 Des. 2026 tersimpan lengkap dengan ACK. **Penyebab galat HX711 ditemukan (15 Des. 2026):** empat kabel load cell tanpa selubung di dalam housing elektronik tertarik dan tergesek; kabel diikat cable tie di selubung hitam, bagian bawah modul HX711 diselotip; ditarik dan digoyang kuat tanpa galat. Status 4 Des. 2026: **Kalibrasi selesai (4 Des. 2026):** 6 titik 0-6 kg, dua seri, faktor skala −42 192 counts/kg, R² 0,99999, galat titik terbesar 10 g ([Bagian 8.10 alur program](firmware/alur-program-hgd.md)); dipasang di firmware sejak 1.2.0 bersama titik nol baru; **firmware 1.3.0** (batas tekan 40 kg, empat teks LCD) diuji di papan 4 Des. 2026: sesi lengkap tersimpan, galat `s` dan `x`, ACK 100/100, watchdog. **Firmware 1.4.0** (galat saat istirahat tidak membatalkan percobaan) diuji di papan pada hari yang sama, termasuk layar `GAGAL SIMPAN`. **PCB `hgd-v1` dirakit:** papan tiba di lab 25 Nov. 2026 (5 papan per kelompok); cek multimeter tanpa daya (pendek dan sambungan) papan 1-3 lolos 30 Nov. 2026; **papan nomor 1 disolder lengkap 2 Des. 2026**. Cek pendek setelah solder lolos (lembar 3 "YA") dan nyala pertama: 3V3 3,29 V (J1 dan J3), VIN 5,0 V (J2 dan J4); modul dan LCD dicolok, LCD dan HX711 bekerja di papan; pada susunan tekan telapak (ujung kabel diklem, rangka klem di sisi seberang kabel, panah stiker di ujung bebas ke bawah) tekanan dari atas di ujung bebas terbaca negatif dan dorongan ke atas positif, jadi `SCALE_COUNTS_PER_KG` diberi tanda minus (−53 687, 2 Des. 2026). Meja kalibrasi di lab sudah dipilih dan dicek aman (2 Des. 2026); susunan tekan telapak dirakit dan dicoba diklem tanpa Clamp_Pad (tertinggal; tidak dikencangkan penuh, load cell tanpa goresan), housing elektronik dirakit dengan papan nomor 1. Status 21 Nov. 2026: **Tahap UTS selesai** (brief, video, ZIP firmware dikumpulkan 27 Okt. 2026; demo 28 Okt. 2026). **PCB `hgd-v1` disetujui; Gerber Revision 2 (12 Nov. 2026) dikumpulkan dan diteruskan ke pabrik PCB; papan sedang dicetak (21 Nov. 2026).** Sekarang tahap proyek akhir: rakit PCB setelah tiba, cetak dan rakit housing grip tekan telapak (tanpa pelat sejak 18 Nov. 2026), cetak housing elektronik, kalibrasi (≥ 5 titik), lalu perubahan firmware yang direncanakan (Bagian 19 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) dan uji ulang. Firmware di repo = versi UTS (komentar dirapikan 12 Nov. 2026). Riwayat status sebelumnya, 24 Okt. 2026: **Purwarupa breadboard UTS bekerja:** firmware langkah 0-11 dikode dan diuji di papan, build akhir Arduino IDE core 3.3.11, **dibekukan untuk UTS** (hanya perbaikan bug); `logger.py` menulis tiga CSV harian dan tersambung lagi setelah USB dicabut; lima skenario galat panduan UTS diuji. Kalibrasi dipindah ke proyek akhir (disetujui pengajar); nilai gaya memakai skala nominal 53 687 counts/kg (belum terkalibrasi). Arus tiap rail terukur (beban luar 43,5 / 44,3 mA, total ≈ 100-150 mA, memenuhi S3). Sisa UTS: brief, video R2-R7, ZIP firmware, logbook. Status 17 Okt. 2026: semua modul sudah tiba, termasuk level shifter; semua ukuran untuk PCB terukur dengan jangka sorong. Uji bench 15 Okt. 2026 di breadboard: LCD (0x27), HX711 dengan load cell, tombol dan LED hidup; noise E1 σ ≈ 0,7 g. Catu LCD diputuskan: 5 V + level shifter. PCB `hgd-v1` v1 berjalur dengan LED daya D2, pour GND di kedua lapis dan via jahit (56 pada papan akhir 26 Okt. 2026), ERC dan DRC 0 error (belum disetujui). Level shifter disolder dan dicek (LV 3,26 V, HV 4,98 V), LCD bekerja lewat shifter di breadboard; pull-up I2C dihitung dari ukuran, PCB tanpa pull-up tambahan. **Skema, PCB, dan housing elektronik versi 1 selesai (17 Okt. 2026), belum disetujui**: Gerber dicek di viewer JLCPCB (17 Okt.) dan di JLCDFM (versi akhir 26 Okt.); housing (lid, body, bibir, 4 snap-fit) di Fusion, STEP di repo. Rencana saat itu (persetujuan PCB, unggah Gerber, brief, video, ZIP) sudah selesai |
+| Posisi saat ini (16 Des. 2026) | **Proyek selesai, semua dibekukan permanen (16 Des. 2026):** demo dan ujian lisan UAS dilaksanakan 16 Des. 2026. Firmware 1.4.1 diuji di papan saat demo: sesi 052 lengkap (3 percobaan, Mx 4,50 kg, Av 2,91 kg), semua baris ber-ACK, latensi LED 0,26-0,34 ms (X21 di [alur program](firmware/alur-program-hgd.md)). Kalibrasi 4 Des. 2026 (−42 192 counts/kg, R² 0,99999, galat titik ≤ 10 g; verifikasi 8 Des. 2026), PCB `hgd-v1` papan nomor 1 (disolder 2 Des. 2026), housing grip tekan telapak dan housing elektronik dipakai sampai demo; penyebab galat HX711 (kabel load cell tergesek) diperbaiki 15 Des. 2026. Status per tanggal sebelumnya ada di log versi (Bagian 16) dan riwayat Git |
 | Pembagian kerja | Penulis catatan ini memegang peran sensing, kalibrasi, power budget, skema dan layout PCB. Dua anggota lain: firmware dan antarmuka pengguna (state machine, LCD, LED), serta jalur logging, enclosure, BOM, dan dokumentasi |
 | Platform wajib | ESP32 (Arduino IDE) |
 | Anggaran komponen | Maksimum Rp300.000 per tim, dengan bukti pembelian |
@@ -91,7 +88,7 @@ Kekuatan genggam (HGS) makin dipakai sebagai indikator kesehatan, dan nilai klin
 - Bukan pengganti dynamometer klinis bersertifikasi; tidak dipakai untuk diagnosis.
 - Tidak memvalidasi teknik genggam (posisi jari dan ibu jari); kepatuhan pada protokol mengandalkan instruksi verbal.
 - Tidak mengukur dua tangan bersamaan; satu tangan per percobaan.
-- Gaya di luar 20-70 kgf tidak dijamin akurat. Nilai di luar rentang fisik (≤ 0 atau > 100 kg) ditolak sebagai kegagalan sensor.
+- Rentang akhir 0-40 kg (batas Spacer A, Bagian 8); dikalibrasi 0-6 kg, di atasnya perpanjangan garis kalibrasi (tekan telapak dicek dengan timbangan badan sampai ±17 kg). Nilai ≤ 0 atau > 40 kg ditolak sebagai kegagalan sensor (`DI_LUAR_RENTANG`).
 - Bukan data logger mandiri: pencatatan butuh laptop host tersambung USB selama sesi.
 
 ### 2.6 Di luar cakupan (sengaja)
@@ -110,11 +107,11 @@ Game biofeedback, sensor jari (FSR), IMU tremor, relative HGS di firmware (dihit
 | Becerra et al. 2021 (Applied Sciences, UIB) | Perangkat wireless multi-sensor: gaya genggam + tekanan jari (FSR) + orientasi/tremor (IMU) + Bluetooth | Referensi untuk memahami instrumentation amplifier (AD627) sebagai alternatif HX711 - TIDAK diadopsi multi-sensornya (di luar skop kelas) |
 | Chang & Chen 2015 (Bio-Med Mat & Eng, Taiwan) | Dynamometer + NI DAQ + LabView, data normatif Taiwan berdasarkan usia/tinggi/berat/panjang telapak | Referensi metodologi korelasi (tinggi, berat, panjang tangan vs kekuatan genggam) - platform (NI DAQ) TIDAK relevan untuk ESP32 |
 | Vaishya et al. 2024 (J Health Pop & Nutrition) | Narrative review: HGS sebagai vital sign baru, cutoff per populasi, asosiasi dengan T2D/CVD/mortalitas/sarcopenia, protokol pengukuran (Box 1) | Sumber argumen medis utama + protokol pengukuran standar (duduk, siku 90 derajat, tahan 3-5 detik, 3 kali percobaan, istirahat 1 menit antar percobaan) + konsep relative HGS (HGS/BMI) |
-| Marwedel, *Embedded System Design* (ed. 4) | Buku teks embedded system - teori state machine, evaluasi, dependability | §2.4 StateCharts (formalisasi hierarki 2 lapisan, Bagian 15 di [alur-program-hgd.md](firmware/alur-program-hgd.md)), §5.3 Quality Metrics (RMSE/MAE, Bagian 7), §5.6.5 FMEA/FTA (daftar risiko, Bagian 7), Bab 1 Tabel 1.2 (justifikasi ESP32, Bagian 17 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) |
+| Marwedel, *Embedded System Design* (ed. 4) | Buku teks embedded system - teori state machine, evaluasi, dependability | §2.4 StateCharts (formalisasi hierarki 2 lapisan, Bagian 1.3 dan 6.1 di [alur-program-hgd.md](firmware/alur-program-hgd.md)), §5.3 Quality Metrics (RMSE/MAE, Bagian 7), §5.6.5 FMEA/FTA (daftar risiko, Bagian 7), Bab 1 Tabel 1.2 (justifikasi ESP32, Bagian 15 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) |
 | White, *Making Embedded Systems* (ed. 1, 2011) - dirujuk panduan sebagai [3] | Buku teks embedded system - praktik implementasi C untuk mikrokontroler | Bab 4 (debounce tombol, PWM), Bab 5 (table-driven state machine, watchdog), Bab 6 (circular buffer, event vs data-driven), Bab 3 (pola "Error Handling Library"), Bab 9 (taking an average) - lihat §6.4 untuk rincian per keputusan |
-| Russell, *Introduction to Embedded Systems Using ANSI C and the Arduino Development Environment* (2010) - dirujuk panduan sebagai [1] | Buku teks embedded system - dasar C, arsitektur ATmega328P, GPIO/timer/interrupt/ADC | §9.1.2 ISR and Main Task Communication (kebenaran teknis komunikasi ISR-loop utama, Bagian 15.2 di [alur-program-hgd.md](firmware/alur-program-hgd.md) SIAP), §6.2.2 Internal Pull-up Resistor (justifikasi hindari floating pin, Bagian 15.2 di [alur-program-hgd.md](firmware/alur-program-hgd.md) SIAP) |
-| Dokumentasi alat komersial: Kinvent K-Grip, GripAble, Vernier HD-BTA, Biopac SS25LA (dokumen pabrikan dan penjual, bukan peer-review) | Bentuk, rentang, dan ergonomi hand dynamometer komersial | Pembanding desain housing grip ([HL2](housing-load-cell/desain-housing-load-cell.md#hl2-pembanding-alat-komersial-dokumen-pabrikan-bukan-peer-review)). Bukan bukti ilmiah; jangan disitasi sebagai sumber akademik. Rincian dan URL di [HL18 dokumen housing](housing-load-cell/desain-housing-load-cell.md#hl18-sumber-rujukan-housing-bukan-peer-review) |
-| Diskusi komunitas: Arduino Forum, "calibrating a straight-bar load cell" (bukan sumber akademik) | Kapasitas load cell untuk grip, rig kalibrasi, efek kekakuan rangka | Kalibrasi setelah rakit ([HL5](housing-load-cell/desain-housing-load-cell.md#hl5-dampak-housing-terhadap-pembacaan-gaya)). Rincian di [HL18 dokumen housing](housing-load-cell/desain-housing-load-cell.md#hl18-sumber-rujukan-housing-bukan-peer-review) |
+| Russell, *Introduction to Embedded Systems Using ANSI C and the Arduino Development Environment* (2010) - dirujuk panduan sebagai [1] | Buku teks embedded system - dasar C, arsitektur ATmega328P, GPIO/timer/interrupt/ADC | §9.1.2 ISR and Main Task Communication (kebenaran teknis komunikasi ISR-loop utama, Bagian 4.3 di [alur-program-hgd.md](firmware/alur-program-hgd.md)), §6.2.2 Internal Pull-up Resistor (justifikasi hindari floating pin, Bagian 4.2 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) |
+| Dokumentasi alat komersial: Kinvent K-Grip, GripAble, Vernier HD-BTA, Biopac SS25LA (dokumen pabrikan dan penjual, bukan peer-review) | Bentuk, rentang, dan ergonomi hand dynamometer komersial | Pembanding desain housing grip ([HL2](housing-load-cell/desain-housing-load-cell.md#hl2-pembanding-alat-komersial-dokumen-pabrikan-bukan-peer-review)). Bukan bukti ilmiah; jangan disitasi sebagai sumber akademik. Rincian dan URL di [HL5 dokumen housing](housing-load-cell/desain-housing-load-cell.md#hl5-sumber-rujukan-housing-bukan-peer-review) |
+| Diskusi komunitas: Arduino Forum, "calibrating a straight-bar load cell" (bukan sumber akademik) | Kapasitas load cell untuk grip, rig kalibrasi, efek kekakuan rangka | Kalibrasi pada rakitan jadi ([protokol kalibrasi](kalibrasi/protokol-kalibrasi-hgd.md)). Rincian di [HL5 dokumen housing](housing-load-cell/desain-housing-load-cell.md#hl5-sumber-rujukan-housing-bukan-peer-review) |
 
 ---
 
@@ -136,31 +133,7 @@ Game biofeedback, sensor jari (FSR), IMU tremor, relative HGS di firmware (dihit
 | 15 | Evaluasi sejawat rahasia |
 | 16 | UAS: demo expo, makalah akhir, viva individu |
 
-> Konflik yang belum terkonfirmasi: panduan mata kuliah menyebut tenggat gerber Minggu ke-7 di dua tempat (modul praktikum, dan Bagian D.5: berkas gerber yang melewati tenggat Minggu ke-7 tidak ikut batch fabrikasi). Panduan proposal menyebut Minggu 8 ("Gerber files due - no extension", pada baris UTS, terpisah dari baris layout PCB di Minggu 7). Sampai TA mengonfirmasi, jangan menulis salah satu minggu sebagai final di dokumen resmi berikutnya.
-
-### 4.2 Checklist internal (bukan rubrik skor resmi)
-
-> Rubrik skor proposal yang sebenarnya hanya punya **4 kriteria** (perumusan masalah medis; spesifikasi terukur; kelayakan teknis + arsitektur + BOM digabung; jadwal + risiko digabung), masing-masing 0-100, skor = rata-rata keempatnya. Tabel di bawah adalah checklist internal yang lebih granular (6 baris); jangan disamakan dengan struktur rubrik resmi saat presentasi design review.
-
-| Bagian wajib (checklist internal) | Status |
-|---|---|
-| Perumusan masalah medis | Draf kerja versi v5 ada di Bagian 5 catatan ini |
-| Spesifikasi terukur (range, akurasi, waktu respons, daya) | Belum dikunci di dokumen formal. Akurasi sistem penuh baru diverifikasi lewat RMSE di G4 |
-| Arsitektur sistem + kelayakan teknis | Lihat Bagian 15 di [alur-program-hgd.md](firmware/alur-program-hgd.md) dan Bagian 8 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md) (netlist PCB `hgd-v1`) |
-| BOM dalam anggaran Rp300.000 | BOM aktual di Bagian 7.1 (diajukan reimbursement Rp272.669; pelat tidak dibeli; tombol dan soket betina dari stok lab, tidak dibeli) |
-| Jadwal selaras dengan gerbang proyek | Lihat Bagian 4.1; terkait konflik tenggat gerber |
-| Daftar risiko dan mitigasi | Belum ada dokumen risiko tersendiri; kandidat risiko di Bagian 7 |
-
-### 4.3 Persyaratan format resmi (dari Panduan dan template)
-
-| Persyaratan | Sumber | Status |
-|---|---|---|
-| Body maksimal 8 halaman (Bagian 1-6; cover, referensi, lampiran tidak dihitung) | Template | **Perlu dicek**: pada PDF yang dikumpulkan, Bagian 1-6 menempati halaman 2 sampai 16 (sekitar 15 halaman) |
-| Pakai Template resmi apa adanya, urutan bagian tidak boleh diubah | Panduan | Dipenuhi (urutan bagian 1-7 sesuai template) |
-| Tabel alokasi pin: tidak ada pin dobel, pin input-only dan strapping ESP32 tidak disalahgunakan | Template §3.4 | Ada, tetapi **SDA tertulis GPIO 22 (sama dengan SCL)**; yang benar GPIO 21. Perbaiki di revisi |
-| Power budget ditutup 1 baris: catu daya, arus rated, margin di atas peak total | Template §3.3 | Dipenuhi (satu baris di bawah tabel 3.3) |
-| Rail aktuator terpisah dari rail logika, satu ground bersama | Panduan | Tidak ada motor atau aktuator berarus besar. Rail 3,3 V (ESP32, HX711, LED ≈ 6 mA) dan rail 5 V dari VIN (LCD), satu ground bersama. |
-| Design review: anggota manapun bisa ditanya bagian manapun | Panduan | Semua anggota perlu paham seluruh desain, bukan hanya subsistem sendiri |
+> Tenggat Gerber: panduan mata kuliah menyebut Minggu 7, panduan proposal Minggu 8. Tidak lagi berpengaruh: Gerber Revision 2 dikumpulkan 12 Nov. 2026, disetujui, dicetak, dan papan tiba 25 Nov. 2026.
 
 ---
 
@@ -212,25 +185,23 @@ tinggi badan, berat badan, tangan dominan, dan frekuensi olahraga. Opsional, han
 
 ---
 
-## 7. STATUS ITEM TERBUKA DAN BOM
+## 7. STATUS AKHIR ITEM DAN BOM
 
-| Area | Status | Catatan |
+| Area | Status akhir | Catatan |
 |---|---|---|
-| Spesifikasi terukur | Terbuka | Akurasi sistem penuh diverifikasi lewat RMSE di G4 (M5). Rentang 20-70 kg masih perlu justifikasi dari kekuatan genggam anggota tim |
-| Diagram blok, pin, power budget | Dikerjakan di PCB `hgd-v1` | Lihat Bagian 2, 5, dan 8 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md) (alokasi pin, rail, netlist) |
-| Media logging | Selesai | CSV lewat USB-Serial dengan `logger.py` (inti); cloud = stretch goal; SD card tidak dipakai (Bagian 5 dan Bagian 15.1 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) |
-| Deteksi "data tidak tersimpan" (GAGALSIMPAN) | Selesai | Protokol ACK (Bagian 4.8 dan 9 di [alur-program-hgd.md](firmware/alur-program-hgd.md)): `logger.py` menulis CSV dulu lalu ACK, NAK bila gagal tulis; timeout ACK 500 ms dari uji E5; diuji U9, U10, X4, X14 (23-24 Okt. 2026) |
-| Sumber riwayat sesi sebelumnya | Selesai | Tidak ditampilkan di LCD (keputusan tim 3 Des. 2026): layar RINGKASAN hanya menampilkan sesi berjalan, perbandingan antarsesi dikerjakan dari CSV per sesi di laptop (P11, Bagian 19 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) |
-| Angka yang menunggu uji fisik | Sebagian | Sudah ditetapkan di firmware (Bagian 3 di [alur-program-hgd.md](firmware/alur-program-hgd.md)): ✔ `THRESHOLD_ONSET_KG` = 1,0 kg (E1, 15-16 Okt. 2026), refresh LCD 500 ms, tare 10 sampel, `HX711_TIMEOUT_MS` 1000 ms, timeout ACK 500 ms (E5). ✔ Faktor skala `SCALE_COUNTS_PER_KG` −42 192 dan titik nol `OFFSET_EXPECTED` −43 700 dari kalibrasi 4 Des. 2026. Masih nilai awal: `THRESHOLD_STABLE_KG` 0,5 kg (E2), `HOLD_MS` 1500 ms (E4) |
-| Desain housing grip | Model tekan telapak dicek (20 Nov. 2026); dicetak, dirakit, dan dicoba diklem di meja lab 2 Des. 2026 (tanpa Clamp_Pad) | Pelat tidak dipakai (18 Nov. 2026): telapak menekan ujung bebas load cell CZL 601 80 kg, ujung tetap dijepit ke meja dengan klem C. Bagian cetak PLA infill 100 %: Spacer A (14 mm, di bawah ujung tetap, dengan klem kabel takik; zip tie tidak dipakai sejak 2 Des. 2026 karena lubang zip tie di klem kabel Spacer A tertutup support cetak yang tidak bisa dipotong), Spacer B (14 mm, di atas ujung bebas, dua ridge penahan sling), Clamp_Pad (3 mm, di bawah sekrup klem); flange bolt M6 x 25 A2-70 tanpa ring, ulir masuk 18 mm, sisa 3,5 mm. Model dicek dari STEP: ukuran cocok, tanpa irisan, bibir Clamp_Pad 2,5 di atas dinding Spacer A ([STEP](housing-load-cell/fusion/load_cell_housing.step), [instruksi kerja v13](housing-load-cell/fusion/work_instructions_fusion_housing_grip.md), alasan ukuran di [protokol kalibrasi](kalibrasi/protokol-kalibrasi-hgd.md)). Riwayat desain pelat: [HL9](housing-load-cell/desain-housing-load-cell.md#hl9-temuan-kekakuan-batang-dan-usulan-bahan). Belum: ukur hasil cetak, tinggi penutup strain gauge |
-| Catu LCD (3,3 V atau 5 V) | **Selesai (15 Okt. 2026)** | Diukur: dengan backpack di VIN, SDA/SCL diam di 4,93 V (melebihi batas GPIO ESP32 ≈ 3,6 V); di 3V3 kontras LCD gagal walau trimpot diputar ±135°. Keputusan: LCD dan backpack dari VIN (5 V), SDA/SCL lewat **modul level shifter dua arah 4 kanal BSS138** (sudah tiba). Netlist `hgd-v1` sudah memuat rail +5V dan J3/J4 untuk shifter (Bagian 6 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md)) |
-| Modul HX711, LCD, level shifter | Sebagian | HX711 dan LCD ada dan lolos uji bench (15 Okt. 2026); ukuran HX711 24 x 15,6 mm dan LCD diukur. Daftar cek kedatangan DS-HX1, DS-LCD1, DS-I2C1 sebagian terisi. E+/E− HX711 (U6) ✔ 24 Okt. 2026 (E+ 2,98 V, E− 0,02 V). Belum: skema papan HX711 yang dibeli. Level shifter sudah tiba; jarak baris header 10,16 mm (DS-LLS1) |
-| Uji load cell | Sebagian | Resistansi lulus dua kali; uji bertegangan lewat HX711 berjalan (15 Okt. 2026); E1 resmi setelah pemanasan (16 Okt. 2026): σ 35,0 counts (0,0007 kg), peak-to-peak 0,004 kg; arah tekan positif di bench. Di susunan tekan telapak (2 Des. 2026, panah stiker ke bawah) tekanan ke bawah terbaca negatif; tanda dibalik di firmware. Percobaan E1 pertama tidak valid (jumper DT/SCK longgar). Langkah di [protokol-uji-bench-hgd.md](firmware/protokol-uji-bench-hgd.md). Belum: kalibrasi, linearitas, E1 ulang setelah housing dirakit |
-| PCB `hgd-v1` | Disetujui (12 Nov. 2026) | Skema dan netlist benar (15 Okt. 2026); R1 220 ohm; DevKit dan semua soket di sisi bawah; PCB v1 selesai digambar 16 Okt. 2026: 80 x 55 mm, lubang H1-H4 Ø3,0 (pola 75 x 50, segaris PCB LCD, baut M2,5), jalur dua lapis, silkscreen nama pin J1-J4, lolos DRC KiCad (Bagian 8 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md)). Gerber Revision 2 (12 Nov. 2026) diteruskan ke pabrik; papan tiba 25 Nov. 2026 (5 papan); papan nomor 1 disolder 2 Des. 2026; cek pendek setelah solder lolos, 3V3 3,29 V, VIN 5,0 V, LCD dan HX711 bekerja di papan. Sisa: BOM |
-| Jadwal | Lihat Bagian 4.1 | Terkait konflik tenggat gerber (Bagian 4.1) |
-| Risiko | Sebagian di Bagian 10 | Kandidat dari susunan tekan telapak ([protokol kalibrasi](kalibrasi/protokol-kalibrasi-hgd.md)): Spacer A (PLA) retak di bawah ujung tetap bila tekan telapak melewati batas 40 kg; load cell terpasang terbalik (panah stiker tidak ke bawah, bacaan negatif); klem C kendur atau meja bergoyang; kabel load cell tertarik terbaca sebagai gaya (tanpa zip tie sejak 2 Des. 2026: kabel diatur posisinya dan susunan tidak digerakkan selama pengukuran; efek menggeser housing elektronik dengan tare ulang di SIAP akan dicek tim); kalibrasi hanya 0–6 kg sehingga tekan telapak sampai 40 kg adalah perpanjangan garis kalibrasi (dicek dengan timbangan badan); meja kalibrasi di lab sudah dipilih dan dicek tim, dinyatakan aman (2 Des. 2026; syarat: tebal daun meja ≤ 64 mm, tepi kokoh); klem C dipasang tanpa Clamp_Pad saat coba pasang 2 Des. (Clamp_Pad tertinggal), jadi tidak dikencangkan penuh; load cell dicek sesudahnya, tanpa penyok atau goresan; menekan terasa jauh lebih nyaman karena gaya tidak tersalur ke meja: kalibrasi dan tekan telapak hanya dengan Clamp_Pad terpasang dan klem kencang; kabel load cell pendek (sekitar 28-42 cm) |
-| Consent partisipan | Tidak relevan | v5 hanya menguji anggota tim sendiri (Bagian 5) |
-| Link supplier | Terbuka | URL listing Shopee belum dicatat di sini |
+| Spesifikasi terukur | Selesai, dengan batasan | Rentang akhir 0-40 kg (batas Spacer A), dikalibrasi 0-6 kg (R² 0,99999, galat titik ≤ 10 g); target 20-70 kg tidak dicapai pada susunan tekan telapak (Bagian 9.1) |
+| Diagram blok, pin, power budget | Selesai | Bagian 2, 5, dan 8 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md) |
+| Media logging | Selesai | CSV lewat USB-Serial dengan `logger.py`, satu folder per sesi; cloud dan SD card tidak dipakai (Bagian 9 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) |
+| Deteksi "data tidak tersimpan" (GAGALSIMPAN) | Selesai | Protokol ACK + checksum, timeout 500 ms, kirim ulang sekali; layar `GAGAL SIMPAN` diuji di papan 4 Des. 2026 (Bagian 4.8, 9, dan 11 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) |
+| Riwayat sesi sebelumnya | Selesai | Tidak ditampilkan di LCD (keputusan tim 3 Des. 2026); perbandingan antarsesi dari CSV per sesi (P11, Bagian 19 alur program) |
+| Konstanta firmware | Selesai | Semua di Bagian 3 alur program; `THRESHOLD_ONSET_KG` 1,0 kg dari E1; E2, E4, E6 di housing tidak dijalankan (P4, batasan) |
+| Housing grip | Selesai | Susunan tekan telapak tanpa pelat, dicetak 24 Nov. 2026 ([desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md)) |
+| Housing elektronik | Selesai | Dicetak dan dirakit dengan papan nomor 1, 2 Des. 2026 ([desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md)) |
+| Catu LCD | Selesai (15 Okt. 2026) | LCD dan backpack di 5 V (VIN), SDA/SCL lewat level shifter BSS138; GPIO21/22 hanya ke sisi LV |
+| Modul dan load cell | Selesai | Semua modul tiba dan bekerja di PCB; load cell lolos uji resistansi, E1, dan kalibrasi |
+| PCB `hgd-v1` | Selesai | Disetujui 12 Nov. 2026, papan nomor 1 disolder 2 Des. 2026 |
+| Risiko | Bagian 10 | Status akhir tiap risiko di sana |
+| Consent partisipan | Tidak relevan | Hanya anggota tim yang diuji (Bagian 5) |
 
 ### 7.1 BOM
 
@@ -252,8 +223,8 @@ Daftar komponen proyek akhir (diperbarui 17 Nov. 2026 dari bukti beli; pelat dan
 | 12 | Kabel jumper | Betina-jantan (F-M) 10 cm, backpack LCD ke J2 (jalur di housing ≥ 90 mm); warna: VCC (5V) merah, SDA hijau, GND biru, SCL ungu | 4 | - | Tersedia |
 | 13 | Baut grip | Flange bolt M6 x 25 stainless A2-70 (8) + ring plat M6 SS316 (10) (bautnusantara); susunan tekan telapak memakai 4 baut tanpa ring | 8 + 10 | Rp26.950 (+ biaya layanan Rp860) | ✔ dibeli 31 Okt. 2026 |
 | 14 | Baut PCB dan LCD | Baut M2,5 x 14 kepala bulat (10), mur M2,5 SS304 (10), ring plat M2,5 baja (10) (Ada Hardware) | 10 + 10 + 10 | Rp32.600 (+ biaya layanan Rp1.040) | ✔ dibeli 31 Okt. 2026 |
-| 15 | Pelat grip | Aluminium 6061-T6 140 x 40 x 8 mm ([HL11](housing-load-cell/desain-housing-load-cell.md#hl11-pengadaan-pelat-logam)) | - | - | Tidak dibeli: pelat tidak dipakai sejak 18 Nov. 2026 (tekan telapak) |
-| 16 | Filamen PLA | Housing elektronik (Body, Lid), Spacer A dengan klem kabel, Spacer B, Clamp_Pad, kupon uji pas; infill 100 % untuk bagian grip | - | - | Tersedia |
+| 15 | Pelat grip | Aluminium 6061-T6 140 x 40 x 8 mm ([HL4](housing-load-cell/desain-housing-load-cell.md#hl4-riwayat-desain-pelat-okt-nov-2026-tidak-dipakai)) | - | - | Tidak dibeli: pelat tidak dipakai sejak 18 Nov. 2026 (tekan telapak) |
+| 16 | Filamen PLA | Housing elektronik (Body, Lid), Spacer A dengan klem kabel, Spacer B, Clamp_Pad, kupon uji pas; berkas di `stl/`; bagian grip 5 dinding, infill 80 % | - | - | Tersedia |
 | 17 | Zip tie | 2,5 x 100 mm (klem kabel housing grip) | 1 | - | Tidak dipakai (2 Des. 2026): lubang zip tie di klem kabel Spacer A tertutup support cetak yang tidak bisa dipotong |
 | 18 | Kabel USB | Micro USB, data dan daya ke laptop | 1 | - | Tersedia |
 
@@ -269,15 +240,15 @@ Desain housing dipisah ke dokumen sendiri supaya catatan ini tidak melebar:
 
 | Dokumen | Isi | Status |
 |---|---|---|
-| [desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md) | Housing grip: layout dua batang dengan load cell, kekakuan batang, kalibrasi (protokol dumbbell), pengadaan pelat, rujukan, pointer ke `asumsi.md` | Ada (v19): desain pelat (riwayat); sejak 20 Nov. 2026 berisi catatan model tekan telapak (Spacer A, Spacer B, Clamp_Pad) |
-| [desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md) | Housing PCB, ESP32, LCD, HX711, level shifter, tombol, LED; parameter Fusion dan STEP di `fusion/` | v11: desain v1 disetujui (17 Nov. 2026), tiang PCB dimodelkan; sisa: kupon uji pas (fit coupon) sesuai modul cetak 3D |
+| [desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md) | Housing grip versi akhir: susunan tekan telapak (Spacer A, Spacer B, Clamp_Pad), pembanding alat komersial, riwayat desain pelat | v20 (16 Des. 2026) |
+| [desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md) | Housing PCB, ESP32, LCD, HX711, level shifter, tombol, LED; parameter Fusion dan STEP di `fusion/` | v12 (16 Des. 2026): dicetak dan dirakit |
 
-Ringkasan status (rinci di dokumen housing grip):
-- Dua housing terpisah: grip hanya berisi load cell, elektronik di housing sendiri ([HL1](housing-load-cell/desain-housing-load-cell.md#hl1-keputusan-dua-housing-terpisah)).
-- Layout grip: batang A (telapak, tetap) dan batang B (jari, bergerak) dengan load cell di antaranya ([HL4](housing-load-cell/desain-housing-load-cell.md#hl4-tata-letak-terpilih-dua-batang-dengan-load-cell-di-antaranya)).
-- **Sejak 18 Nov. 2026 pelat tidak dipakai** (tekan telapak di ujung bebas load cell); butir ini riwayat desain pelat. Pelat PLA 7 mm terbukti terlalu lentur. Diputuskan: pelat polos aluminium 10 mm (tebal total 51,5 mm tanpa kepala baut, dengan tinggi load cell terukur 21,5 mm) dengan celah 2,5 mm dan spacer PLA terpisah 28 x 28 x 2,5 mm untuk load cell CZL 601; lenturan ujung jauh 0,24 mm pada 70 kgf, sisa celah ≈0,46 mm setelah anggaran celah (lenturan load cell 0,5, penutup 1,0, margin 0,3 mm; asumsi desain); dihitung ulang 6 Nov. 2026 dengan bidang kontak spacer 24 mm dan beban merata: 0,38 mm, sisa ≈0,32 mm; 7 Nov. 2026 pelat diganti 140 x 35 x 8 mm dengan celah 3,0 mm karena harga dan berat: lenturan 0,64 mm, sisa ≈0,56 mm, tegangan berlubang batas atas 121 MPa (faktor aman 2,0; 8 mm = tebal minimum), baut maksimal M6 x 30; 8 Nov. 2026 lebar dinaikkan ke 40 mm: lenturan 0,56 mm, sisa ≈0,64 mm, tegangan berlubang 98 MPa (faktor aman 2,4) ([HL9](housing-load-cell/desain-housing-load-cell.md#hl9-temuan-kekakuan-batang-dan-usulan-bahan)). Diputuskan 11 Okt. 2026: 6061-T6, lebar load cell 28 mm, lubang Ø6,6 mm, ulir M6 tembus, kabel Ø4 mm.
-- Load cell sudah diukur sebagian (130 x 28 x 21,5 mm; dokumen [tabel-pengukuran-hgd.xlsx](pengukuran/tabel-pengukuran-hgd.xlsx) dan Bagian 9.1 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md)). Menunggu: sisa pengukuran load cell (dokumen [tabel-pengukuran-hgd.xlsx](pengukuran/tabel-pengukuran-hgd.xlsx)), jawaban dosen atau TA dan konsultasi teknik mesin ([HL20](housing-load-cell/desain-housing-load-cell.md#hl20-pertanyaan-terbuka-untuk-dosen-atau-ta-dan-konsultasi-teknik-mesin)), serta prototipe kardus ([HL14](housing-load-cell/desain-housing-load-cell.md#hl14-urutan-prototipe-kardus-sampai-cetak)).
-- Kalibrasi memakai protokol tekan telapak v2 ([protokol-kalibrasi-hgd.md](kalibrasi/protokol-kalibrasi-hgd.md)): 0–6 kg dengan tas dumbbell digantung di Spacer B, lalu cek tekan telapak dengan timbangan badan. Dijalankan 4 Des. 2026; tekan telapak dicek sampai ±17 kg. Di atas 6 kg bacaan adalah perpanjangan garis kalibrasi. Protokol dumbbell sampai 42 kg ([HL10](housing-load-cell/desain-housing-load-cell.md#hl10-kalibrasi-dan-arah-beban)) adalah riwayat.
+Ringkasan:
+- Dua housing terpisah: grip hanya berisi load cell dan tiga bagian cetak; elektronik di housing sendiri ([HL1](housing-load-cell/desain-housing-load-cell.md#hl1-dua-housing-terpisah)).
+- Susunan tekan telapak: ujung tetap load cell dijepit ke tepi meja dengan klem C lewat Clamp_Pad dan Spacer A, telapak menekan ujung bebas lewat Spacer B; pengguna berdiri ([HL3](housing-load-cell/desain-housing-load-cell.md#hl3-susunan-tekan-telapak-versi-akhir)).
+- Batas 40 kg ditentukan kekuatan Spacer A, bukan kapasitas load cell (pers. 5-9 di [protokol kalibrasi](kalibrasi/protokol-kalibrasi-hgd.md)).
+- Desain pelat aluminium (Okt.-Nov. 2026) disetujui 17 Nov. 2026 tetapi tidak dipakai sejak 18 Nov. 2026; ringkasannya di [HL4](housing-load-cell/desain-housing-load-cell.md#hl4-riwayat-desain-pelat-okt-nov-2026-tidak-dipakai).
+- Kalibrasi 0–6 kg dengan tas dumbbell digantung di Spacer B, 4 Des. 2026; tekan telapak dicek dengan timbangan badan sampai ±17 kg.
 
 Tabel pengukuran jangka sorong (dokumen [tabel-pengukuran-hgd.xlsx](pengukuran/tabel-pengukuran-hgd.xlsx)) ada di dokumen sendiri karena dipakai bersama oleh kedua housing dan layout PCB.
 
@@ -286,45 +257,43 @@ Tabel pengukuran jangka sorong (dokumen [tabel-pengukuran-hgd.xlsx](pengukuran/t
 ## 9. PENGUJIAN DAN VERIFIKASI
 
 ### 9.1 Verifikasi spesifikasi (gerbang G4)
-| Spesifikasi | Cara verifikasi |
-|-------------|-----------------|
-| S1 Rentang | Kalibrasi (Bagian 8 di [alur-program-hgd.md](firmware/alur-program-hgd.md)); RMSE/MAE terhadap beban acuan; verifikasi dengan massa yang tidak dipakai fitting; 42-70 kgf dinyatakan ekstrapolasi |
-| S2 Update hitung mundur | Ukur interval aktual antar-update selama 60 detik (600 update); rata-rata ≈ 100 ms dan tidak ada yang terlewat |
-| S3 Daya | Multimeter atau lab supply, 30-60 menit operasi kontinu; tidak ada brownout; bandingkan dengan estimasi. ✔ **24 Okt. 2026 (UTS):** arus tiap rail terukur dengan multimeter seri, diam/puncak: beban luar 43,5 / 44,3 mA (3V3: D2 6,7, HX711 + LV 10,4; 5 V: LCD 26,4 / 27,0, HV < 0,2); total dari USB ≈ 100-150 mA dengan estimasi papan DevKit (≈ 55-105 mA: ESP32 30-68 mA dari datasheet ESP32 series, CP2102 dan regulator nilai tipikal). Memenuhi rata-rata ≤ 150 mA dan puncak ≤ 600 mA. Rincian: Bagian 5.1 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md) |
-| S4 Pencatatan | 3 percobaan berurutan; cek isi CSV; uji tambahan blokir penulisan → `GAGALSIMPAN` dan nilai tetap di Serial |
-| S5 LED | Ukur waktu nyala terhadap transisi masuk/keluar `GENGGAM`, 5 percobaan |
+| Spesifikasi | Cara verifikasi | Hasil akhir |
+|-------------|-----------------|-------------|
+| S1 Rentang | Kalibrasi 6 titik dengan beban acuan, galat tiap titik, verifikasi dengan beban yang tidak dipakai fitting (Bagian 8.10 di [alur-program-hgd.md](firmware/alur-program-hgd.md)) | ✔ 4 Des. 2026: 0-6 kg, R² 0,99999, galat titik ≤ 10 g; 8 Des. 2026: 5 kg terbaca tepat (selisih 20 g = berat tas). Rentang dibatasi 40 kg (Spacer A); di atas 6 kg perpanjangan garis, tekan telapak dicek dengan timbangan badan sampai ±17 kg. Target 20-70 kg tidak dicapai |
+| S2 Update hitung mundur | Interval gambar ulang layar istirahat | ✔ Diubah ke 500 ms: aturan modul praktikum membatasi LCD paling banyak 2 gambar ulang per detik, dan layar hanya menampilkan detik bulat; lama istirahat tetap tepat karena dihitung dari `millis()` |
+| S3 Daya | Arus tiap rail dengan multimeter seri | ✔ 24 Okt. 2026 (UTS, breadboard): beban luar 43,5 / 44,3 mA (diam/puncak), Bagian 5.1 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md). Arus total papan di PCB tidak diukur (tanpa USB tester; batasan) |
+| S4 Pencatatan | 3 percobaan berurutan; cek isi CSV; blokir penulisan → `GAGALSIMPAN` | ✔ Sesi 5 (4 Des.), sesi 23 (8 Des.), dan sesi 052 (demo UAS 16 Des. 2026) tersimpan lengkap, semua baris ber-ACK; `GAGAL SIMPAN` diuji 4 Des. 2026 |
+| S5 LED | Waktu nyala LED terhadap sampel pemicu (log `[TIMING]`) | ✔ Diubah: LED menyala saat genggaman stabil (R4, loop tertutup), bukan sepanjang `GENGGAM`; latensi 0,26-0,36 ms (sesi 23 dan demo UAS) |
 
 ### 9.2 Gerbang proyek
 | Gerbang | Isi | Bukti |
 |---------|-----|-------|
-| G1 | Gerbang awal kelas | Lihat Bagian 4.1 |
-| G2 | Satu jalur sensing dan satu jalur aktuasi hidup di breadboard | U7 + LED/LCD berjalan |
-| G3 | PCB dirakit dan uji dasar 3,3 V | U2 pada PCB, loopback pin pada PCB |
-| G4 | Purwarupa terintegrasi lolos uji mandiri | S1-S5 + X1-X10 |
+| G1 | Gerbang awal kelas | ✔ Proposal dan design review |
+| G2 | Satu jalur sensing dan satu jalur aktuasi hidup di breadboard | ✔ Purwarupa breadboard UTS (Okt. 2026) |
+| G3 | PCB dirakit dan uji dasar 3,3 V | ✔ 2 Des. 2026: papan nomor 1, 3V3 3,29 V, VIN 5,0 V, LCD dan HX711 bekerja |
+| G4 | Purwarupa terintegrasi lolos uji mandiri | ✔ Sesi lengkap di PCB + housing (4, 8, 15 Des. 2026), demo UAS 16 Des. 2026 |
 
 ---
 
 ## 10. RISIKO DAN MITIGASI
 
-Tiap risiko: tanda peringatan dini, mitigasi, dan fallback.
+Tiap risiko: tanda peringatan dini, mitigasi, fallback, dan status akhir (16 Des. 2026). Risiko pelat logam (lentur, lubang baut, pengadaan) dihapus karena pelat tidak dipakai sejak 18 Nov. 2026.
 
-| # | Risiko | Tanda dini | Mitigasi | Fallback |
-|---|--------|------------|----------|----------|
-| R1 | Load cell tidak sesuai spesifikasi yang diasumsikan | Resistansi/dimensi/keluaran menyimpang | Pemeriksaan kedatangan (✔ resistansi dan dimensi lolos); uji linearitas sendiri | Kalibrasi ulang; ganti unit bila di luar toleransi |
-| R2 | Rentang 20-70 kg hanya ≈ 25-88% F.S.; noise dan drift terasa pada ujung bawah | Noise besar pada E1 | Rata-rata buffer; tare tiap percobaan; dicatat σ | Naikkan jumlah sampel rata-rata |
-| R3 | Beban acuan besar tidak aman/tersedia | Tas beban berayun atau sling bergeser | Kalibrasi 0–6 kg dengan tas digantung di Spacer B; tekan telapak sampai 40 kg dicek dengan timbangan badan, di atas 6 kg dinyatakan sebagai perpanjangan garis | Tambah titik dengan beban lain bila tersedia dan aman |
-| R4 | PCB pertama bermasalah (lead time ≈ 2 minggu, tanpa iterasi kedua sebelum G4) | DRC gagal; loopback gagal di breadboard | Gerber dikumpulkan lebih awal; draf v1 take-home diperiksa lebih dulu; soket (bukan solder langsung) untuk ESP32 | Prototipe di breadboard/perfboard dengan kabel jumper |
-| R5 | Timing firmware meleset (tare dan baca blocking; S2 menuntut 100 ms) | Hitung mundur tersendat | Pewaktuan `millis()`; blocking dibatasi ke dua titik | Turunkan beban LCD; refresh dipisah |
-| R6 | Jalur logging bergantung laptop | Baris tidak tertulis | Protokol ACK + checksum; Serial Monitor sebagai cadangan | Salin manual dari Serial Monitor |
-| R7 | Housing melentur/patah atau dua bagian bersentuhan | Pembacaan tidak linier; bunyi gesek | Aluminium 140 x 40 x 8 (6061 atau 5052); celah 3,0 mm; uji beban bertahap | Pelat lebih tebal atau bracket logam |
-| R8 | Lubang baut melemahkan penampang pelat di pangkal | Retak halus di sekitar lubang | σ penampang berlubang dihitung (batas atas ≈100,5 MPa untuk Ø6,6 dan `boss_L` 24, faktor aman 2,4; HL9); counterbore tidak dipakai | Pelat lebih tebal |
-| R9 | Kabel load cell tertarik terbaca sebagai gaya | Pembacaan bergeser saat kabel disentuh | Penjepit kabel di A; uji tarik kabel (E6) | Rute kabel diubah; tambah penahan |
-| R10 | Pelat logam butuh akses bengkel dan anggaran | Tidak ada jasa potong | Pesan potong dan bor sekaligus; cadangan 1 pelat | Gunakan bengkel kampus atau jasa luar |
-| R11 | Tegangan 5 V dari backpack LCD masuk ke pin ESP32 | SDA/SCL terukur 4,93 V (✔ 15 Okt. 2026) | Level shifter BSS138; GPIO 21/22 hanya ke sisi LV; uji VIN langsung di bench dibatasi singkat | Lepas pull-up backpack |
-| R12 | Modul terpasang terbalik di soket tak berkunci (shifter terbalik 180° memberi 5 V ke sisi LV dan GPIO) | Modul panas/tidak menyala; LV terukur 5 V | Pin 1 dan sisi HV/LV ditandai di B.Silkscreen; cek tegangan LV sebelum ESP32 dicolok | Ganti modul; periksa GPIO 21/22 |
-| R15 | Logam dan jalur dekat antena DevKit melemahkan radio | RSSI rendah bila WiFi/Bluetooth dipakai | Zona 15 mm di samping dan depan antena bebas tembaga, komponen, via; level shifter dipindah ke sisi pin 30 | Logging inti lewat USB, tidak bergantung radio |
-| R13 | Kondensasi dan kelembapan merusak load cell | Nol bergeser, resistansi isolasi turun | Penyimpanan kedap udara dengan silika gel; suhu ruang sebelum buka | Ganti silika gel; keringkan perlahan |
-| R14 | Beban lebih tak sengaja | Pembacaan > 70 kg | Validasi rentang; batas aman 96 kgf | Stop overload mekanis ditambahkan |
+| # | Risiko | Tanda dini | Mitigasi | Fallback | Status akhir |
+|---|--------|------------|----------|----------|--------------|
+| R1 | Load cell tidak sesuai spesifikasi yang diasumsikan | Resistansi/dimensi/keluaran menyimpang | Pemeriksaan kedatangan (✔ resistansi dan dimensi lolos); uji linearitas sendiri | Kalibrasi ulang; ganti unit bila di luar toleransi | Faktor skala nominal dari datasheet meleset ±21 %; diatasi kalibrasi sendiri (R² 0,99999) |
+| R2 | Gaya kecil dibanding kapasitas 80 kg; noise dan drift terasa pada ujung bawah | Noise besar pada E1 | Rata-rata buffer; tare tiap percobaan; dicatat σ | Naikkan jumlah sampel rata-rata | Tidak terjadi: E1 σ ≈ 0,7 g |
+| R3 | Beban acuan besar tidak aman/tersedia | Tas beban berayun atau sling bergeser | Kalibrasi 0–6 kg dengan tas digantung di Spacer B; tekan telapak dicek dengan timbangan badan, di atas 6 kg dinyatakan sebagai perpanjangan garis | Tambah titik dengan beban lain bila tersedia dan aman | Dijalankan seperti mitigasi (4 Des. 2026) |
+| R4 | PCB pertama bermasalah (lead time ≈ 2 minggu, tanpa iterasi kedua sebelum G4) | DRC gagal; loopback gagal di breadboard | Gerber dikumpulkan lebih awal; draf v1 take-home diperiksa lebih dulu; soket (bukan solder langsung) untuk ESP32 | Prototipe di breadboard/perfboard dengan kabel jumper | Tidak terjadi: papan nomor 1 bekerja pada nyala pertama (2 Des. 2026) |
+| R5 | Timing firmware meleset (tare dan baca blocking) | Hitung mundur tersendat | Pewaktuan `millis()`; baca HX711 dan tare tanpa menunggu | Turunkan beban LCD; refresh dipisah | Tidak terjadi: putaran `loop()` terlama ≈ 30 ms; S2 diubah ke 500 ms |
+| R6 | Jalur logging bergantung laptop | Baris tidak tertulis | Protokol ACK + checksum; layar `GAGAL SIMPAN` | Nilai tetap di layar dan Serial | Hanya saat diuji sengaja (4 Des. 2026); semua sesi lab dan demo tersimpan |
+| R7 | Spacer A (PLA) retak di bawah ujung tetap bila tekan telapak melewati batas | Retak atau PLA memutih di dinding kantong | Batas 40 kg dengan faktor keamanan 3; firmware `ERR` di atas 40 kg; periksa Spacer A setelah uji tekan maksimum | Cetak ulang Spacer A | Tidak ada catatan retak sampai demo UAS; firmware hanya memberi tanda, tidak menahan gaya |
+| R9 | Kabel load cell tertarik | Galat HX711 atau bacaan bergeser saat kabel disentuh | Klem kabel di Spacer A | Rute kabel diubah; tambah penahan | Terjadi: kabel tanpa selubung di dalam housing elektronik tertarik dan tergesek, galat HX711 (X19, 4 Des. 2026); diperbaiki 15 Des. 2026 dengan cable tie di selubung kabel. Uji tarik kabel E6 tidak dijalankan |
+| R11 | Tegangan 5 V dari backpack LCD masuk ke pin ESP32 | SDA/SCL terukur 4,93 V (✔ 15 Okt. 2026) | Level shifter BSS138; GPIO 21/22 hanya ke sisi LV; uji VIN langsung di bench dibatasi singkat | Lepas pull-up backpack | Tidak terjadi: level shifter di PCB |
+| R12 | Modul terpasang terbalik di soket tak berkunci (shifter terbalik 180° memberi 5 V ke sisi LV dan GPIO) | Modul panas/tidak menyala; LV terukur 5 V | Pin 1 dan sisi HV/LV ditandai di B.Silkscreen; cek tegangan LV sebelum ESP32 dicolok | Ganti modul; periksa GPIO 21/22 | Tidak terjadi |
+| R13 | Kondensasi dan kelembapan merusak load cell | Nol bergeser, resistansi isolasi turun | Penyimpanan kedap udara dengan silika gel; suhu ruang sebelum buka | Ganti silika gel; keringkan perlahan | Tidak ada tanda: nol tetap di jendela −43 700 ± 20 000 counts |
+| R14 | Beban lebih tak sengaja | Pembacaan > 40 kg | Validasi rentang 40 kg di firmware; batas aman load cell 96 kgf | Tidak ada stop overload mekanis | Tidak terjadi |
+| R15 | Logam dan jalur dekat antena DevKit melemahkan radio | RSSI rendah bila WiFi/Bluetooth dipakai | Zona 15 mm di samping dan depan antena bebas tembaga, komponen, via | Logging inti lewat USB | Tidak relevan: radio tidak dipakai |
 
 ---
 
@@ -340,6 +309,9 @@ Tiap risiko: tanda peringatan dini, mitigasi, dan fallback.
 > Design review: anggota mana pun dapat ditanya tentang bagian mana pun, jadi semua anggota memahami seluruh alur ini.
 
 ### 11.2 Jadwal
+
+Semua tonggak terlaksana; demo dan ujian lisan UAS 16 Des. 2026.
+
 | Minggu | Tonggak |
 |--------|---------|
 | 5-6 | Proposal + design review; skema |
@@ -384,7 +356,8 @@ Sistem 3,3 V/5 V berdaya USB, tegangan rendah, tanpa baterai. Tidak ada tegangan
 
 ### 13.2 Keselamatan mekanik
 - Batas aman load cell 96 kgf; tidak ada penahan beban lebih (batasan).
-- Kalibrasi: tumpukan beban (Bagian 8.8 di [alur-program-hgd.md](firmware/alur-program-hgd.md)), pemandu, sepatu tertutup.
+- Kalibrasi: beban digantung di tas, tidak ditumpuk; kaki dan tangan tidak di bawah beban; sepatu tertutup (kotak Keselamatan di [protokol kalibrasi](kalibrasi/protokol-kalibrasi-hgd.md)).
+- Tekan telapak paling tinggi 40 kg, dibatasi Spacer A (PLA).
 - Baut M6 dikencangkan merata; periksa kekencangan sebelum tiap sesi.
 - Pengguna: hanya anggota tim; berhenti bila tangan sakit.
 
@@ -423,38 +396,24 @@ Lihat Bagian 4 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md). Jangan dibawa lewa
 
 ---
 
-## 15. STATUS WIP
+## 15. STATUS AKHIR
 
-### 15.1 Kemajuan per bagian (diperbarui 15 Des. 2026)
+### 15.1 Kemajuan per bagian (diperbarui 16 Des. 2026)
 | Bagian | Status | Keterangan |
 |--------|--------|------------|
-| Pengadaan | ◐ | Semua modul elektronik ada (load cell, LCD + backpack, HX711, level shifter); baut dibeli 31 Okt. 2026; pelat dan zip tie belum dibeli |
-| Pemeriksaan load cell | ◐ | Dimensi dan resistansi ✔; uji bertegangan dan E1 ✔ (15 Okt. 2026); kalibrasi ✔ (4 Des. 2026) |
+| Pengadaan | ✔ | Semua modul elektronik (load cell, LCD + backpack, HX711, level shifter) dan baut (31 Okt. 2026) dibeli dan diajukan reimbursement; tombol dan soket dari stok lab; pelat dan zip tie tidak dibeli (tidak dipakai) |
+| Pemeriksaan load cell | ✔ | Dimensi dan resistansi ✔; uji bertegangan dan E1 ✔ (15-16 Okt. 2026); kalibrasi ✔ (4 Des. 2026) |
 | PCB `hgd-v1` | ✔ | **v1 selesai (17 Okt. 2026), disetujui; Gerber Revision 2 (12 Nov. 2026) dikumpulkan dan diteruskan ke pabrik PCB**; versi akhir 26 Okt. 2026: tiga belokan 45° dan via dijauhkan dari tepi (posisi footprint tetap); revisi 12 Nov. 2026: garis silkscreen footprint yang dekat pad dihapus (JLCDFM silkscreen ke pad 0 temuan), D2 digeser 0,52 mm segaris SW1, DRC 0 error tanpa pengecualian; pour GND dua lapis + 56 via; LED daya D2; silkscreen "Kelompok 01 / Digital Hand Grip / Dynamometer"; Gerber diekspor ulang dan dicek di JLCDFM (2 lapis, 80 x 55 mm). Papan tiba 25 Nov. 2026 (5 papan); cek multimeter tanpa daya papan 1-3 lolos 30 Nov. 2026; **papan nomor 1 disolder lengkap 2 Des. 2026**; cek pendek setelah solder lolos, nyala pertama 3V3 3,29 V dan VIN 5,0 V, LCD dan HX711 bekerja di papan |
 | Skema KiCad | ✔ | **v1 selesai (17 Okt. 2026), disetujui bersama PCB**: ERC 0 error; D2/R2; pull-up I2C dihitung dari ukuran (tanpa pull-up tambahan); breadboard sama dengan skema; judul "Digital Hand Grip Dynamometer" (19 Okt. 2026). PDF skema ✔ 26 Okt. 2026 (`pcb/kicad/pdf/skema-hgd-v1.pdf`); BOM belum |
-| Firmware | ✔ | **Dibekukan untuk UAS (15 Des. 2026): firmware 1.4.1.** Versi UTS (langkah 0-11, 27 Okt. 2026), lalu 1.1.0 (nomor sesi di flash, nomor versi, nomor boot, saklar `DEBUG_TEST_CMD`), 1.2.0 (faktor skala dan nol hasil kalibrasi), 1.3.0 (batas 40 kg, empat teks LCD), 1.4.0 (galat saat istirahat tidak membatalkan percobaan), 1.4.1 (hitung mundur kembali digambar ulang tiap 500 ms seperti UTS, P13 dikembalikan). 1.4.0 diuji di papan 4 dan 8 Des. 2026; 1.4.1 dikompilasi 15 Des. 2026, uji papan menyusul. Rincian: Bagian 19 [alur-program-hgd.md](firmware/alur-program-hgd.md) |
-| `logger.py` dan `kalibrasi.py` | ◐ | `logger.py` dikode dan diuji (U9, U10) 23 Okt. 2026, tulis-sebelum-ACK dan uji sesi penuh, X4, X14 24 Okt. 2026; langkah 10c: berkas galat dan rekaman genggaman, duplikat dengan nomor boot, penulisan terlambat bila berkas terkunci, uji U11-U14, X15, X16, E7 24 Okt. 2026 ([laptop/logger.py](laptop/logger.py)); `kalibrasi.py` belum dikode |
-| Housing grip | ✔ | Sejak 18 Nov. 2026 tanpa pelat: susunan tekan telapak (Spacer A dengan klem kabel, Spacer B, Clamp_Pad), PLA 100 % infill, dicetak 24 Nov. 2026, dirakit dan dipakai untuk kalibrasi 4 Des. 2026 serta sesi lab 4, 8, dan 15 Des. 2026. Tepi Spacer B menekan telapak: sesi dilakukan berdiri dan telapak dialasi kain di atas 10 kg. Bekas cincin klem hanya di Clamp_Pad, tanpa penyok. Desain pelat (v16) tidak dipakai |
-| Housing elektronik | ✔ | **Desain v1 selesai (17 Okt. 2026), disetujui (dikonfirmasi 17 Nov. 2026)**: lid, body, bibir, 4 snap-fit, slot kabel load cell, lubang tombol/LED (D2 dipindah ke x −15,0, 16 Nov. 2026), 4 tiang PCB di lid (17 Nov. 2026), slice uji; STEP di repo. 2 Des. 2026: dirakit dengan papan nomor 1; tombol SW1 versi paling pendek tidak mencapai lubang lid (lubangnya sesuai), jadi ditekan lewat baut atau ujung plastik pulpen; tidak dicetak ulang. Bila kelak dicetak ulang: tiang PCB dipendekkan (Bagian 14) |
+| Firmware | ✔ | **Firmware akhir 1.4.1, diuji di papan saat demo UAS 16 Des. 2026, dibekukan.** Versi UTS (langkah 0-11, 27 Okt. 2026), lalu 1.1.0 (nomor sesi di flash, nomor versi, nomor boot, saklar `DEBUG_TEST_CMD`), 1.2.0 (faktor skala dan nol hasil kalibrasi), 1.3.0 (batas 40 kg, empat teks LCD), 1.4.0 (galat saat istirahat tidak membatalkan percobaan), 1.4.1 (hitung mundur kembali digambar ulang tiap 500 ms seperti UTS, P13 dikembalikan). Rincian: Bagian 19 [alur-program-hgd.md](firmware/alur-program-hgd.md) |
+| `logger.py` | ✔ | Dikode dan diuji 23-24 Okt. 2026 (U9, U10, X4, X14, X16); sejak 3 Des. 2026 satu folder CSV per sesi dan kode peserta; dipakai di semua sesi lab dan demo UAS. `kalibrasi.py` tidak dibuat: regresi kalibrasi dikerjakan di spreadsheet (Bagian 8.10 alur program) |
+| Housing grip | ✔ | Sejak 18 Nov. 2026 tanpa pelat: susunan tekan telapak (Spacer A dengan klem kabel, Spacer B, Clamp_Pad), PLA 5 dinding infill 80 %, dicetak 24 Nov. 2026, dirakit dan dipakai untuk kalibrasi 4 Des. 2026 serta sesi lab 4, 8, dan 15 Des. 2026. Tepi Spacer B menekan telapak: sesi dilakukan berdiri dan telapak dialasi kain di atas 10 kg. Bekas cincin klem hanya di Clamp_Pad, tanpa penyok. Desain pelat (v16) tidak dipakai |
+| Housing elektronik | ✔ | Desain v1 disetujui 17 Nov. 2026: lid, body, bibir, 4 snap-fit, slot kabel load cell, lubang tombol/LED, 4 tiang PCB di lid. Dicetak, lalu 2 Des. 2026 dirakit dengan papan nomor 1; tombol SW1 versi paling pendek tidak mencapai lubang lid (lubangnya sesuai), jadi ditekan lewat ujung pulpen; tidak dicetak ulang |
 | Kalibrasi | ✔ | ✔ Data diambil dan diolah 4 Des. 2026 (−42 192 counts/kg, Bagian 8.10 di [alur-program-hgd.md](firmware/alur-program-hgd.md)). ✔ Cek di alat dengan firmware 1.3.0: selisih +10 sampai +12 g saat beban diam. ✔ Verifikasi 8 Des. 2026 tanpa melepas spacer: beban lab 5 kg terbaca 20 g lebih, yaitu berat tasnya (bebannya terbaca tepat); dumbbell 1 + 2 kg dengan tas +38 g |
-| Pengujian | ✔ | Tahap UTS: U1-U14, E1, E7, E8, X1a/X1b, X4, X5, X8, X14-X18 (Okt. 2026). Tahap UAS di PCB + housing: sesi 5 (4 Des. 2026) dan sesi 23 (8 Des. 2026) tersimpan lengkap, semua baris ACK, 0 NAK; latensi LED 0,30-0,36 ms dan putaran `loop()` terlama 30,4 ms (sesi 23); galat HX711 karena kabel (X19) terdeteksi dan tercatat; 15 Des. 2026 penyebabnya diperbaiki (kabel load cell diikat cable tie) dan uji tarik-goyang tanpa galat. U8 penuh tidak dijalankan |
-| Dokumen | ◐ | Catatan proyek v62, panduan menjalankan v2, protokol arus rail v2 (dengan gambar wiring breadboard), alur program v7 (isi sampai langkah 11, rencana proyek akhir di Bagian 19), teks LCD v4, README dengan urutan baca firmware, protokol uji bench v3, desain PCB v10, rangkuman pembacaan multimeter v1, log kerja KiCad v3, README KiCad v8, housing elektronik v9, tabel pengukuran, sitasi v1, datasheet library |
+| Pengujian | ✔ | Tahap UTS: U1-U14, E1, E7, E8, X1a/X1b, X4, X5, X8, X14-X18 (Okt. 2026). Tahap UAS di PCB + housing: sesi 5 (4 Des. 2026) dan sesi 23 (8 Des. 2026) tersimpan lengkap, semua baris ACK, 0 NAK; latensi LED 0,30-0,36 ms dan putaran `loop()` terlama 30,4 ms (sesi 23); galat HX711 karena kabel (X19) terdeteksi dan tercatat; 15 Des. 2026 penyebabnya diperbaiki (kabel load cell diikat cable tie) dan uji tarik-goyang tanpa galat. Demo UAS 16 Des. 2026 (firmware 1.4.1): sesi 052 lengkap, semua ACK, 0 NAK, latensi LED 0,26-0,34 ms, `loop()` terlama 30,0 ms (X21). U8 penuh tidak dijalankan |
+| Dokumen | ✔ | Semua dokumen diperbarui ke status akhir 16 Des. 2026 (versi di peta dokumen di atas) |
 
-### 15.2 Yang akan dikerjakan berikutnya
-1. ✔ PCB disetujui; Gerber Revision 2 dikumpulkan 12 Nov. 2026; papan tiba 25 Nov. 2026; ✔ papan nomor 1 disolder 2 Des. 2026; ✔ cek pendek setelah solder, nyala pertama (3V3 3,29 V, VIN 5,0 V), LCD dan HX711 bekerja. Berikutnya, uji lengkap, lalu rakit ke housing elektronik.
-2. ✔ PDF skema (26 Okt. 2026); ✔ BOM proyek diperbarui dari bukti beli (Bagian 7.1, 17 Nov. 2026); BOM dengan kolom sesuai modul belum.
-3. Bahan laporan PCB: ✔ tangkapan ERC, DRC, Assign Footprints, dan render papan/3D (26 Okt. 2026, `pcb/gambar/`); belum: lebar jalur 5V, data papan, review papan tim lain.
-4. Housing elektronik: ✔ lubang tombol dan LED (SW1, D1, D2; D2 di x −15,0 sejak 16 Nov. 2026); ✔ desain disetujui (17 Nov. 2026); belum: kupon uji pas (fit coupon) sesuai modul cetak 3D (cetak uji satu lidah dan slot, satu sudut lid dengan tiang PCB); ✔ tiang PCB di lid (17 Nov. 2026; di bawah PCB pasang mur tanpa ring di H1, dekat jalur GPIO27); cetak setelah PCB tiba.
-5. Jalankan U8 penuh (10 tap, 10 tahan). U6 ✔ (24 Okt. 2026).
-6. Ukur tinggi penutup strain gauge dan kepala flange bolt (dokumen [tabel-pengukuran-hgd.xlsx](pengukuran/tabel-pengukuran-hgd.xlsx)); dimensi, ulir, pola lubang, dan posisi kabel load cell sudah terukur.
-7. ✔ Kode firmware bertahap: sensor → tombol → mesin state → LCD → catat/ACK (langkah 0-11 selesai 24 Okt. 2026, dikumpulkan untuk UTS). Proyek akhir: perubahan di Bagian 19 alur program, lalu uji ulang di papan.
-8. ✔ Kode `logger.py` dan jalankan U9, U10 (23-24 Okt. 2026).
-9. ✔ Desain housing grip disetujui (17 Nov. 2026). Kupon uji pas spacer PLA (pola lubang, klem kabel) sesuai modul cetak 3D. Pesan pelat 140 x 40 x 8 (6061-T6, dikonfirmasi penjual); ✔ Spacer A dan B, klem kabel, dan pelat dimodelkan di Fusion (17 Nov. 2026); ✔ gambar kerja pelat (17 Nov. 2026); cari bengkel untuk bor; cetak uji klem; lalu bor pelat dan rakit (HL11). Ridge menyusul.
-10. Susun daftar sitasi (Bagian 2 di [sitasi-hgd.md](sitasi/sitasi-hgd.md)).
-11. ✔ UTS: arus tiap rail (24 Okt. 2026, Bagian 5.1 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md)), brief, video, ZIP firmware (`firmware/hgd/hgd/`), logbook (dikumpulkan 27 Okt. 2026).
-12. ✔ Kalibrasi 6 titik dengan galat tiap titik (4 Des. 2026); skala nominal di firmware sudah diganti. Sisa: cek angka LCD dengan beban yang diketahui.
-
-### 15.3 Perubahan
+### 15.2 Perubahan
 | Versi | Tanggal | Perubahan |
 |-------|---------|-----------|
 | v1 | 13 Okt. 2026 | Alur proyek dipecah: firmware ke `alur-program-hgd.md`, perangkat keras ke `desain-pcb-hgd.md`, sisanya ke Bagian ini |
@@ -464,12 +423,11 @@ Lihat Bagian 4 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md). Jangan dibawa lewa
 
 ## 16. LOG CROSS-CHECK DAN AUDIT
 
-*Jejak pemeriksaan catatan terhadap dokumen resmi (Rubrik, Panduan, Template).*
+*Riwayat pemeriksaan catatan terhadap dokumen resmi (Rubrik, Panduan, Template) selama proyek. Semua temuan di bawah sudah ditutup.*
 
-- Rubrik skor resmi: 4 kriteria (bukan 6), masing-masing 0-100, skor = rata-rata. Sudah dikoreksi di Bagian 4.2.
-- Tenggat gerber: konflik panduan (Minggu 7) dan panduan tugas (Minggu 8) belum terkonfirmasi (Bagian 4.1).
-- Media logging: SD card hanya fasilitas opsional lab (satu unit); cloud opsional menurut Panduan; keputusan: CSV lewat USB-Serial sebagai inti (Bagian 5 dan Bagian 15.1 di [alur-program-hgd.md](firmware/alur-program-hgd.md)).
-- Persyaratan format resmi: status per item di Bagian 4.3.
+- v77 (18 Des. 2026): repo dibuat cukup untuk dipelajari dan dibuat ulang sendiri. Ditambah: `membuat-ulang-hgd.md` dan berkas STL yang dicetak. Dihapus: lampiran lama alur program (Bagian 15-17) dan rencana kalibrasi dua batang (8.2-8.9 lama), tab Mekanik di `hgd_perhitungan.xlsx`, tab Pelat logam di `tabel-pengukuran-hgd.xlsx`, lembar kosong E1 di `e1-noise-hgd.xlsx`. Dibetulkan: infill bagian grip 80 % dengan 5 dinding (sebelumnya tertulis 100 %; batas hitungan menjadi ≈ 40,5 kg, batas 40 kg tetap), data contoh di blok Kalibrasi diganti data 4 Des. 2026, status komponen di `pcb_netlist.xlsx`.
+- v76 (16 Des. 2026): penelusuran stale seluruh repo sebelum pembekuan. Dihapus: Bagian 4.2 dan 4.3 (checklist dan format proposal), 15.2 (rencana kerja), pertanyaan terbuka, temuan audit yang sudah ditutup, risiko pelat (R8, R10). Diperbarui ke status akhir: peta dokumen, tanda baca, 2.5, 4.1, Bagian 7, 8, 9.1, 9.2, 10 (kolom status akhir), 11.2, 15.1. Ikut dihapus dari repo: `housing-load-cell/asumsi.md`, gambar SVG pelat dan `generate_drawings.py`, `datasheet/daftar-isian-datasheet.md`. Baris "Posisi saat ini" dipangkas ke status akhir (status per tanggal tetap di log ini); arti tanda `[sitasi]` diperjelas (sumber tidak dicari). Dokumen lain ikut diperbarui: alur program v15, desain PCB v11, KiCad README v9, housing elektronik v12, protokol kalibrasi v5, panduan v4, hasil multimeter v2, sitasi v2, datasheet ditutup; judul grafik `plot_grip.py`/`plot_session.py` tidak lagi menyebut "belum terkalibrasi".
+- v75 (16 Des. 2026): proyek selesai, repo dibekukan permanen. Demo dan ujian lisan UAS 16 Des. 2026; firmware 1.4.1 diuji di papan saat demo (X21 di alur program v14). Posisi saat ini, peta, dan Bagian 15.1 diperbarui.
 - v74 (15 Des. 2026): tahap UAS, repo dibekukan. Firmware 1.4.1 (P13 dikembalikan: hitung mundur seperti UTS). Status 15.1 diperbarui (firmware, housing grip tekan telapak, kalibrasi + verifikasi 8 Des., pengujian UAS). Penyebab galat HX711 (X19) ditemukan dan diperbaiki dengan cable tie.
 - v73 (4 Des. 2026): firmware 1.4.0: galat saat istirahat tidak lagi membatalkan percobaan; tahan tombol 1,5 s mengembalikan alat ke istirahat dengan sisa hitungan yang sama (P5 diubah, Bagian 6.2 dan 19 [alur-program-hgd.md](firmware/alur-program-hgd.md) v12). Teks LCD tetap. Diuji di papan 4 Des. 2026 (X20), bersama layar `GAGAL SIMPAN`.
 - v72 (4 Des. 2026): firmware 1.3.0: `MAX_FORCE_KG` 80 → 40 kg, sama dengan batas Spacer A di protokol kalibrasi (asal angka: Bagian 7.4 di [alur-program-hgd.md](firmware/alur-program-hgd.md); wajib dijelaskan di laporan akhir), dan empat teks LCD (petunjuk keluar di layar galat dan gagal simpan, `Istirahat`, nomor sesi saat tersimpan). Alur program v11, teks LCD v5. Diuji di papan 4 Des. 2026 (Bagian 11 dan 19 alur program), lalu `DEBUG_TEST_CMD` = 0 untuk build akhir.
@@ -521,7 +479,7 @@ Temuan pada catatan ini yang sudah diperbaiki di v26: harga load cell (Rp115.000
 
 ### Audit desain housing
 
-Audit v27 dan v28 (kekakuan batang, arah beban kalibrasi, hasil gambar v4) dipindah ke [desain-housing-load-cell.md, HL19](housing-load-cell/desain-housing-load-cell.md#hl19-riwayat-koreksi-dan-audit).
+Audit v27 dan v28 (kekakuan batang, arah beban kalibrasi, hasil gambar v4) menyangkut desain pelat; tersimpan di riwayat Git dokumen housing grip (sampai v19).
 
 ### Temuan audit v38
 
@@ -530,8 +488,3 @@ Audit v27 dan v28 (kekakuan batang, arah beban kalibrasi, hasil gambar v4) dipin
 3. **Warna kabel load cell:** datasheet memberi merah/hitam sebagai eksitasi dan hijau/putih sebagai sinyal; pada barang ini pengukuran menunjukkan eksitasi = hitam dan putih, sinyal = merah dan hijau (Bagian 9.1 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md)). Jangan menyambung berdasarkan warna datasheet atau listing.
 4. **README repo** masih menulis bahwa belum ada data pengukuran load cell. Diperbarui di v44 (ada data resistansi, dimensi, dan noise E1).
 5. **Eksitasi load cell** diturunkan dari catu modul HX711 (3,3 V pada PCB v1), jadi skala penuh jembatan paling tinggi sekitar 6,6 mV (2,0 mV/V x 3,3 V), bukan 10 mV pada 5 V, dan sinyal per kg sekitar 0,083 mV, bukan 0,125 mV. Jumlah counts per kg praktis tetap (rasiometrik), tetapi noise relatif lebih besar. DS-HX1 memuat tabel perkiraan noise per eksitasi; ukur E+ pada modul yang tiba.
-
-### Pertanyaan terbuka
-
-- Apakah pengukuran memakai satu tangan dominan saja atau kedua tangan bergantian (protokol V1 menyebut bergantian)?
-- Apakah tugas PCB kelas mensyaratkan alat desain, ukuran maksimum, atau jumlah lapisan tertentu (materi belum tersedia).

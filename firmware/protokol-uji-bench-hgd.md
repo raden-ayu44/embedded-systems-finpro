@@ -80,9 +80,9 @@ Urutan ini sengaja: E1 setelah pemanasan (syarat E1 di Bagian 3.3 di [alur-progr
 | 15 Okt. 2026 (ulang) | Dingin, tanpa pemanasan | 706; 38,2 counts (0,0007 kg); 206 counts (0,004 kg) | - | - | 3 TAP, 1 HOLD benar | - | Drift ≈ 60 counts dalam ≈ 2 menit |
 | **16 Okt. 2026** | **Pemanasan ≈ 11 menit** | **705; 35,0 counts (0,0007 kg); 206 counts (0,004 kg)** | Drift ≈ 80 counts (≈ 1,5 g), stabil setelah 4-5 menit (blok 75 s dalam ±25 counts) | Positif; puncak ≈ 2,5-2,9, ≈ 2,5-2,9, ≈ 3,1 kg (tahan ≈ 9 s); setelah lepas +0,012 kg, turun ke +0,004 kg dalam ≈ 12 s | 2 TAP, 2 HOLD benar | Offset −39.030 sampai −38.978 (selisih 84 counts); sebaran tare 66-104 counts | **Hasil E1 resmi.** ≈ 10 baris serial rusak, diabaikan |
 
-Kumulatif U8: 5 TAP dan 3 HOLD benar; uji 10/10 (langkah 7) belum.
+Kumulatif U8: 5 TAP dan 3 HOLD benar; uji 10/10 (langkah 7) tidak dicatat.
 
-Data lengkap (semua baris E1 15 dan 16 Okt. 2026, pemanasan, uji tekan, log mentah) ada di [e1-noise-hgd.xlsx](../pengukuran/e1-noise-hgd.xlsx), dengan lembar kosong "E1 rakitan akhir" untuk dibandingkan setelah housing dirakit.
+Data lengkap (semua baris E1 15 dan 16 Okt. 2026, pemanasan, uji tekan, log mentah) ada di [e1-noise-hgd.xlsx](../pengukuran/e1-noise-hgd.xlsx). Uji E1 tidak diulang di housing.
 
 ---
 

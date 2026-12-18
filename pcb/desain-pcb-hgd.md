@@ -3,10 +3,10 @@ title: Desain PCB dan Skema - Hand Grip Dynamometer
 
 ---
 
-# Desain PCB dan Skema - Hand Grip Dynamometer (v10)
+# Desain PCB dan Skema - Hand Grip Dynamometer (v12)
 **Proyek akhir - embedded system**
 
-> Skema dan PCB (skema termasuk): komponen, alokasi pin, rantai sinyal, load cell, catu daya, keputusan catu LCD, wiring antarmodul, PCB `hgd-v1` (KiCad), netlist, usulan penempatan, pemeriksaan load cell, dan sisa pekerjaan. Berkas netlist dan daftar komponen: `pcb_netlist.xlsx`; berkas KiCad: [kicad/](kicad/README.md); PDF skema: [kicad/pdf/skema-hgd-v1.pdf](kicad/pdf/skema-hgd-v1.pdf); gambar penempatan: [gambar/penempatan-pcb-hgd.svg](gambar/penempatan-pcb-hgd.svg); tangkapan ERC, DRC, Assign Footprints, dan render papan di [gambar/](gambar/); log langkah KiCad: [log-kerja-kicad-hgd.md](log-kerja-kicad-hgd.md). Firmware ada di [alur-program-hgd.md](../firmware/alur-program-hgd.md); induk: [catatan-proyek-hgd.md](../catatan-proyek-hgd.md).
+> Skema dan PCB (skema termasuk): komponen, alokasi pin, rantai sinyal, load cell, catu daya, keputusan catu LCD, wiring antarmodul, PCB `hgd-v1` (KiCad), netlist, usulan penempatan, pemeriksaan load cell, dan status akhir. Berkas netlist dan daftar komponen: `pcb_netlist.xlsx`; berkas KiCad: [kicad/](kicad/README.md); PDF skema: [kicad/pdf/skema-hgd-v1.pdf](kicad/pdf/skema-hgd-v1.pdf); gambar penempatan: [gambar/penempatan-pcb-hgd.svg](gambar/penempatan-pcb-hgd.svg); tangkapan ERC, DRC, Assign Footprints, dan render papan di [gambar/](gambar/); log langkah KiCad: [log-kerja-kicad-hgd.md](log-kerja-kicad-hgd.md). Firmware ada di [alur-program-hgd.md](../firmware/alur-program-hgd.md); induk: [catatan-proyek-hgd.md](../catatan-proyek-hgd.md).
 
 ---
 
@@ -18,11 +18,11 @@ title: Desain PCB dan Skema - Hand Grip Dynamometer
 | Penguat + ADC | Modul HX711 (papan XFW-HX711), kanal A, gain 128, 10 SPS | Digitalisasi | ✔ ada; merespons dan lolos uji noise E1 (15 Okt. 2026); 24 x 15,6 mm terukur |
 | Tampilan | LCD 16x2 HS1602A + backpack I2C (PCF8574T, alamat 0x27) | Teks per state | ✔ ada; alamat 0x27 terbaca (U4) |
 | Penggeser level | Modul level shifter dua arah 4 kanal berbasis MOSFET BSS138 | SDA/SCL 5 V (LCD) ↔ 3,3 V (ESP32) | ✔ sudah tiba; jarak baris header 10,16 mm (jangka sorong) |
-| Indikator | LED 5 mm + R1 **220 ohm** | Sinyal "sedang direkam" | ▣ dari komponen tim |
+| Indikator | LED 5 mm + R1 **220 ohm** | Sinyal "sedang direkam" | ✔ dari komponen tim; terpasang di PCB 2 Des. 2026 |
 | Indikator daya | LED merah 3 mm (D2) + R2 **220 ohm** dari +3V3 | Menyala selama papan berdaya, tidak bergantung firmware | ✔ di skema dan PCB; diuji di breadboard (17 Okt. 2026) |
-| Input | Tactile push button 6 x 6 mm, batang 13 mm, 1 buah | START, NEXT, RESTART | ▣ dari komponen tim |
-| PCB | `hgd-v1` (KiCad), dua lapis, 80 x 55 mm | Dudukan DevKit, modul, tombol, LED | ✔ **v1 selesai, disetujui; Gerber Revision 2 (12 Nov. 2026) dikumpulkan dan diteruskan ke pabrik PCB**; versi akhir 26 Okt. 2026 (judul "Digital Hand Grip Dynamometer", belokan 45°, via dijauhkan dari tepi), direvisi 12 Nov. 2026 (garis silkscreen footprint dirapikan, D2 digeser 0,52 mm): ERC 0 error, DRC 0 error, breadboard sama dengan skema, Gerber dicek di JLCDFM (Bagian 8) |
-| Housing grip | Tekan telapak tanpa pelat (sejak 18 Nov. 2026): Spacer A, Spacer B, Clamp_Pad (PLA) + flange bolt M6 x 25 | Mekanik | ◐ model dicek (20 Nov. 2026); belum dicetak |
+| Input | Tactile push button 6 x 6 mm, batang 13 mm, 1 buah | START, NEXT, RESTART | ✔ tombol 6 x 6 versi pendek dari stok lab, terpasang di PCB 2 Des. 2026; ditekan lewat baut atau ujung plastik pulpen karena tidak mencapai lubang lid |
+| PCB | `hgd-v1` (KiCad), dua lapis, 80 x 55 mm | Dudukan DevKit, modul, tombol, LED | ✔ **v1 selesai, disetujui; Gerber Revision 2 (12 Nov. 2026) dikumpulkan dan diteruskan ke pabrik PCB; papan tiba 25 Nov. 2026, papan nomor 1 disolder 2 Des. 2026 (3V3 3,29 V, VIN 5,0 V) dan dipakai sampai demo UAS 16 Des. 2026**; versi akhir 26 Okt. 2026 (judul "Digital Hand Grip Dynamometer", belokan 45°, via dijauhkan dari tepi), direvisi 12 Nov. 2026 (garis silkscreen footprint dirapikan, D2 digeser 0,52 mm): ERC 0 error, DRC 0 error, breadboard sama dengan skema, Gerber dicek di JLCDFM (Bagian 8) |
+| Housing grip | Tekan telapak tanpa pelat (sejak 18 Nov. 2026): Spacer A, Spacer B, Clamp_Pad (PLA) + flange bolt M6 x 25 | Mekanik | ✔ dicetak 24 Nov. 2026, dirakit 2 Des. 2026 |
 
 Daya hanya dari USB; **tanpa baterai** (keputusan 15 Okt. 2026).
 
@@ -72,7 +72,7 @@ ESP32  ── (raw − offset) / skala = kg ── state machine
 | Resistansi (multimeter, rentang 2k) | hitam-putih 393 ohm; merah-hijau 347 ohm; pasangan silang 260-306 ohm. Dua kali pengukuran, sama |
 | Perbandingan datasheet | masukan 401 ±10 ohm (terukur 393 ✔), keluaran 350 ±5 ohm (terukur 347 ✔) |
 | **Pemetaan warna** | **Eksitasi = hitam dan putih; sinyal = merah dan hijau**. Berbeda dari datasheet (merah/hitam eksitasi). Penyambungan memakai pemetaan terukur ini, bukan warna datasheet |
-| Polaritas E+/E−, S+/S− | Tertukar hanya membalik tanda; sketsa uji punya perintah `n` untuk membalik tanda |
+| Polaritas E+/E−, S+/S− | Tertukar hanya membalik tanda; sketsa `uji_bench_hgd` punya perintah `n` untuk membalik tanda. Yang terpasang: hitam E+, putih E−, hijau A+, merah A− |
 | Noise diam (E1, 15 Okt. 2026) | σ = 38,2 counts = 0,0007 kg; peak-to-peak 206 counts = 0,004 kg (706 sampel / 60 s). Rinci di Bagian 7 di [alur-program-hgd.md](../firmware/alur-program-hgd.md) |
 | Penyimpanan | Kotak kedap udara, bungkus gelembung (sisi gelembung ke sel), silika gel di luar bungkus, laci bawah lemari; jauh dari kulkas; kabel diberi label (selotip kertas), ujung telanjang ditutup isolasi PVC atau selongsong susut |
 
@@ -149,7 +149,7 @@ Semua modul dicolok ke **soket betina** di sisi bawah PCB (Bagian 8).
 | Load cell | Terminal HX711 (E+, E−, A−, A+) | Kabel 4 inti load cell | Dipetakan sesuai Bagian 4 |
 
 - **HX711 langsung di J1:** menghilangkan pembacaan bergeser bit akibat jumper DT/SCK longgar yang merusak percobaan E1 pertama.
-- **Urutan pin J1** mengikuti urutan modul (GND, DT, SCK, VCC); cocokkan dengan silkscreen XFW-HX711 sebelum gerber.
+- **Urutan pin J1** mengikuti urutan modul (GND, DT, SCK, VCC); cocok dengan silkscreen XFW-HX711 (modul terpasang dan bekerja di papan nomor 1, 2 Des. 2026).
 - **Soket tidak berkunci:** modul shifter yang terpasang terbalik 180° memberi 5 V ke sisi LV (dan ke GPIO). Tandai pin 1 dan sisi HV/LV di silkscreen sisi bawah (B.Silkscreen).
 - LCD berada di tutup housing, jadi tetap memakai kabel (panjang ke PCB minimum 90 mm; lihat [desain-housing-elektronik.md](../housing-elektronik/desain-housing-elektronik.md)).
 
@@ -167,7 +167,7 @@ Semua modul dicolok ke **soket betina** di sisi bawah PCB (Bagian 8).
 | Gerber + bor | Diekspor ulang 12 Nov. 2026 11:14 (KiCad 10.0.6; sebelumnya 26 Okt. 2026 20:35), Revision 2 (title block papan, tanggal 2026-11-12), 12 berkas dalam `Gerber_Kelompok-01_hgd-v1.zip`: 2 lapis, 1,6 mm, 80 x 55 mm (job file: 80,05 x 55,05 termasuk tebal garis outline); aturan desain di job file: jalur minimum 0,3 mm, jarak pad/jalur 0,2 mm, jarak ke pour 0,5 mm. Dicek di JLCDFM 12 Nov. 2026: 0 sudut tajam, jarak antarjalur minimum 0,2 mm, cincin tembaga 0,25 mm, solder mask dan bor tanpa masalah; silkscreen ke pad 0 temuan (minimum 0,19 mm; 26 Okt.: 5 bahaya + 2 peringatan), tebal garis silkscreen 76 peringatan (Bagian 8.5.8). Dikumpulkan ulang 12 Nov. 2026 (pengumpulan PCB final) dan diteruskan ke pabrik. Disetujui; ZIP di [kicad/gerber/](kicad/gerber/Gerber_Kelompok-01_hgd-v1.zip) |
 | Render | Tampak atas dan bawah, papan saja ([atas](gambar/pcb-atas-hgd-v1.png), [bawah](gambar/pcb-bawah-hgd-v1.png)) dan model 3D ([atas](gambar/pcb-3d-atas-hgd-v1.png), [bawah](gambar/pcb-3d-bawah-hgd-v1.png)), dari papan 26 Okt. 2026: D2 dan garis silkscreen footprint masih versi lama |
 | Berkas | [kicad/proyek/](kicad/proyek/): proyek (`.kicad_pro`), skema, papan, STEP rakitan (12 Nov. 2026, dari papan Revision 2; tanpa soket 1x15 DevKit, tidak memengaruhi desain housing); PDF skema [kicad/pdf/skema-hgd-v1.pdf](kicad/pdf/skema-hgd-v1.pdf); langkah kerja di [log-kerja-kicad-hgd.md](log-kerja-kicad-hgd.md) |
-| Belum | Persetujuan; unggah Gerber; BOM |
+| Hasil fisik | Disetujui dan dicetak pabrik; papan tiba 25 Nov. 2026, papan nomor 1 disolder 2 Des. 2026 (3V3 3,29 V, VIN 5,0 V); BOM di Bagian 7.1 [catatan proyek](../catatan-proyek-hgd.md) |
 
 ### 8.1 Keputusan desain
 | Hal | Keputusan | Alasan |
@@ -394,7 +394,7 @@ Penyimpanan: kotak kedap udara dengan gelembung plastik (sisi gelembung menghada
 | U4 pemindai I2C | ✔ 0x27 |
 | U5 tegangan SDA/SCL backpack (di VIN) | 4,93 V → level shifter wajib (Bagian 6) |
 | U7 HX711 | ✔ DT turun, modul merespons |
-| U8 tombol dan LED | ◐ 3 TAP dan 1 TAHAN terklasifikasi benar (uji penuh 10/10 belum) |
+| U8 tombol dan LED | Sebagian: 3 TAP dan 1 TAHAN terklasifikasi benar; uji penuh 10/10 tidak dijalankan (batasan) |
 | E1 noise 60 s | ✔ σ 38,2 counts (0,0007 kg); `THRESHOLD_ONSET_KG` = 1,0 kg |
 
 ### 9.3 Kode uji
@@ -405,21 +405,21 @@ Penyimpanan: kotak kedap udara dengan gelembung plastik (sisi gelembung menghada
 
 ---
 
-## 10. Sisa pekerjaan
+## 10. Status akhir
 
 1. ✔ Jarak baris header level shifter terukur 10,16 mm; J3-J4 memakai jarak ini.
-2. Ukur jarak header HX711 ke tepi modul (asumsi 1,5 mm) dan cocokkan urutan pin J1 dengan silkscreen modul.
+2. ✔ Header HX711 dan urutan pin J1: modul terpasang di J1 dan bekerja di papan nomor 1 (2 Des. 2026).
 3. ✔ Berkas KiCad dibersihkan (Bagian 8.3).
 4. ✔ Edge.Cuts 80 x 55 mm; lubang H1-H4 di sudut, pola sama dengan LCD dan DevKit (keputusan 17 Okt. 2026; tidak ada M3 dekat SW1).
 5. ✔ Jalur dan DRC: dua lapis, sinyal 0,3 mm, rail 0,5 mm; pour GND kedua lapis dan via jahit GND (56 pada papan akhir 26 Okt. 2026); jalur mengitari zona antena.
 6. ✔ Penanda HV/LV dan label soket di B.Silkscreen; nomor tim dan nama proyek di F.Silkscreen.
-7. Uji U8 penuh (10 tap, 10 tahan). U6 (E+, E− modul HX711) ✔ 24 Okt. 2026.
-8. ✔ PCB disetujui; Gerber Revision 2 dikumpulkan 12 Nov. 2026 dan diteruskan ke pabrik. Gerber diekspor ulang dan dicek di JLCDFM 26 Okt. 2026, lalu lagi 12 Nov. 2026 (silkscreen dirapikan, D2 digeser).
-9. ◐ PDF skema ✔ 26 Okt. 2026 ([kicad/pdf/skema-hgd-v1.pdf](kicad/pdf/skema-hgd-v1.pdf)); BOM belum (kolom sesuai modul; tambahkan 2 soket 1x15 DevKit dan modul yang dicolok, Bagian 8.1a).
+7. U6 (E+, E− modul HX711) ✔ 24 Okt. 2026. U8 penuh (10 tap, 10 tahan) tidak dijalankan (batasan); tombol bekerja di semua sesi lab dan demo UAS.
+8. ✔ PCB disetujui; Gerber Revision 2 dikumpulkan 12 Nov. 2026 dan diteruskan ke pabrik. Gerber diekspor ulang dan dicek di JLCDFM 26 Okt. 2026, lalu lagi 12 Nov. 2026 (silkscreen dirapikan, D2 digeser). Papan tiba 25 Nov. 2026; cek multimeter papan 1-3 lolos 30 Nov. 2026; papan nomor 1 disolder 2 Des. 2026.
+9. ✔ PDF skema 26 Okt. 2026 ([kicad/pdf/skema-hgd-v1.pdf](kicad/pdf/skema-hgd-v1.pdf)). BOM ada di Bagian 7.1 [catatan proyek](../catatan-proyek-hgd.md).
 10. ✔ Gambar [gambar/penempatan-pcb-hgd.svg](gambar/penempatan-pcb-hgd.svg) diperbarui ke papan akhir 26 Okt. 2026 (27 Okt. 2026), disesuaikan dengan papan 12 Nov. 2026.
-11. ◐ Bahan laporan: tangkapan ERC, DRC, Assign Footprints, dan render papan/3D ✔ 26 Okt. 2026 (`gambar/`); lebar jalur dan kemampuan arus ✔ (Bagian 8.5.2); belum: data papan, review papan tim lain.
-12. Revisi v2 (bila ada): beri label nama jalur (net label) di skema (HX_DT, HX_SCK, SDA_3V3, SCL_3V3, SDA_5V, SCL_5V, BTN, LED) dan simbol daya +3V3/+5V/GND (sekarang semua sambungan masih garis kabel; ERC tetap bersih); garis silkscreen footprint pustaka yang terlalu dekat pad ✔ dirapikan 12 Nov. 2026; garis yang terlalu tipis (0,12 mm, 76 peringatan JLCDFM) masih ada (Bagian 8.5.8).
-13. ◐ `hgd-v1.step` ✔ diganti versi papan 12 Nov. 2026 (16 Nov. 2026; D2 di x 136,02). Render papan/3D di `gambar/` masih 26 Okt. (D2 di posisi lama). ✔ Lubang LED D2 di lid housing elektronik dipindah ke x −15,0 (16 Nov. 2026) ([desain-housing-elektronik.md](../housing-elektronik/desain-housing-elektronik.md) butir 5).
+11. ✔ Bahan laporan: tangkapan ERC, DRC, Assign Footprints, dan render papan/3D 26 Okt. 2026 (`gambar/`); lebar jalur dan kemampuan arus (Bagian 8.5.2).
+12. Revisi v2 tidak dibuat; papan v1 dipakai sampai akhir. Bila suatu saat dibuat: label nama jalur (net label) di skema (HX_DT, HX_SCK, SDA_3V3, SCL_3V3, SDA_5V, SCL_5V, BTN, LED) dan simbol daya +3V3/+5V/GND; garis silkscreen 0,12 mm (76 peringatan JLCDFM, Bagian 8.5.8) dipertebal; tombol SW1 yang lebih tinggi agar menembus lid.
+13. ✔ `hgd-v1.step` diganti versi papan 12 Nov. 2026 (16 Nov. 2026; D2 di x 136,02). Render papan/3D di `gambar/` tetap dari 26 Okt. (D2 di posisi lama, selisih 0,52 mm). Lubang LED D2 di lid housing elektronik dipindah ke x −15,0 (16 Nov. 2026) ([desain-housing-elektronik.md](../housing-elektronik/desain-housing-elektronik.md)).
 
 ---
 
@@ -427,6 +427,8 @@ Penyimpanan: kotak kedap udara dengan gelembung plastik (sisi gelembung menghada
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| v12 | 18 Des. 2026 | Baris "Belum" di bukti Bagian 8 diganti hasil fisik; polaritas kabel yang terpasang ditulis di Bagian 4 |
+| v11 | 16 Des. 2026 | Status akhir: papan tiba 25 Nov. 2026, papan nomor 1 disolder 2 Des. 2026 dan dipakai sampai demo UAS; LED, tombol, housing grip di Bagian 1; Bagian 10 "Sisa pekerjaan" menjadi "Status akhir" |
 | v10 | 16 Nov. 2026 | Status: PCB disetujui, Gerber Revision 2 diteruskan ke pabrik (Bagian 1, 8, 10 butir 8); `hgd-v1.step` diganti versi 12 Nov. 2026; lubang D2 di lid sudah dipindah (butir 13); ZIP Gerber Revision 2 masuk repo (`kicad/gerber/`) |
 | v9 | 12 Nov. 2026 | Revisi papan 12 Nov. 2026: garis silkscreen footprint D1, D2, R1, R2 yang dekat pad dihapus; D2 digeser 0,52 mm (segaris SW1) dengan dua segmen jalur GND; tiga via jahit di tepi bawah digeser; uji `lib_footprint_mismatch` dan `lib_symbol_mismatch` diatur ignore (pengecualian dihapus); ERC dan DRC ulang; Gerber diekspor ulang dan dicek di JLCDFM (silkscreen ke pad 0 temuan); gambar penempatan disesuaikan; render dan STEP belum dibuat ulang |
 | v8 | 27 Okt. 2026 | Versi akhir papan 26 Okt. 2026: judul "Digital Hand Grip Dynamometer", silkscreen tiga baris di kedua sisi (18 Okt.), tiga belokan 45° dan via dijauhkan dari tepi (posisi footprint tetap; 56 via GND), stackup; ERC dan DRC ulang (DRC 3 pengecualian, spoke thermal U2 tidak lagi); Gerber diekspor ulang dan dicek di JLCDFM; Bagian 8.1a daftar Assign Footprints; Bagian 8.5 setelan KiCad langkah demi langkah (Board Setup, routing, area antena, pour GND, DRC, Plot, bor, ZIP); hasil JLCDFM; kemampuan arus jalur (IPC-2221); daftar silkscreen; revisi v2 di Bagian 10; PDF skema, `.kicad_pro`, tangkapan dan render di repo; gambar penempatan diganti versi papan akhir 26 Okt. (dicek terhadap berkas papan); STEP diganti versi 26 Okt. (tanpa soket DevKit) dan salinan verbatim dihapus |

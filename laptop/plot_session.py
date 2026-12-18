@@ -23,7 +23,8 @@ Cara pakai di Google Colab (pandas dan matplotlib sudah ada):
 Judul memuat identitas sesi: kode peserta, nomor sesi, boot, tanggal, dan jam.
 logger.py menulis satu berkas per sesi, jadi boot/sesi hanya perlu untuk CSV lama (satu berkas per
 hari). Tanpa boot/sesi: dipakai sesi lengkap (tiga percobaan dengan ref) yang paling akhir di berkas.
-Nilai kg memakai skala firmware; sebelum kalibrasi itu skala nominal.
+Nilai kg memakai skala firmware: sejak firmware 1.2.0 skala hasil kalibrasi 4 Des. 2026
+(-42192 counts/kg); CSV dari firmware yang lebih lama memakai skala nominal.
 """
 
 import argparse
@@ -190,7 +191,7 @@ def plot_series(data, ident, out):
     fig.suptitle(f"{ident}: tiga percobaan berurutan", x=0.01, ha="left",
                  fontsize=13, color=INK, y=1.02)
     subtitle(fig, "Titik = sampel HX711 (≈ 85 ms); titik besar = 5 sampel jendela ref; garis hitam = ref; "
-                  "garis putus = ambang onset 1 kg. Jeda dari jam laptop (±1 s). Skala nominal, belum terkalibrasi.")
+                  "garis putus = ambang onset 1 kg. Jeda dari jam laptop (±1 s). Skala hasil kalibrasi 4 Des. 2026 (firmware ≥ 1.2.0).")
     fig.savefig(out, facecolor="white", bbox_inches="tight")
     plt.close(fig)
     print(f"[plot] {out}")
@@ -221,7 +222,7 @@ def plot_overlap(data, ident, out):
         title += f" (puncak {kg2(max(refs))} kg, rerata {kg2(sum(refs) / 3)} kg)"
     ax.set_title(title, loc="left", fontsize=13, color=INK, pad=24)
     ax.text(0, 1.02, "Titik = sampel HX711 (≈ 85 ms); titik besar = 5 sampel jendela ref. "
-            "Skala nominal, belum terkalibrasi.", transform=ax.transAxes, fontsize=9.5, color=INK_2)
+            "Skala hasil kalibrasi 4 Des. 2026 (firmware ≥ 1.2.0).", transform=ax.transAxes, fontsize=9.5, color=INK_2)
     leg = ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=9.5,
                     borderaxespad=0)
     for txt in leg.get_texts():

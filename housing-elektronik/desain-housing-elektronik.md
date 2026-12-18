@@ -3,24 +3,26 @@ title: Desain Housing Elektronik - Hand Grip Dynamometer
 
 ---
 
-# Desain Housing Elektronik - Hand Grip Dynamometer (v11)
+# Desain Housing Elektronik - Hand Grip Dynamometer (v13)
 **Proyek akhir - embedded system**
 
 > Housing elektronik: wadah PCB, ESP32, modul HX711, level shifter, LCD, tombol, dan LED. Housing grip (load cell) ada di [desain-housing-load-cell.md](../housing-load-cell/desain-housing-load-cell.md); ukuran komponen di [tabel-pengukuran-hgd.xlsx](../pengukuran/tabel-pengukuran-hgd.xlsx); PCB di [desain-pcb-hgd.md](../pcb/desain-pcb-hgd.md); parameter Fusion di [fusion/](fusion/); model 3D terbaru (lid + body dengan bibir, snap-fit, dan slot-U kabel, ekspor Fusion 30 Okt. 2026): [fusion/electronics_housing_lipped.step](fusion/electronics_housing_lipped.step); model PCB untuk cek pas: [../pcb/kicad/proyek/hgd-v1.step](../pcb/kicad/proyek/hgd-v1.step); induk: [catatan-proyek-hgd.md](../catatan-proyek-hgd.md).
 
 ---
 
-## 1. Susunan ✔ desain v1 disetujui
+## 1. Susunan ✔ desain v1 disetujui, dicetak, dan dipakai
+
+**Status akhir (16 Des. 2026).** Lid dan body dicetak dari model v1 dan dirakit dengan PCB nomor 1 pada 2 Des. 2026; housing ini dipakai di semua sesi lab (4, 8, 15 Des. 2026) dan demo UAS 16 Des. 2026. Tombol SW1 yang terpasang adalah versi pendek dari stok lab, jadi tidak mencapai lubang lid; tombol ditekan lewat baut atau ujung plastik pulpen melalui lubang itu. Kabel load cell di dalam housing diikat cable tie pada selubungnya sejak 15 Des. 2026 (penyebab galat HX711, X19 di alur program). Teks di bawah adalah catatan desain sebelum cetak.
 
 **Status v1 (17 Okt. 2026).** Desain housing elektronik versi 1 selesai di Fusion: lid berdinding dan body baki, jendela USB dan kabel load cell, bibir 45° dan 4 snap-fit (dicek dari STEP tiap fase dan uji parameter), slice uji di Bambu Studio. Model: [fusion/electronics_housing_lipped.step](fusion/electronics_housing_lipped.step) (ekspor 17 Nov. 2026: 4 tiang PCB di lid; 16 Nov. 2026: lubang D2 di x −15,0, PCB 12 Nov. 2026 ikut dirakit di model). Gambar Fusion 17 Nov. 2026, dengan tiang PCB (tampak berwarna, tanpa ukuran; tiang terlihat di lembar terakhir, tampak bawah, menyembul ±1 mm di sudut PCB): [gambar/electronics-housing-v1-lipped-drawing.pdf](gambar/electronics-housing-v1-lipped-drawing.pdf) (21 lembar: isometrik, tampak atas, bawah, samping, lid, body, PCB) dan [gambar/electronics-housing-v1-lipped-exploded-view.pdf](gambar/electronics-housing-v1-lipped-exploded-view.pdf) (5 lembar). **Disetujui (dikonfirmasi 17 Nov. 2026).** Sisa sebelum cetak: kupon uji pas (fit coupon) sesuai modul cetak 3D (Bagian 6 butir 7). Belum dicetak; cetak menunggu PCB tiba. Sisa pekerjaan di Bagian 6.
-Wadah cetak 3D dua bagian (body dan lid) dimodelkan di Fusion (berkas `electronics_housing_v1`, belum di repo).
+Wadah cetak 3D dua bagian (body dan lid) dimodelkan di Fusion (berkas Fusion `electronics_housing_v1` tidak dimasukkan ke repo; ekspor STEP-nya ada di `fusion/`).
 
 | Bagian | Susunan |
 |---|---|
 | LCD | Dibaut ke **lid** (empat lubang M3 PCB LCD); lid duduk di atas bingkai hitam LCD |
 | Jendela lid | Seukuran **area layar** (64,5 x 14,0), bukan bingkai hitam: jendela seukuran bingkai bentrok dengan lubang baut bawah PCB LCD |
 | PCB `hgd-v1` | **Sebidang dengan PCB LCD** (keduanya z 0 sampai 1,5 di model 16 Nov. 2026), di samping LCD: tepi PCB utama 5,5 mm dari tepi PCB LCD (y −23,5 vs −18). Usulan awal (PCB di bawah LCD pada ketinggian berbeda) tidak dipakai |
-| Tombol dan LED | Di sisi atas PCB, di luar jejak PCB LCD; batang tombol 13 mm dan LED menembus lid |
+| Tombol dan LED | Di sisi atas PCB, di luar jejak PCB LCD; batang tombol 13 mm dan LED menembus lid (rencana; tombol yang terpasang lebih pendek, lihat status akhir di atas) |
 | DevKit, HX711, level shifter | Menggantung ±8,5 mm di bawah PCB pada soket (sisi bawah) |
 | Cutout | Samping untuk kabel USB dan kabel load cell |
 
@@ -52,7 +54,7 @@ Usulan bibir (Claude; dimodelkan di Fusion 17 Okt. 2026):
 | Tumpuan | Bibir ditopang tumpuan 45° di muka dalam dinding body (bibir 1,85 lebih ke dalam dari dinding body) | Tercetak tanpa support dengan body berdiri di lantainya (overhang ≤ 45°) |
 | Tampilan luar | Dinding lid dan body tetap 2,0, rata di luar, sambungan di z −22 | Tidak mengubah desain luar |
 
-Tidak bertabrakan: kedua jendela mulai di z −18,2 (di atas bibir); bagian DevKit terendah z −15,6. Belum diputuskan: penahan kabel load cell di dalam dekat jendela kanan (HX711 hanya ditahan gesekan soket J1).
+Tidak bertabrakan: kedua jendela mulai di z −18,2 (di atas bibir); bagian DevKit terendah z −15,6. Penahan kabel load cell: tidak dimodelkan; sejak 15 Des. 2026 selubung kabel diikat cable tie di dalam housing (HX711 sendiri ditahan gesekan soket J1).
 
 Gambar (v2) bergaya sama dengan gambar housing load cell: potongan A-A (x = −30, dari STEP), detail B (snap), detail C (lidah), tampak atas, tampak depan, legenda, dan arsiran.
 
@@ -114,7 +116,7 @@ Model LCD disederhanakan dari ukuran ini; nilainya ada di berkas parameter.
 | Tinggi total | 16,9 dari muka bingkai ke titik tertinggi backpack; backpack 8,4 di belakang PCB |
 | Backpack I2C | 41,6 x 18,8; tepi kanan 47,8 dari tepi kiri PCB; tepi bawah 20 dari tepi atas PCB |
 
-> Terbuka: 64,5 + 2 x 3 = 70,5, bukan 71,5 (selisih 1 mm pada margin layar). Ukur ulang sebelum jendela dicetak.
+> Catatan: 64,5 + 2 x 3 = 70,5, bukan 71,5 (selisih 1 mm pada margin layar). Tidak diukur ulang; jendela dicetak dari ukuran layar 64,5 x 14,0 dan teks LCD terbaca penuh di semua sesi.
 
 ---
 
@@ -150,28 +152,27 @@ Celah lid terhadap bingkai LCD memakai parameter tersendiri (mis. `lid_gap` 0,5 
 
 ---
 
-## 6. Sisa pekerjaan
+## 6. Status akhir butir desain
 1. ✔ Posisi PCB `hgd-v1` v1 di model Fusion (tergantung di lid).
-2. ✔ Jendela USB dan kabel load cell 15 x 9 di dinding lid (Bagian 1.2).
-3. ✔ Bibir dan 4 snap-fit dimodelkan; sketsa tonjolan, slot, dan lidah dibuat parametrik dan lolos uji parameter `snap_y`.
-4. ✔ Slice uji (X1 Carbon, Textured PEI, PLA Basic, 0,20 mm, 3 dinding, infill 15 %, lid dibalik): 90,2 g, 1 j 55 m, tanpa support. Tepi atas jendela USB dan kabel tercetak sebagai overhang 15 mm (> aturan jembatan 10 mm); support di jendela diputuskan laboran. Ukuran 105 mm, 90 g, dan 1 j 55 m melebihi batas modul: perlu izin lab/dosen.
-5. Lubang tombol dan LED di lid dari posisi SW1, D1, dan **D2 (LED daya 3 mm, ditambahkan di PCB 17 Okt. 2026)**; ukur tombol B3-B4 dan LED L1-L3 di tabel pengukuran. Di model 30 Okt. 2026 sudah ada lubang tombol Ø5,3, LED D1 Ø6,9, dan LED D2 Ø5,0 (`btn_hole_d`, `led1_hole_d`, `led2_hole_d`), masing-masing ukuran bagian + `comp_hole`. Lantai body punya 2 lubang Ø5,9 untuk menekan tombol EN dan BOOT DevKit (`floor_hole_d`). Lubang baut dari atas Ø5 (`mnt_hole_d`) = lubang PCB Ø3 + 1 mm kelonggaran + `comp_hole`. **12 Nov. 2026: D2 di PCB digeser 0,52 mm**, jadi pusat badan LED D2 sekarang x −15,0 (segaris SW1), bukan −15,52. Lubang D2 di model 30 Okt. 2026 masih di −15,52: bibir LED Ø4 di lubang Ø5 akan menyentuh tepi lubang (2 + 0,52 > 2,5 mm), jadi pindahkan lubang ke x −15,0 di Fusion sebelum dicetak. ✔ **16 Nov. 2026: lubang D2 dipindah ke x −15,0** (y −75,5, Ø5,0); dicek dari STEP: pusat badan D2 di model PCB 12 Nov. juga x −15,0, jadi celah bibir LED ke tepi lubang 0,6 mm tiap sisi. Lubang lain di lid dan body tidak berubah dari model 1 Nov.; SW1 (Ø5,3) dan D1 (Ø6,9) tetap sepusat dengan komponennya; tidak ada bagian yang beririsan dengan lid atau body.
-6. ✔ Tiang PCB di lid (17 Nov. 2026): 4 tiang Ø7 (`post_od`) dengan lubang tengah Ø3,9 (`post_bore`, tercetak ±Ø2,9), dari muka bawah pelat lid (z 9) ke muka atas PCB (z 1,45), tinggi 7,55 (`post_h`), di bawah lubang Ø5 pada pola H1-H4 (x ±37,5; y −26 dan −76). Dicek dari STEP: hanya Lid yang berubah (+801 mm³), tiang menyentuh PCB tanpa irisan, tidak mengenai komponen lain. Tiang menjorok ±1 mm keluar tepi PCB (sengaja; Ø5 menyisakan dinding 0,55, di bawah minimum 1,2). Pemasangan: baut M2,5 x 14 dari atas lid dengan ring di bawah kepala (lubang Ø5 tercetak ±Ø4, kepala baut ±4,5), menembus tiang dan PCB, mur di bawah PCB; sisa ulir ±2,9 mm untuk mur. **Peringatan (bisa merusak perangkat keras):** di sisi bawah PCB, jalur B.Cu GPIO27 (LED D1) berjarak 3,14 mm dari pusat lubang H1 (KiCad x 112,25, y 95,5), sedangkan ring M2,5 berjari-jari ±3,0 mm. Ring baja yang menggores soldermask bisa menghubungkan GPIO27 ke pour GND. Jadi di sisi bawah PCB **pasang mur tanpa ring** (atau mur/ring nilon), dan jangan kencangkan berlebihan. Pour di sekitar keempat lubang adalah GND; H1-H4 tanpa ring tembaga. LCD tidak memakai tiang (lubangnya 1,75 mm dari bingkai hitam): bingkai hitam menjadi penahan ke lid, cukup baut dan satu mur.
-7. **Kupon uji pas (fit coupon), sesuai modul cetak 3D:** salinan model yang dipotong hanya sampai fitur yang harus pas, diekspor sebagai STL terpisah, dislice dan dicek seperti bagian utama, lalu dicetak sebelum lid dan body. Kupon pertama: satu lidah dan slot (Fase 7 instruksi kerja Fusion). Kupon kedua: satu sudut pelat lid dengan satu tiang PCB, untuk mengecek baut M2,5 lewat lubang tiang dan kepala baut + ring di atas lubang Ø5. Hasil ukur kupon dibandingkan dengan model (tabel selisih CAD dan hasil cetak untuk laporan); model dikoreksi bila terlalu sesak atau longgar.
-8. Selisih margin layar 1 mm (Bagian 2).
-9. Cek pas dengan model PCB [../pcb/kicad/proyek/hgd-v1.step](../pcb/kicad/proyek/hgd-v1.step) (DevKit dan modul di sisi bawah). Sejak 27 Okt. 2026 STEP ini diekspor dari papan utama 26 Okt. dan tidak memuat dua soket 1x15 DevKit; soket tidak memengaruhi desain housing.
-10. ✔ Slot-U kabel dan lidah (Bagian 1.4) dimodelkan di Fusion; jendela kabel 15 x 9 dihapus; dicek dari STEP 30 Okt. 2026.
+2. ✔ Jendela kabel diganti slot-U dan lidah (Bagian 1.4, 30 Okt. 2026); jendela USB di dinding lid (Bagian 1.2).
+3. ✔ Bibir dan 4 snap-fit dimodelkan; sketsa tonjolan, slot, dan lidah parametrik dan lolos uji parameter `snap_y`.
+4. ✔ Slice uji (X1 Carbon, Textured PEI, PLA Basic, 0,20 mm, 3 dinding, infill 15 %, lid dibalik): 90,2 g, 1 j 55 m, tanpa support; support di jendela diputuskan laboran.
+5. ✔ Lubang tombol Ø5,3, LED D1 Ø6,9, LED D2 Ø5,0 (`btn_hole_d`, `led1_hole_d`, `led2_hole_d`), lubang EN dan BOOT Ø5,9 di lantai body (`floor_hole_d`), lubang baut Ø5 (`mnt_hole_d`). Lubang D2 dipindah ke x −15,0 (16 Nov. 2026) mengikuti PCB 12 Nov. 2026.
+6. ✔ Tiang PCB di lid (17 Nov. 2026): 4 tiang Ø7 (`post_od`), lubang tengah Ø3,9 (`post_bore`, tercetak ±Ø2,9), tinggi 7,55 (`post_h`), pada pola H1-H4 (x ±37,5; y −26 dan −76).
+7. Kupon uji pas (lidah dan slot; sudut lid dengan satu tiang) direncanakan sesuai modul cetak 3D; hasil ukurnya tidak dicatat di repo. Bagian akhir dicetak dan dirakit 2 Des. 2026.
+8. Selisih margin layar 1 mm (Bagian 2): tidak diukur ulang, layar terbaca penuh.
+9. Model PCB [../pcb/kicad/proyek/hgd-v1.step](../pcb/kicad/proyek/hgd-v1.step) tidak memuat dua soket 1x15 DevKit; soket tidak memengaruhi desain housing.
+10. Tombol SW1 yang lebih tinggi (6 x 6 x 13) tidak dibeli; tombol pendek ditekan lewat lubang lid dengan baut atau ujung pulpen (keputusan tim, tanpa cetak ulang).
+
+Housing grip (load cell) ada di [desain-housing-load-cell.md](../housing-load-cell/desain-housing-load-cell.md).
 
 ---
 
-## 7. Belum dirancang (housing grip)
-- Butir lama (stop overload pelat dan penjepit pelat A ke meja) tidak berlaku sejak 18 Nov. 2026: pelat tidak dipakai. Susunan tekan telapak (ujung tetap dijepit klem C di atas Clamp_Pad, batas tekan 40 kg) ada di [protokol kalibrasi](../kalibrasi/protokol-kalibrasi-hgd.md).
-
----
-
-## 8. Perubahan
+## 7. Perubahan
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| v13 | 18 Des. 2026 | Berkas yang dicetak ditambahkan di `stl/` (`Body.stl`, `Lid.stl`); pengaturan cetak di [membuat-ulang-hgd.md](../membuat-ulang-hgd.md) Bagian 4 |
+| v12 | 16 Des. 2026 | Status akhir: dicetak dan dirakit 2 Des. 2026, dipakai sampai demo UAS; tombol pendek ditekan lewat lubang lid; cable tie kabel load cell 15 Des. 2026; Bagian 6 "Sisa pekerjaan" menjadi status akhir; Bagian 7 lama (housing grip) dihapus |
 | v11 | 17 Nov. 2026 | 4 tiang PCB di lid (Bagian 6 butir 6), STEP baru dicek; parameter `post_od`, `post_bore`, `post_h` di CSV; peringatan ring di H1 (jalur GPIO27); kupon kedua (sudut lid dengan satu tiang). Gambar PDF Fusion diekspor ulang 17 Nov. 2026 (21 + 5 lembar) |
 | v10 | 17 Nov. 2026 | Desain v1 disetujui; Bagian 6 butir 7 menjadi kupon uji pas (fit coupon) sesuai modul cetak 3D |
 | v9 | 16 Nov. 2026 | Lubang LED D2 dipindah ke x −15,0 di Fusion, STEP baru di `fusion/` (dengan PCB 12 Nov. 2026), dicek: lubang lain sama, tanpa irisan; Bagian 1: PCB utama sebidang dengan PCB LCD, jarak tepi 5,5 mm; gambar Fusion (PDF) di `gambar/` |
