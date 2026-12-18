@@ -3,7 +3,7 @@ title: Catatan Proyek - Hand Grip Dynamometer
 
 ---
 
-# Catatan Proyek - Hand Grip Dynamometer (v77)
+# Catatan Proyek - Hand Grip Dynamometer (v78)
 **Proyek akhir - embedded system**
 
 > Catatan kerja proyek akhir mata kuliah embedded system, sekaligus **dokumen induk**: ringkasan, kebutuhan, rumusan masalah, spesifikasi, BOM, risiko, jadwal, anggaran, keselamatan, riwayat keputusan, dan log audit ada di sini; bahan teknis dipecah ke dokumen di peta di bawah. Ditulis supaya bisa dibaca sendiri (offline). Dipakai untuk G2-G4, makalah akhir, dan demo.
@@ -13,7 +13,7 @@ title: Catatan Proyek - Hand Grip Dynamometer
 | Dokumen | Isi | Status |
 |---|---|---|
 | [membuat-ulang-hgd.md](membuat-ulang-hgd.md) | Urutan membuat alat yang sama dari nol: salin repo, komponen, PCB, cetak 3D, solder, nyala pertama, firmware, kalibrasi ulang, uji akhir, dan batasannya | v1 (18 Des. 2026) |
-| [firmware/alur-program-hgd.md](firmware/alur-program-hgd.md) | Seluruh firmware dan perangkat lunak laptop: struktur berkas, struktur data, konstanta, fungsi, state machine, HX711 dan sinyal, kalibrasi (pengolahan data), logging, antarmuka, uji modul dan uji galat, build, constraint, perubahan sejak UTS (Bagian 19) | v16; **firmware akhir 1.4.1, diuji di papan saat demo UAS 16 Des. 2026, dibekukan**. Versi UTS (langkah 0-11) dikumpulkan 27 Okt. 2026; perubahan proyek akhir 1.1.0-1.4.1 di Bagian 19; hasil kalibrasi di Bagian 8.10; semua uji di Bagian 11 |
+| [firmware/alur-program-hgd.md](firmware/alur-program-hgd.md) | Seluruh firmware dan perangkat lunak laptop: struktur berkas, struktur data, konstanta, fungsi, state machine, HX711 dan sinyal, kalibrasi (pengolahan data), logging, antarmuka, uji modul dan uji galat, build, constraint, perubahan sejak UTS (Bagian 19) | v17; **firmware akhir 1.4.1, diuji di papan saat demo UAS 16 Des. 2026, dibekukan**. Versi UTS (langkah 0-11) dikumpulkan 27 Okt. 2026; perubahan proyek akhir 1.1.0-1.4.1 di Bagian 19; hasil kalibrasi di Bagian 8.10; semua uji di Bagian 11 |
 | [firmware/teks-lcd-hgd.md](firmware/teks-lcd-hgd.md) | Semua layar LCD persis seperti dicetak firmware (baris 1/2, jumlah karakter, format di kode) | v5 (4 Des. 2026); sama dengan firmware akhir 1.4.1 |
 | [pcb/desain-pcb-hgd.md](pcb/desain-pcb-hgd.md) | Skema dan PCB: komponen, alokasi pin, rantai sinyal, load cell, catu, keputusan catu LCD, wiring, netlist KiCad `hgd-v1`, penempatan, pemeriksaan komponen; gambar di `pcb/gambar/` | v12: skema dan PCB v1 disetujui, Gerber Revision 2 (12 Nov. 2026) dicetak pabrik; **papan nomor 1 disolder 2 Des. 2026** (3V3 3,29 V, VIN 5,0 V) dan dipakai sampai demo UAS; berkas KiCad, PDF skema, dan STEP di `pcb/kicad/`; log kerja di `pcb/log-kerja-kicad-hgd.md` |
 | [pcb/pcb_netlist.xlsx](pcb/pcb_netlist.xlsx) | Netlist; komponen dengan nama umum, nama part resmi, simbol dan footprint KiCad; modul di luar PCB | Sesuai skema akhir `hgd-v1` |
@@ -21,11 +21,11 @@ title: Catatan Proyek - Hand Grip Dynamometer
 | [housing-load-cell/desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md) | Housing grip versi akhir: susunan tekan telapak (Spacer A, Spacer B, Clamp_Pad), pembanding alat komersial, riwayat desain pelat; model dan parameter Fusion di `fusion/`, berkas cetak di `stl/` | v21 (18 Des. 2026); dicetak 24 Nov. 2026 dan dipakai sampai demo UAS |
 | [housing-elektronik/desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md) | Housing PCB, ESP32, LCD, HX711, level shifter, tombol, LED; ukuran LCD, parameter Fusion dan STEP di `fusion/`, kompensasi susut, aturan cetak 3D | v13 (18 Des. 2026); dicetak, dirakit dengan papan nomor 1 (2 Des. 2026), dan dipakai sampai demo UAS |
 | [firmware/protokol-uji-bench-hgd.md](firmware/protokol-uji-bench-hgd.md) | Langkah uji bench di breadboard dengan sketsa `uji_bench_hgd` (U4, U7, U8, pemanasan, E1, arah tekan, tare ulang), cara membaca log, dan tabel hasil | v3; tahap UTS (Okt. 2026); E1 resmi 16 Okt. 2026 |
-| [kalibrasi/protokol-kalibrasi-hgd.md](kalibrasi/protokol-kalibrasi-hgd.md) | Protokol kalibrasi 0–6 kg: tas berisi dumbbell digantung di ujung bebas, tekan telapak di Spacer B; hitungan gaya dan batas 40 kg | v6: **dijalankan 4 Des. 2026**, hasil di Bagian 8.10 alur program; verifikasi 8 Des. 2026 |
+| [kalibrasi/protokol-kalibrasi-hgd.md](kalibrasi/protokol-kalibrasi-hgd.md) | Protokol kalibrasi 0–6 kg: tas berisi dumbbell digantung di ujung bebas, tekan telapak di Spacer B; hitungan gaya dan batas 40 kg | v7: **dijalankan 4 Des. 2026**, hasil di Bagian 8.10 alur program; verifikasi 8 Des. 2026 |
 | [kalibrasi/hgd_perhitungan.xlsx](kalibrasi/hgd_perhitungan.xlsx) | Perhitungan elektrik dengan rumus (sinyal, ADC, noise, galat) dan regresi kalibrasi 4 Des. 2026 | Bisa dipakai ulang untuk kalibrasi unit lain |
 | [kalibrasi/dimensi_dumbbell.xlsx](kalibrasi/dimensi_dumbbell.xlsx) | Dimensi dumbbell heksagonal | Data ukur |
 | [pengukuran/tabel-pengukuran-hgd.xlsx](pengukuran/tabel-pengukuran-hgd.xlsx) | Tabel pengukuran jangka sorong, satu tab per komponen, dengan angka resmi bila ada | Data ukur Okt.-Nov. 2026, selesai |
-| [laptop/panduan-menjalankan-hgd.md](laptop/panduan-menjalankan-hgd.md) | Cara menjalankan purwarupa dari nol di laptop Windows mana pun: pasang (Arduino IDE, core 3.3.11, Python + pyserial), flash, port COM, `logger.py`, satu sesi, buka CSV, grafik | v4 (16 Des. 2026); firmware 1.4.1 |
+| [laptop/panduan-menjalankan-hgd.md](laptop/panduan-menjalankan-hgd.md) | Cara menjalankan purwarupa dari nol di laptop Windows mana pun: pasang (Arduino IDE, core 3.3.11, Python + pyserial), flash, port COM, `logger.py`, satu sesi, buka CSV, grafik | v5 (18 Des. 2026); firmware 1.4.1 |
 | [pengukuran/hasil-multimeter-hgd.md](pengukuran/hasil-multimeter-hgd.md) | Semua pembacaan multimeter di satu tempat: breadboard 10-25 Okt. 2026 (tegangan rail dan pin modul, resistansi, arus rail, kontinuitas, komponen lepas, sinyal jembatan) dan rail PCB 2 Des. 2026 | v2 (16 Des. 2026) |
 | [pengukuran/protokol-arus-rail-hgd.md](pengukuran/protokol-arus-rail-hgd.md) | Protokol pengukuran arus tiap rail dengan satu multimeter oleh satu orang (wiring breadboard tahap UTS dengan gambar Wokwi, keselamatan, kontinuitas, rentang, tanda dari alat, templat hasil) | v2 (24 Okt. 2026); hasil di Bagian 5.1 desain PCB |
 | [pengukuran/e1-noise-hgd.xlsx](pengukuran/e1-noise-hgd.xlsx) | Semua baris uji noise E1 (15 dan 16 Okt. 2026), pemanasan, uji tekan, log mentah; ringkasan dengan rumus dan grafik | Data ukur |
@@ -41,6 +41,8 @@ Kode sitasi lokal (M1, W1, V1, dst.) dijelaskan di [sitasi-hgd.md](sitasi/sitasi
 | ✔ | **Terverifikasi**: sudah diukur atau diuji sendiri (tanggal dicantumkan) |
 | `[sitasi]` | Klaim yang bersandar pada literatur tetapi sumbernya tidak dicari sampai proyek selesai; daftarnya di Bagian 2 [sitasi-hgd.md](sitasi/sitasi-hgd.md) |
 | *nilai awal* | Angka rencana yang dipakai sebagai titik mulai dan **disetel lewat eksperimen** yang dinamai di sebelahnya (E1, E2, ...). Hasil eksperimen menggantikannya |
+| R1, R2, ... | Artinya tergantung tempat: di Bagian 10 = **risiko**; di PCB dan skema = **resistor**; dalam kurung setelah klaim = **sitasi** paper; R4-R7 di dokumen firmware = **syarat firmware** |
+| v1-v5 di Bagian 5 | Versi rumusan masalah, bukan versi dokumen |
 
 ---
 
@@ -61,10 +63,12 @@ Kode sitasi lokal (M1, W1, V1, dst.) dijelaskan di [sitasi-hgd.md](sitasi/sitasi
 ## 2. TUJUAN DAN SPESIFIKASI TARGET
 
 ### 2.1 Apa yang dibangun
-Hand grip dynamometer digital: dua pelat aluminium dikepit tangan, sebuah load cell di antara pelat membaca gaya, modul HX711 mendigitalkannya, dan ESP32 menampilkan hasil di LCD 16x2, menyalakan LED selama genggaman, dan mengirim hasil tiap sesi ke laptop untuk disimpan sebagai berkas CSV secara otomatis.
+Hand grip dynamometer digital versi **tekan telapak**: ujung tetap load cell dijepit ke meja, telapak menekan ujung bebasnya lewat bantalan PLA (Spacer B). Modul HX711 mendigitalkan gaya itu, dan ESP32 menampilkan hasil di LCD 16x2, menyalakan LED selama tekanan stabil, dan mengirim hasil tiap sesi ke laptop untuk disimpan sebagai berkas CSV secara otomatis. Rencana awal (dua pelat aluminium dikepit tangan) tidak dipakai sejak 18 Nov. 2026; kata "genggam" di dokumen, kode, dan LCD tetap dipakai dan berarti tekanan telapak ini.
 
 ### 2.2 Kenapa
 Kekuatan genggam (HGS) makin dipakai sebagai indikator kesehatan, dan nilai klinisnya terutama datang dari pengukuran berulang dari waktu ke waktu, bukan satu kali baca `[sitasi]`. Dynamometer klasik umumnya menampilkan angka tanpa pencatatan otomatis sehingga nilainya disalin manual, rawan salah dan hilang `[sitasi]`. Kontribusi proyek ini: **pengukuran sesuai protokol standar + pencatatan otomatis**.
+
+> **Bagian 2.3 dan 2.4 adalah target dari proposal, bukan hasil.** Yang dicapai: rentang 0-40 kg (dikalibrasi 0-6 kg), pengguna berdiri, hitung mundur digambar ulang tiap 500 ms, LED menyala saat tekanan stabil. Rinciannya di [Bagian 9.1](#91-verifikasi-spesifikasi-gerbang-g4).
 
 ### 2.3 Standar keberhasilan (dua saja)
 | # | Standar | Bukti |
@@ -240,8 +244,8 @@ Desain housing dipisah ke dokumen sendiri supaya catatan ini tidak melebar:
 
 | Dokumen | Isi | Status |
 |---|---|---|
-| [desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md) | Housing grip versi akhir: susunan tekan telapak (Spacer A, Spacer B, Clamp_Pad), pembanding alat komersial, riwayat desain pelat | v20 (16 Des. 2026) |
-| [desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md) | Housing PCB, ESP32, LCD, HX711, level shifter, tombol, LED; parameter Fusion dan STEP di `fusion/` | v12 (16 Des. 2026): dicetak dan dirakit |
+| [desain-housing-load-cell.md](housing-load-cell/desain-housing-load-cell.md) | Housing grip versi akhir: susunan tekan telapak (Spacer A, Spacer B, Clamp_Pad), pembanding alat komersial, riwayat desain pelat | v21 (18 Des. 2026) |
+| [desain-housing-elektronik.md](housing-elektronik/desain-housing-elektronik.md) | Housing PCB, ESP32, LCD, HX711, level shifter, tombol, LED; parameter Fusion dan STEP di `fusion/` | v13 (18 Des. 2026): dicetak dan dirakit |
 
 Ringkasan:
 - Dua housing terpisah: grip hanya berisi load cell dan tiga bagian cetak; elektronik di housing sendiri ([HL1](housing-load-cell/desain-housing-load-cell.md#hl1-dua-housing-terpisah)).
@@ -404,7 +408,7 @@ Lihat Bagian 4 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md). Jangan dibawa lewa
 | Pengadaan | ✔ | Semua modul elektronik (load cell, LCD + backpack, HX711, level shifter) dan baut (31 Okt. 2026) dibeli dan diajukan reimbursement; tombol dan soket dari stok lab; pelat dan zip tie tidak dibeli (tidak dipakai) |
 | Pemeriksaan load cell | ✔ | Dimensi dan resistansi ✔; uji bertegangan dan E1 ✔ (15-16 Okt. 2026); kalibrasi ✔ (4 Des. 2026) |
 | PCB `hgd-v1` | ✔ | **v1 selesai (17 Okt. 2026), disetujui; Gerber Revision 2 (12 Nov. 2026) dikumpulkan dan diteruskan ke pabrik PCB**; versi akhir 26 Okt. 2026: tiga belokan 45° dan via dijauhkan dari tepi (posisi footprint tetap); revisi 12 Nov. 2026: garis silkscreen footprint yang dekat pad dihapus (JLCDFM silkscreen ke pad 0 temuan), D2 digeser 0,52 mm segaris SW1, DRC 0 error tanpa pengecualian; pour GND dua lapis + 56 via; LED daya D2; silkscreen "Kelompok 01 / Digital Hand Grip / Dynamometer"; Gerber diekspor ulang dan dicek di JLCDFM (2 lapis, 80 x 55 mm). Papan tiba 25 Nov. 2026 (5 papan); cek multimeter tanpa daya papan 1-3 lolos 30 Nov. 2026; **papan nomor 1 disolder lengkap 2 Des. 2026**; cek pendek setelah solder lolos, nyala pertama 3V3 3,29 V dan VIN 5,0 V, LCD dan HX711 bekerja di papan |
-| Skema KiCad | ✔ | **v1 selesai (17 Okt. 2026), disetujui bersama PCB**: ERC 0 error; D2/R2; pull-up I2C dihitung dari ukuran (tanpa pull-up tambahan); breadboard sama dengan skema; judul "Digital Hand Grip Dynamometer" (19 Okt. 2026). PDF skema ✔ 26 Okt. 2026 (`pcb/kicad/pdf/skema-hgd-v1.pdf`); BOM belum |
+| Skema KiCad | ✔ | **v1 selesai (17 Okt. 2026), disetujui bersama PCB**: ERC 0 error; D2/R2; pull-up I2C dihitung dari ukuran (tanpa pull-up tambahan); breadboard sama dengan skema; judul "Digital Hand Grip Dynamometer" (19 Okt. 2026). PDF skema ✔ 26 Okt. 2026 (`pcb/kicad/pdf/skema-hgd-v1.pdf`); BOM ada di Bagian 7.1 |
 | Firmware | ✔ | **Firmware akhir 1.4.1, diuji di papan saat demo UAS 16 Des. 2026, dibekukan.** Versi UTS (langkah 0-11, 27 Okt. 2026), lalu 1.1.0 (nomor sesi di flash, nomor versi, nomor boot, saklar `DEBUG_TEST_CMD`), 1.2.0 (faktor skala dan nol hasil kalibrasi), 1.3.0 (batas 40 kg, empat teks LCD), 1.4.0 (galat saat istirahat tidak membatalkan percobaan), 1.4.1 (hitung mundur kembali digambar ulang tiap 500 ms seperti UTS, P13 dikembalikan). Rincian: Bagian 19 [alur-program-hgd.md](firmware/alur-program-hgd.md) |
 | `logger.py` | ✔ | Dikode dan diuji 23-24 Okt. 2026 (U9, U10, X4, X14, X16); sejak 3 Des. 2026 satu folder CSV per sesi dan kode peserta; dipakai di semua sesi lab dan demo UAS. `kalibrasi.py` tidak dibuat: regresi kalibrasi dikerjakan di spreadsheet (Bagian 8.10 alur program) |
 | Housing grip | ✔ | Sejak 18 Nov. 2026 tanpa pelat: susunan tekan telapak (Spacer A dengan klem kabel, Spacer B, Clamp_Pad), PLA 5 dinding infill 80 %, dicetak 24 Nov. 2026, dirakit dan dipakai untuk kalibrasi 4 Des. 2026 serta sesi lab 4, 8, dan 15 Des. 2026. Tepi Spacer B menekan telapak: sesi dilakukan berdiri dan telapak dialasi kain di atas 10 kg. Bekas cincin klem hanya di Clamp_Pad, tanpa penyok. Desain pelat (v16) tidak dipakai |
@@ -425,6 +429,7 @@ Lihat Bagian 4 di [desain-pcb-hgd.md](pcb/desain-pcb-hgd.md). Jangan dibawa lewa
 
 *Riwayat pemeriksaan catatan terhadap dokumen resmi (Rubrik, Panduan, Template) selama proyek. Semua temuan di bawah sudah ditutup.*
 
+- v78 (18 Des. 2026): diperjelas untuk pembaca baru. Dibetulkan: Bagian 2.1 (tekan telapak, bukan pelat), penanda target lawan hasil di Bagian 2, versi dokumen housing di Bagian 8, status BOM di 15.1; arti kode R dan v ditambahkan di "Cara membaca". Ikut diperbarui: alur program v17, protokol kalibrasi v7, panduan menjalankan v5, README.
 - v77 (18 Des. 2026): repo dibuat cukup untuk dipelajari dan dibuat ulang sendiri. Ditambah: `membuat-ulang-hgd.md` dan berkas STL yang dicetak. Dihapus: lampiran lama alur program (Bagian 15-17) dan rencana kalibrasi dua batang (8.2-8.9 lama), tab Mekanik di `hgd_perhitungan.xlsx`, tab Pelat logam di `tabel-pengukuran-hgd.xlsx`, lembar kosong E1 di `e1-noise-hgd.xlsx`. Dibetulkan: infill bagian grip 80 % dengan 5 dinding (sebelumnya tertulis 100 %; batas hitungan menjadi ≈ 40,5 kg, batas 40 kg tetap), data contoh di blok Kalibrasi diganti data 4 Des. 2026, status komponen di `pcb_netlist.xlsx`.
 - v76 (16 Des. 2026): penelusuran stale seluruh repo sebelum pembekuan. Dihapus: Bagian 4.2 dan 4.3 (checklist dan format proposal), 15.2 (rencana kerja), pertanyaan terbuka, temuan audit yang sudah ditutup, risiko pelat (R8, R10). Diperbarui ke status akhir: peta dokumen, tanda baca, 2.5, 4.1, Bagian 7, 8, 9.1, 9.2, 10 (kolom status akhir), 11.2, 15.1. Ikut dihapus dari repo: `housing-load-cell/asumsi.md`, gambar SVG pelat dan `generate_drawings.py`, `datasheet/daftar-isian-datasheet.md`. Baris "Posisi saat ini" dipangkas ke status akhir (status per tanggal tetap di log ini); arti tanda `[sitasi]` diperjelas (sumber tidak dicari). Dokumen lain ikut diperbarui: alur program v15, desain PCB v11, KiCad README v9, housing elektronik v12, protokol kalibrasi v5, panduan v4, hasil multimeter v2, sitasi v2, datasheet ditutup; judul grafik `plot_grip.py`/`plot_session.py` tidak lagi menyebut "belum terkalibrasi".
 - v75 (16 Des. 2026): proyek selesai, repo dibekukan permanen. Demo dan ujian lisan UAS 16 Des. 2026; firmware 1.4.1 diuji di papan saat demo (X21 di alur program v14). Posisi saat ini, peta, dan Bagian 15.1 diperbarui.

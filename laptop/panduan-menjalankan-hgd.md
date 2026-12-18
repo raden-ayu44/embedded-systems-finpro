@@ -3,7 +3,7 @@ title: Panduan Menjalankan Purwarupa - Hand Grip Dynamometer
 
 ---
 
-# Panduan Menjalankan Purwarupa - Hand Grip Dynamometer (v4)
+# Panduan Menjalankan Purwarupa - Hand Grip Dynamometer (v5)
 **Proyek akhir - embedded system**
 
 Dari nol sampai satu sesi tercatat di CSV, di laptop Windows mana pun: pasang perangkat lunak, flash firmware, jalankan `logger.py`, uji bench satu sesi, dan buka hasilnya. Ditulis dari uji bench resmi v1 (pra-kalibrasi) 24 Okt. 2026 dan masalah yang ditemui saat menyiapkannya; diperbarui untuk firmware akhir 1.4.1 (dipakai di demo UAS 16 Des. 2026). Isi teknis firmware dan logger ada di [alur-program-hgd.md](../firmware/alur-program-hgd.md); di sini hanya cara menjalankannya.
@@ -46,7 +46,7 @@ Bila tercetak `3.5`, Python ini bisa langsung dipakai untuk `logger.py` (Bagian 
 ## 3. VS Code: hanya terminal
 
 - Buka folder repo: **File → Open Folder…**. Terminal: **Terminal → New Terminal** (atau **Ctrl + `**).
-- **Jangan klik tombol PlatformIO di bilah biru bawah**: **Upload** (→) membuat build dengan core 2.0.17 (bukan 3.3.11 yang diuji) dan menimpa firmware di papan; **Serial Monitor** (ikon steker) memegang port COM sehingga `logger.py` tidak bisa membukanya. Build (✓) aman tetapi tidak diperlukan.
+- **Jangan klik tombol PlatformIO di bilah biru bawah**: **Upload** (→) membuat build dengan core 2.0.17 (bukan 3.3.11 yang diuji) dan menimpa firmware di papan; **Serial Monitor** (ikon steker) memegang port COM sehingga `logger.py` tidak bisa membukanya. Build (✓) aman tetapi tidak diperlukan. Pengecualian: bila Arduino IDE sama sekali tidak bisa dipakai, Upload dari folder `firmware/hgd/` boleh menjadi cadangan; kodenya sama, tetapi firmware 1.4.1 di alat diuji dengan core 3.3.11, jadi ulangi satu sesi uji (Bagian 7) sesudahnya.
 
 ## 4. Flash firmware (Arduino IDE)
 
