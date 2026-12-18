@@ -1,4 +1,4 @@
-# Desain Housing Load Cell (v20)
+# Desain Housing Load Cell (v21)
 **Proyek akhir - embedded system**
 
 > Housing grip versi akhir: susunan **tekan telapak** tanpa pelat. Ujung tetap load cell dijepit ke tepi meja dengan klem C, telapak menekan ujung bebas lewat Spacer B. Housing elektronik (PCB, ESP32, LCD, HX711, tombol, LED) ada di [desain-housing-elektronik.md](../housing-elektronik/desain-housing-elektronik.md). Alasan ukuran, hitungan gaya, dan batas 40 kg ada di [protokol kalibrasi](../kalibrasi/protokol-kalibrasi-hgd.md).
@@ -41,14 +41,15 @@ Pengamatan: alat kita (load cell 130 mm dijepit di meja) termasuk keluarga trans
 | Bagian | Ukuran dan bahan | Letak dan fungsi |
 |---|---|---|
 | Load cell CZL 601 80 kg | 130 x 28 x 21,5 mm (terukur) | Panah stiker di ujung bebas menghadap ke bawah, searah beban |
-| Spacer A | Tebal 14 mm, PLA infill 100 % | Di bawah ujung tetap; satu-satunya bagian yang menyentuh meja; dinding dengan klem kabel bertakik |
-| Spacer B | Tebal 14 mm, PLA infill 100 % | Di atas ujung bebas; tempat telapak menekan; dua ridge penahan sling kalibrasi |
-| Clamp_Pad | 27 x 34 x 3 mm dengan bibir 2 mm, PLA | Di bawah sekrup klem C, supaya rahang baja menekan PLA, bukan load cell |
+| Spacer A | Tebal 14 mm, PLA, 5 dinding, infill 80 % | Di bawah ujung tetap; satu-satunya bagian yang menyentuh meja; dinding dengan klem kabel bertakik |
+| Spacer B | Tebal 14 mm, PLA, 5 dinding, infill 80 % | Di atas ujung bebas; tempat telapak menekan; dua ridge penahan sling kalibrasi |
+| Clamp_Pad | 27 x 34 x 3 mm dengan bibir 2 mm, PLA, 5 dinding, infill 80 % | Di bawah sekrup klem C, supaya rahang baja menekan PLA, bukan load cell |
 | Baut | Flange bolt M6 x 25 A2-70, tanpa ring, 2 per spacer | Ulir masuk 18 mm ke load cell, sisa 3,5 mm |
 
 - **Jalur gaya:** telapak → Spacer B → load cell → Spacer A → tepi meja; klem C menekan Clamp_Pad, load cell, dan Spacer A ke meja.
 - **Tanda faktor skala negatif:** pada susunan ini tekanan dari atas di ujung bebas terbaca negatif, jadi `SCALE_COUNTS_PER_KG` bertanda minus (−42 192 counts/kg setelah kalibrasi 4 Des. 2026).
-- **Batas 40 kg:** ditentukan kekuatan Spacer A, bukan kapasitas load cell. Hitungannya di [protokol kalibrasi](../kalibrasi/protokol-kalibrasi-hgd.md) pers. 5-9 (kuat tekan PLA 40 MPa sebagai angka umum, belum diuji; faktor keamanan 3).
+- **Batas 40 kg:** ditentukan kekuatan Spacer A, bukan kapasitas load cell. Hitungannya di [protokol kalibrasi](../kalibrasi/protokol-kalibrasi-hgd.md) pers. 5-9 (kuat tekan PLA 40 MPa sebagai angka umum, belum diuji; faktor keamanan 3; dengan infill 80 % batas hitungannya ≈ 40,5 kg, jadi tidak ada sisa).
+- **Cetak:** berkas yang dicetak ada di [stl/](stl/) (`Spacer_A.stl`, `Spacer_B.stl`, `Clamp_Pad.stl`); pengaturannya di [membuat-ulang-hgd.md](../membuat-ulang-hgd.md) Bagian 4.
 - **Klem kabel:** lubang zip tie di klem kabel Spacer A tertutup support cetak yang tidak bisa dipotong, jadi zip tie tidak dipakai (2 Des. 2026); kabel hanya duduk di takik.
 - **Pemakaian:** pengguna berdiri dan menekan Spacer B dengan telapak; di atas 10 kg telapak dialasi kain karena tepi Spacer B menekan telapak. Bekas cincin klem hanya ada di Clamp_Pad, tanpa penyok.
 - **Batasan:** yang terukur adalah gaya tekan telapak, bukan kekuatan genggam seperti di proposal. Kuat tekan PLA cetak dan tinggi penutup strain gauge tidak diukur.
@@ -83,6 +84,7 @@ Hitungan lengkap, gambar SVG, skrip `generate_drawings.py`, dan berkas asumsi `a
 
 ## HL6. Riwayat versi
 
+- v21 (18 Des. 2026): pengaturan cetak dibetulkan ke yang benar-benar dicetak (5 dinding, infill 80 %, bukan 100 %); berkas STL ditambahkan di `stl/`.
 - v20 (16 Des. 2026): ditulis ulang untuk versi akhir tekan telapak; desain pelat diringkas menjadi riwayat (HL4); `asumsi.md`, gambar SVG pelat, dan `generate_drawings.py` dihapus.
 - v19 (17 Nov. 2026): desain pelat disetujui.
 - v1-v18 (Okt.-Nov. 2026): desain pelat, gambar, dan hitungan kekakuan; lihat riwayat Git.

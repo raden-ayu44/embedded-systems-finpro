@@ -1,4 +1,4 @@
-# Protokol Kalibrasi Hand Grip Dynamometer (v5)
+# Protokol Kalibrasi Hand Grip Dynamometer (v6)
 
 **Kelompok 01 · embedded system · kalibrasi 0–6 kg**
 
@@ -38,10 +38,10 @@ Semua gambar diambil dari model Fusion "calibration rig" (hanya untuk gambar, bu
 |---|---|---|---|
 | Meja | kayu padat atau multipleks tebal (diharapkan) | daun meja paling tebal ±64 mm (batas bukaan klem), tepi kokoh | ☐ |
 | Klem C | baja | dalam leher 34,5 mm, bukaan 103,2 mm (terukur) | ☐ |
-| Clamp_Pad | PLA, infill 100 % | 27 × 34 × 3 mm, bibir 2 mm | ☐ |
+| Clamp_Pad | PLA, 5 dinding, infill 80 % | 27 × 34 × 3 mm, bibir 2 mm | ☐ |
 | Load cell | paduan aluminium (CZL 601, 80 kg) | 130 × 28 × 21,5 mm (terukur) | ☐ |
-| Spacer A | PLA, infill 100 % | 27 × 34 mm, tebal 14 mm, ditambah klem kabel dan bantalan zip tie | ☐ |
-| Spacer B | PLA, infill 100 % | 27 × 34 mm, tebal 14 mm, bibir sling 1,5 mm | ☐ |
+| Spacer A | PLA, 5 dinding, infill 80 % | 27 × 34 mm, tebal 14 mm, ditambah klem kabel dan bantalan zip tie | ☐ |
+| Spacer B | PLA, 5 dinding, infill 80 % | 27 × 34 mm, tebal 14 mm, bibir sling 1,5 mm | ☐ |
 | Flange bolt (4 buah) | baja tahan karat A2-70 | M6 × 25, flange Ø13 mm | ☐ |
 | Zip tie | nilon | 2,5 × 100 mm | ☐ |
 | Sling | nilon jahit | 17 × 2,7 mm, lingkaran 60 cm (dipakai tanpa simpul), kuat tarik 22 kN (keterangan penjual) | ☐ |
@@ -106,7 +106,7 @@ Ukuran di bawah dipakai untuk kalibrasi **dan** untuk UAS: spacer tidak dilepas 
 | Spacer B: dua bibir penahan sling | lebar 2,5 mm, tinggi 1,5 mm; alur 22 mm | Sling selebar 17 mm hanya bisa bergeser ±2,5 mm, jadi titik beban tetap (Langkah Terpandu 5). |
 | Spacer A: dinding klem kabel | tebal 2,5 mm, takik 4,6 mm, bantalan zip tie | Kabel diikat ke spacer, jadi tarikan pada kabel tidak sampai ke lubang kabel load cell. |
 | Clamp_Pad | 27 × 34 × 3 mm, bibir 2 mm | Rahang baja klem menekan PLA, bukan aluminium. Bibir membuat pad duduk seperti tutup dan tidak bergeser sebelum klem dikencangkan. |
-| Semua bagian | PLA, infill 100 % | Spacer A menahan gaya terbesar (lihat perhitungan di bawah). |
+| Semua bagian | PLA, 5 dinding, infill 80 % | Spacer A menahan gaya terbesar (lihat perhitungan di bawah). Rencana awalnya infill 100 %; yang dicetak 24 Nov. 2026 adalah 5 dinding dan 80 %, dan pengaruhnya ke batas gaya dihitung di subbab 6. |
 
 ## Perhitungan gaya dan tekanan
 
@@ -197,6 +197,8 @@ Karena kuat tekan PLA cetak belum diuji dan tekanan di tepi tidak rata, kami mem
 
 $$m_{\mathrm{maks}} = \frac{\sigma_{\mathrm{PLA}}\,A_A}{n\,g\left(1 + L_b/L_k\right)} = \frac{40 \times 221}{3 \times 9{,}81 \times 7} \approx 43\ \mathrm{kg} \tag{9}$$
 
+**Koreksi infill.** Pers. (9) menganggap dinding kantong padat. Spacer A dicetak dengan 5 dinding (0,42 + 4 × 0,45 = 2,22 mm padat di tiap sisi) dan infill 80 % di tengahnya. Dari 221 mm², bagian yang tidak padat penuh 2,06 × 29,56 ≈ 61 mm², jadi luas efektifnya ≈ 221 − 0,2 × 61 ≈ 209 mm² (94 %) dan $m_{\mathrm{maks}} \approx 40{,}5$ kg. Batas 40 kg masih memenuhi $n \ge 3$, tetapi tanpa sisa. **Bila mencetak ulang, jangan kurangi jumlah dinding atau infill.**
+
 ### 7. Contoh hitungan
 
 **Contoh: tekan telapak 20 kg.**
@@ -220,7 +222,7 @@ Angka 20 kg berasal dari satu anggota tim yang mencoba menekan timbangan badan d
 ### Kekurangan yang jujur
 
 - **Rasa di telapak (sudah dicoba):** tepi Spacer B menekan telapak. Sejak sesi lab Desember 2026 pengguna berdiri dan telapak dialasi kain di atas 10 kg. Saat UTS, menekan load cell telanjang membuat telapak sedikit memar.
-- **Kekuatan PLA masih dianggap titik lemah sampai terbukti sebaliknya.** Pada 20 kg, $n \approx 6$, dan pers. (9) memberi $n \ge 3$ sampai ±43 kg. Namun 20 kg baru hasil coba satu orang, dan kuat tekan 40 MPa adalah angka umum, bukan hasil uji. Risiko baru bisa dinilai setelah kalibrasi selesai dan kekuatan maksimum setiap anggota diukur dengan alat ini (Langkah Terpandu 6). Karena itu batas tekan telapak dibuat 40 kg, sedikit di bawah ±43 kg. Bila nanti ada anggota yang bisa menekan lebih dari 40 kg, batas ini baru dinaikkan setelah Spacer A diperiksa atau dibuat lebih kuat.
+- **Kekuatan PLA masih dianggap titik lemah sampai terbukti sebaliknya.** Pada 20 kg, $n \approx 6$, dan pers. (9) memberi $n \ge 3$ sampai ±43 kg (±40,5 kg dengan infill 80 % yang dicetak). Namun 20 kg baru hasil coba satu orang, dan kuat tekan 40 MPa adalah angka umum, bukan hasil uji. Risiko baru bisa dinilai setelah kalibrasi selesai dan kekuatan maksimum setiap anggota diukur dengan alat ini (Langkah Terpandu 6). Karena itu batas tekan telapak dibuat 40 kg, sedikit di bawah ±43 kg. Bila nanti ada anggota yang bisa menekan lebih dari 40 kg, batas ini baru dinaikkan setelah Spacer A diperiksa atau dibuat lebih kuat.
 - **Pemeriksaan retak:** saat uji tekan maksimum, periksa Spacer A setelah setiap orang selesai mencoba. Bila ada retak atau PLA memutih di dinding kantong, hentikan uji dan cetak ulang sebelum dipakai lagi. Retak bisa membuat load cell bergeser di bawah klem.
 
 ## Dugaan: kenapa spacer PLA tetap dicetak
@@ -267,7 +269,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 
 ## Persiapan sebelum hari kalibrasi
 
-1. **Cetak** Spacer A, Spacer B, dan Clamp_Pad (PLA, **infill 100 %**) dari model Fusion buatan tim, dengan ukuran di bagian "Ukuran bagian cetak dan alasannya". Model "calibration rig" (Gambar 1–7) hanya untuk gambar, bukan untuk dicetak. Kepala flange bolt terukur tinggi 6,3–6,5 mm dan flange Ø12,8–13,0 mm, jadi di kantong sedalam 7 mm kepala tenggelam ±0,5 mm.
+1. **Cetak** Spacer A, Spacer B, dan Clamp_Pad (PLA, **5 dinding, infill 80 %** atau lebih) dari berkas STL di `housing-load-cell/stl/`, dengan ukuran di bagian "Ukuran bagian cetak dan alasannya". Model "calibration rig" (Gambar 1–7) hanya untuk gambar, bukan untuk dicetak. Kepala flange bolt terukur tinggi 6,3–6,5 mm dan flange Ø12,8–13,0 mm, jadi di kantong sedalam 7 mm kepala tenggelam ±0,5 mm.
 2. **Rakit load cell** dengan **panah stiker di ujung bebas menghadap ke bawah**: Spacer A di muka bawah ujung tetap (sisi kabel, dinding klem kabel di sisi lubang kabel) dan Spacer B di muka atas ujung bebas, masing-masing dengan 2 flange bolt M6 × 25 **tanpa ring** (flange sudah berfungsi sebagai ring; ring 1,3 mm akan mengangkat kepala keluar dari kantong). Kencangkan dengan kunci sok 8 mm yang diameter luarnya kurang dari 13 mm; kunci ring tidak masuk ke kantong. Bawah flange bergerigi halus (gerigi pengunci) dan akan menggigit PLA: kencangkan sampai rapat lalu tambah sekitar seperempat putaran saja, jangan sekuat mungkin, dan jangan bongkar-pasang berulang kali di lubang yang sama. Kabel diikat ke klem kabel Spacer A dengan zip tie. Bila lubang zip tie tertutup support cetak (cetakan kami, 2 Des. 2026), zip tie dilewati: letakkan kabel di takik klem, atur posisinya supaya tidak tertarik, dan jangan geser load cell, kabel, atau housing elektronik selama pengukuran.
 3. **Timbang setiap dumbbell sendiri-sendiri** di timbangan dapur (resolusi 1 g), lalu catat massa sebenarnya di **Laporan Kalibrasi Tabel 7**. Label massa biasanya meleset beberapa persen. Massa gabungan (misalnya 2 + 3) adalah jumlah massa masing-masing, jadi tidak perlu ditimbang bersama.
 4. **Timbang wadah beban** (tas + karabiner + sling) dan Spacer B dengan dua bautnya, lalu catat di Tabel 7. Angka ini hanya untuk dokumentasi; beratnya hilang saat dinolkan.
@@ -294,7 +296,7 @@ Kekhawatiran tim: kalau ada yang diubah dari load cell, alatnya bisa rusak dan p
 | 12 | Kursi | tidak dipakai di Langkah Terpandu 6 (penekan berdiri di timbangan badan) |
 
 > **Keselamatan**
-> - Load cell berkapasitas 80 kg; batas beban berlebih yang dianggap aman di dokumen ini 120 % kapasitas (96 kgf). **Batas tekan telapak 40 kg**, ditentukan oleh Spacer A (PLA), bukan oleh load cell: di atas ±43 kg faktor keamanan PLA turun di bawah 3 (pers. 9). Selalu sambil **duduk, satu tangan**, berhenti di 40 kg, jangan menumpukan berat badan. Posisi tubuh mengubah hasil (coba awal satu anggota: ±15 kg berdiri membungkuk, ±20 kg duduk), jadi semua tekan telapak dilakukan dalam posisi duduk yang sama. Pengecualian: Langkah Terpandu 6 dilakukan sambil berdiri di timbangan badan, paling tinggi 20 kg, karena yang dicek adalah alatnya, bukan kekuatan orangnya.
+> - Load cell berkapasitas 80 kg; batas beban berlebih yang dianggap aman di dokumen ini 120 % kapasitas (96 kgf). **Batas tekan telapak 40 kg**, ditentukan oleh Spacer A (PLA), bukan oleh load cell: di atas ±40 kg faktor keamanan PLA turun di bawah 3 (pers. 9 dan koreksi infill). Selalu sambil **duduk, satu tangan**, berhenti di 40 kg, jangan menumpukan berat badan. Posisi tubuh mengubah hasil (coba awal satu anggota: ±15 kg berdiri membungkuk, ±20 kg duduk), jadi semua tekan telapak dilakukan dalam posisi duduk yang sama. Pengecualian: Langkah Terpandu 6 dilakukan sambil berdiri di timbangan badan, paling tinggi 20 kg, karena yang dicek adalah alatnya, bukan kekuatan orangnya.
 > - **Kenyamanan telapak.** Tepi Spacer B menekan telapak: mulai dengan tekanan ringan dan naikkan bertahap, dan alasi telapak dengan kain di atas 10 kg (cara yang dipakai di semua sesi lab). Berhenti bila terasa sakit; jangan memaksakan angka tinggi.
 > - **Panah stiker harus menghadap ke bawah.** Ini arah pasang dari pabrik dan menentukan bagian mana yang melentur. Tanda bacaan tidak ditentukan panah saja: untuk unit dan kabel kami, dengan panah ke bawah dan ujung kabel diklem, tekanan dari atas membuat hitungan HX711 **turun** (dicek 2 Des. 2026). Karena itu faktor skala di firmware bertanda minus. Bila firmware utama membaca tekanan sebagai kg negatif, penjaga nol menolkan ulang terus dan alat tidak pernah memulai percobaan: periksa tanda faktor skala, bukan kabel.
 > - Jangan menekan atau menjepit **bagian tengah load cell**. Strain gauge ada di bawah lapisan lunak di tengah.
@@ -485,5 +487,5 @@ Satuan: alat menampilkan kilogram-gaya. Karena acuannya massa yang ditimbang, fa
 - Massa acuan berasal dari timbangan dapur; ketelitiannya membatasi ketelitian kalibrasi.
 - Beban kalibrasi bekerja di satu titik (tengah Spacer B); telapak nyata menekan bidang yang lebih lebar dan bisa meleset.
 - Batas tekan telapak ditentukan oleh uji kertas (klem C) dan oleh Spacer A (40 kg, pers. 9), bukan oleh load cell.
-- Kekuatan Spacer A (PLA) belum diuji. Dari pers. (9), faktor keamanan $n \ge 3$ terpenuhi sampai ±43 kg bila kuat tekan PLA 40 MPa; angka 40 MPa adalah angka umum, bukan hasil uji.
+- Kekuatan Spacer A (PLA) belum diuji. Dari pers. (9), faktor keamanan $n \ge 3$ terpenuhi sampai ±43 kg untuk PLA padat dan ±40,5 kg untuk cetakan kami (infill 80 %), bila kuat tekan PLA 40 MPa; angka 40 MPa adalah angka umum, bukan hasil uji.
 - Tepi Spacer B menekan telapak; di atas 10 kg telapak perlu dialasi kain. Batas praktis tekan telapak ditentukan oleh rasa sakit, bukan oleh alat.

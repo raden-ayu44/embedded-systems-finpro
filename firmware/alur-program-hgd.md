@@ -3,9 +3,11 @@ title: Alur Program - Hand Grip Dynamometer
 
 ---
 
-# Alur Program - Hand Grip Dynamometer (v15)
+# Alur Program - Hand Grip Dynamometer (v16)
 **Proyek akhir - embedded system**
 
+> **v16 (18 Des. 2026): yang tidak berlaku dihapus.** Lampiran lama Bagian 15-17 (arsitektur dan narasi dari catatan proyek sebelum v5) dan rencana kalibrasi dua batang (Bagian 8.2-8.9 lama) dihapus; Bagian 15 sekarang peta dasar teori ke bagian yang berlaku. Nomor Bagian 8.10, 18, dan 19 dipertahankan karena dirujuk dokumen lain dan kode. Teks lama ada di riwayat Git (dokumen ini sampai v15).
+>
 > **v15 (16 Des. 2026): penelusuran akhir sebelum pembekuan.** Bagian 18 (hal terbuka 15 Okt. 2026) ditutup; Bagian 19 diberi status akhir tiap butir (P2, P4, P15); catatan A12 dan median dibetulkan.
 >
 > **v14 (16 Des. 2026): versi akhir, dibekukan permanen.** Firmware 1.4.1 diuji di papan saat demo UAS 16 Des. 2026: satu sesi lengkap tersimpan, semua baris ber-ACK (X21, Bagian 11).
@@ -28,7 +30,7 @@ title: Alur Program - Hand Grip Dynamometer
 >
 > Versi v4 (16 Okt. 2026): E1 resmi setelah pemanasan (σ 35,0 counts), uji arah tekan, U8 kumulatif. Versi v3 (16 Okt. 2026): hasil uji bench 15 Okt. 2026 (U4, U5, U7, U8 sebagian, E1) dicatat; `THRESHOLD_ONSET_KG` = 1,0 kg terkonfirmasi E1; data untuk A5 dan A12 (Bagian 18, sudah ditutup). Versi v2 (15 Okt. 2026): sitasi dan rujukan silang dikoreksi terhadap modul praktikum dan buku, hal terbuka dicatat di Bagian 18; keputusan desain tidak berubah. Versi v1 (13 Okt. 2026) disusun dari alur proyek WIP-0.1 (10 Okt. 2026) dan Bagian 6-8 catatan lama. Tanda (✔ `[sitasi]`) dijelaskan di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md); sumber `[sitasi]` ada di [sitasi-hgd.md](../sitasi/sitasi-hgd.md).
 
-Dokumen ini memuat semua yang berkaitan dengan firmware ESP32 dan program sisi laptop: data dan state, konstanta, perlindungan input, fungsi, alur utama, pembacaan HX711, logging, antarmuka, pengujian modul, dan cara build. Fungsinya sama dengan "Alur Program" pada proyek C: menjawab *apa yang terjadi, urutannya, dan kenapa dipilih begitu*. Perangkat keras ada di [desain-pcb-hgd.md](../pcb/desain-pcb-hgd.md), prosedur kalibrasi di [protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md). Bagian 15-17 adalah lampiran dari catatan proyek lama yang sebagian tumpang tindih dengan Bagian 6 dan 10; perlu digabung kemudian.
+Dokumen ini memuat semua yang berkaitan dengan firmware ESP32 dan program sisi laptop: data dan state, konstanta, perlindungan input, fungsi, alur utama, pembacaan HX711, logging, antarmuka, pengujian modul, dan cara build. Fungsinya sama dengan "Alur Program" pada proyek C: menjawab *apa yang terjadi, urutannya, dan kenapa dipilih begitu*. Perangkat keras ada di [desain-pcb-hgd.md](../pcb/desain-pcb-hgd.md), prosedur kalibrasi di [protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md). Urutan membuat alatnya dari nol ada di [membuat-ulang-hgd.md](../membuat-ulang-hgd.md).
 
 ## Peta isi
 
@@ -46,9 +48,10 @@ Dokumen ini memuat semua yang berkaitan dengan firmware ESP32 dan program sisi l
 12. Build dan cara menjalankan
 13. Memori
 14. Ringkasan constraint dan edge case
-15. Lampiran: arsitektur sistem dan state machine (dari catatan proyek)
-16. Lampiran: narasi pengalaman pengguna (dari catatan proyek)
-17. Lampiran: catatan platform, ESP32 vs Raspberry Pi (dari catatan proyek)
+15. Dasar teori tiap keputusan (peta sitasi)
+
+*(Bagian 16 dan 17 dihapus di v16; nomor sesudahnya tidak digeser.)*
+
 18. Hal terbuka dari pemeriksaan terhadap modul praktikum (ditutup)
 19. Perubahan firmware untuk proyek akhir (1.1.0-1.4.1)
 
@@ -137,12 +140,12 @@ Dokumen ini memakai nama Indonesia; kode memakai identifier bahasa Inggris (isti
 | Berkas | Isi |
 |--------|-----|
 | `logger.py` | pyserial; validasi checksum; tulis CSV, satu folder per sesi; `flush()` tiap baris; balas ACK/NAK; kode peserta |
-| `kalibrasi.py` | Olah data kalibrasi: regresi, R², sisa, histeresis, drift, verifikasi |
+| `plot_grip.py`, `plot_session.py` | Grafik gaya terhadap waktu dari CSV genggaman (pandas, matplotlib) |
 
 ### 1.6 Pembagian hardware
 | Unit | Isi |
 |------|-----|
-| Housing grip | Hanya pelat A/B + load cell + spacer + baut + penjepit kabel |
+| Housing grip | Hanya load cell + Spacer A, Spacer B, Clamp_Pad (PLA) + 4 flange bolt M6 x 25, dijepit klem C ke meja |
 | Housing elektronik | PCB (ESP32, modul HX711 dan level shifter dicolok ke soket, tombol, LED, resistor), LCD di tutup |
 | Penghubung | Kabel load cell (4 inti) ke modul HX711; kabel jumper F-M dari PCB (J2) ke LCD; USB ke laptop |
 
@@ -430,7 +433,7 @@ Dipanggil tiap `loop()`; membaca satu karakter dari Serial bila ada (non-blockin
 - `logger.py`: baca baris dari port serial → validasi checksum → tulis CSV sesi itu + `flush()` → balas `ACK`/`NAK`. Tombol `n` di konsolnya mengganti kode peserta (Bagian 9.4 butir 11).
 - `logger.py` juga **meneruskan tombol keyboard yang diketik di konsolnya ke ESP32 (v5)**, minimal `x` (demo di luar rentang, Bagian 5.21), dibaca tanpa menunggu (`msvcrt.kbhit()` di Windows). Alasan: X3 harus bisa didemokan saat logging berjalan. Membuka Serial Monitor untuk mengetik `x` tidak mungkin selama `logger.py` memegang port, dan membuka port ulang me-reset ESP32 (A8) sehingga sesi di RAM hilang.
 - `logger.py` **mencetak setiap baris non-`HGD` ke konsolnya (v5)**, tidak ke CSV: teks debug, pesan `[FAULT]`, dan nilai cadangan `GAGALSIMPAN` tetap terlihat selama `logger.py` memegang port. Dengan begitu konsol `logger.py` menggantikan Serial Monitor sebagai tempat pengawas membaca dan menyalin nilai (A8).
-- `kalibrasi.py`: baca tabel hasil kalibrasi → regresi linier (kemiringan = skala, intersep = offset) → R², sisa terbesar, histeresis, drift → cetak `SKALA_COUNTS_PER_KG`.
+- Regresi kalibrasi tidak memakai skrip: dihitung di spreadsheet (Bagian 8.6). `plot_grip.py` dan `plot_session.py` menggambar grafik dari CSV genggaman.
 
 ---
 
@@ -691,7 +694,7 @@ skala  = counts per kg dari regresi kalibrasi
 | Pembacaan tidak valid (mis. SCK tercabut: DT tertahan rendah, sehingga `sensorPoll()` "membaca" di tiap putaran `loop()` dan hasilnya sampah: kebanyakan 0, kadang 255, 4.194.300, 8.388.600) | **Utama (langkah 4b):** `SHORT_GAP_N` (3) sampel berturut-turut masing-masing datang < `SAMPLE_MIN_GAP_MS` (40 ms) setelah sebelumnya; normal ≈ 85 ms pada 10 SPS. Selama DT tertahan, tiap putaran menambah hitungan, jadi galat tetap menyala. **Cadangan:** `T_SAMA_N` (10) nilai `raw` identik berturut-turut. Urutan cek: `HX711_TIMEOUT` → jarak pendek → `ADC_SATURASI` → nilai identik (sampah dari DT tertahan bisa mendekati skala penuh, tetapi masalahnya bukan ADC) | `READING_INVALID` (v5; di v4 hanya dicek di uji) |
 | ADC mendekati saturasi | \|raw\| ≥ 0,95 × 8.388.607 | `ADC_SATURASI` |
 | Load cell tidak terhubung dengan benar (mis. E− terputus, pasangan sinyal tertukar; langkah 8c) | Saat tare: \|`offset` − `OFFSET_EXPECTED`\| > `OFFSET_WINDOW` (−43700 ± 20000 counts, khusus unit ini; −39000 sebelum spacer dipasang). Langkah 8d: di luar jendela kurang dari `OFFSET_BAD_MS` (10 s) = tangan di load cell (tare diulang, "Nol ulang: lepas"); terus-menerus ≥ 10 s = `READING_INVALID` (E− terputus tetap ≈ +500 di setiap ulangan); satu tare di dalam jendela mengembalikan hitungan waktu. Hanya saat tare: putus di tengah percobaan tertangkap pada tare berikutnya | `READING_INVALID` |
-| Nilai di luar rentang fisik | Live di `GENGGAM`: kg > 40 kg pada sampel mana pun; di `HITUNG`: `ref ≤ 0` atau `ref > 40 kg`. **Asal 40 kg (keputusan tim 4 Des. 2026, firmware 1.3.0):** batas susunan tekan telapak, bukan kapasitas load cell (80 kg). Load cell bekerja sebagai tuas di tepi meja (lengan beban 96 mm, lengan klem 16 mm), jadi tepi meja menahan 7 kali gaya telapak lewat dinding Spacer A seluas 221 mm². Dengan kuat tekan PLA 40 MPa (angka umum, belum diuji) dan faktor keamanan 3, batasnya ≈ 43 kg, dibulatkan ke bawah ([protokol kalibrasi](../kalibrasi/protokol-kalibrasi-hgd.md) pers. 5-9). Di atas 40 kg spacer tidak langsung retak; cadangannya yang turun di bawah 3. Firmware hanya memberi tanda, tidak menahan tekanan. Riwayat: 100 kg (v4, data kekuatan genggam tertinggi di literatur `[sitasi]`), lalu 80 kg (kapasitas CZL 601) | `DI_LUAR_RENTANG` |
+| Nilai di luar rentang fisik | Live di `GENGGAM`: kg > 40 kg pada sampel mana pun; di `HITUNG`: `ref ≤ 0` atau `ref > 40 kg`. **Asal 40 kg (keputusan tim 4 Des. 2026, firmware 1.3.0):** batas susunan tekan telapak, bukan kapasitas load cell (80 kg). Load cell bekerja sebagai tuas di tepi meja (lengan beban 96 mm, lengan klem 16 mm), jadi tepi meja menahan 7 kali gaya telapak lewat dinding Spacer A seluas 221 mm². Dengan kuat tekan PLA 40 MPa (angka umum, belum diuji) dan faktor keamanan 3, batasnya ≈ 43 kg, dibulatkan ke bawah; dengan infill 80 % yang dicetak, batasnya ≈ 40,5 kg ([protokol kalibrasi](../kalibrasi/protokol-kalibrasi-hgd.md) pers. 5-9 dan koreksi infill). Di atas 40 kg spacer tidak langsung retak; cadangannya yang turun di bawah 3. Firmware hanya memberi tanda, tidak menahan tekanan. Riwayat: 100 kg (v4, data kekuatan genggam tertinggi di literatur `[sitasi]`), lalu 80 kg (kapasitas CZL 601) | `DI_LUAR_RENTANG` |
 
 ### 7.5 Polaritas dan tanda
 Bila pembacaan turun saat beban naik, kabel sinyal ditukar atau `skala` dipakai negatif. ✔ 16 Okt. 2026: tekan searah genggaman memberi nilai positif dengan sambungan sekarang (tanpa `n`); setelah tahan ≈ 3 kg selama ≈ 9 s, kembali ke +0,004 kg dalam ≈ 12 s.
@@ -700,85 +703,23 @@ Bila pembacaan turun saat beban naik, kabel sinyal ditukar atau `skala` dipakai 
 
 ## 8. KALIBRASI
 
-> **Kalibrasi sudah dijalankan 4 Des. 2026 dengan susunan tekan telapak**; caranya ada di [protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md) dan hasilnya di Bagian 8.10. Bagian 8.2-8.5 dan 8.7-8.9 di bawah adalah rencana lama dengan dua batang (riwayat, tidak dipakai).
+> **Dijalankan 4 Des. 2026 dengan susunan tekan telapak.** Caranya langkah demi langkah ada di [protokol-kalibrasi-hgd.md](../kalibrasi/protokol-kalibrasi-hgd.md); di sini hanya tujuan, pengolahan data, dan hasilnya. Nomor 8.2-8.5 dan 8.7-8.9 (rencana lama dengan dua batang) dihapus di v16.
 
 ### 8.1 Tujuan
 Mencari **faktor skala** (counts per kg) agar pembacaan tampil dalam kg. Nol ditangani tare di firmware pada state `SIAP`, jadi yang dicari hanya kemiringan. Kalibrasi juga memeriksa linearitas, histeresis, dan drift.
 
-### 8.2 Prinsip setup
-Rakitan **dibalik**: batang A di bawah (dijepit ke alas karet antiselip di meja), batang B di atas. Beban acuan dumbbell ditaruh pada papan kayu di atas balok PLA dengan lidah di antara dua ridge B. Gaya ke bawah searah remasan (B menuju A); jalur gaya tunggal: beban, papan, balok PLA, ridge, B, load cell, A, meja.
+### 8.6 Pengolahan data dan cara memasang hasilnya
+Dikerjakan di spreadsheet: tab Elektrik di [hgd_perhitungan.xlsx](../kalibrasi/hgd_perhitungan.xlsx), blok "Kalibrasi", berisi enam titik 4 Des. 2026 dan rumus regresinya. Untuk kalibrasi ulang, ganti kolom kuning dengan data baru.
 
-| Komponen setup | Spesifikasi rencana |
-|----------------|--------------------|
-| Alas A | Alas karet antiselip berlubang untuk kepala baut di bawah A (rencana 6 mm dengan satu slot 29 x 14 mm untuk baut ISO 4017; baut yang dibeli flange bolt dengan tonjolan kepala + ring ≈7,6 mm, jadi tebal alas dan slot ditetapkan ulang setelah kepala baut diukur, lihat riwayat desain pelat, HL4 di desain housing) |
-| Balok PLA | Dengan lidah masuk di antara dua ridge; selisih 1 mm dari puncak ridge |
-| Papan kayu | 480 x 350 x 12 mm |
-| Pemandu kayu | Berdiri di meja, jarak ≈ 1 cm dari papan, tidak menyentuh; pengaman jika tumpukan miring |
-| Beban | Dumbbell berpasangan 1, 2, 3, 4, 5, 6 kg (total 42 kg), satu di kiri dan satu di kanan garis tengah |
-| Timbangan | Timbangan badan; massa tiap dumbbell ditimbang dengan metode selisih |
+1. Tiap titik: rata-rata hitungan mentah (naik dan turun, semua seri) dikurangi bacaan tas kosong R0 serinya.
+2. Regresi linier hitungan terhadap massa timbang: **kemiringan = `SCALE_COUNTS_PER_KG`**. Tandanya ikut dipakai; pada susunan ini negatif, karena tekanan ke bawah membuat hitungan turun.
+3. Periksa R² dan galat tiap titik terhadap lantai teoretis ±24 g (0,03 % × 80 kg).
+4. **Histeresis:** selisih terbesar antara bacaan naik dan turun pada massa yang sama. **Drift:** selisih bacaan tas kosong di akhir dan di awal.
+5. **Nol alat:** hitungan mentah dengan spacer terpasang, tanpa tas dan sling, dibulatkan menjadi `OFFSET_EXPECTED`.
+6. Ubah dua konstanta itu di [`config.h`](hgd/hgd/config.h), naikkan versi firmware, lalu unggah. **Bila `OFFSET_EXPECTED` lupa diganti** untuk load cell lain, nol yang lebih dari 20.000 counts dari −43.700 ditolak: LCD terus `Nol ulang: lepas`, lalu galat `READING_INVALID` setelah 10 s. Itu penjaga nol yang bekerja, bukan kerusakan.
+7. **Verifikasi:** timbang beban yang tidak dipakai di regresi dan catat galatnya.
 
-### 8.3 Persiapan
-1. Timbang 12 dumbbell satu per satu (label biasanya meleset beberapa persen); catat resolusi timbangan.
-2. Pasang alas, A, load cell, B dengan baut seperti rakitan final; kabel tidak tertekan.
-3. Sambungkan ke HX711 dan ESP32 final dengan kabel dan tegangan yang sama dengan pemakaian nanti.
-4. Nyalakan dan biarkan **10 menit**.
-5. Pasang balok dan papan; letakkan pemandu ≈ 1 cm dari ujung papan.
-6. Pastikan papan hanya menyentuh balok.
-
-### 8.4 Tahap 1: sampai 20 kg (rakitan housing v5)
-Tiap titik: tunggu **10 detik**, catat rata-rata 10 sampel.
-
-| No | Susunan | Massa (kg) |
-|----|---------|------------|
-| 0 | Papan kosong, 3 kali | 0 |
-| A1-A6 | Dumbbell tunggal 1, 2, 3, 4, 5, 6 kg (satu per satu; papan kosong dan catat nol setelah tiap dumbbell) | 1-6 |
-| B1 | Pasangan 6 kg (satu kiri, satu kanan) | 12 |
-| B2 | + pasangan 4 kg di atas 6 kg | 20 |
-| Turun | Kembali ke 12 kg, lalu papan kosong (nol akhir) | 12, 0 |
-
-Tumpukan 20 kg ≈ 19 cm di atas papan. 20 kg baru ≈ 29% dari 70 kgf, jadi skala dari tahap 1 belum cukup untuk seluruh rentang.
-
-### 8.5 Tahap 2: sampai 42 kg
-| No | Susunan | Massa (kg) |
-|----|---------|------------|
-| B1 | Pasangan 6 kg | 12 |
-| B2 | + pasangan 5 kg di luar 6 kg | 22 |
-| B3 | + pasangan 4 kg di atas 6 kg | 30 |
-| B4 | + pasangan 3 kg di atas 5 kg | 36 |
-| B5 | + pasangan 2 kg di atas 4 kg | 40 |
-| B6 | + pasangan 1 kg di atas 3 kg | 42 |
-| Turun | Angkat dalam urutan terbalik, catat di 40, 36, 30, 22, 12 kg, lalu nol akhir | - |
-
-Tiap seri diulang minimal **dua kali**. Massa kumulatif memakai hasil timbang, bukan label. Tumpukan penuh 42 kg setinggi ≈ 25-28 cm dengan tumpuan hanya lidah ≈ 21 mm: goyah, sehingga pemandu dan keselamatan (Bagian 8.8) wajib.
-
-### 8.6 Pengolahan data (`kalibrasi.py`)
-1. Plot counts (y) terhadap massa timbang (x), dikurangi nol awal R0.
-2. Regresi linier: **kemiringan = `SKALA_COUNTS_PER_KG`**; kemiringan negatif dipakai apa adanya.
-3. R², sisa terbesar (kg) dibandingkan dengan toleransi S1.
-4. **Histeresis:** selisih terbesar antara pembacaan naik dan turun pada massa yang sama.
-5. **Drift:** selisih nol awal dan nol akhir.
-6. **Konsistensi:** kemiringan seri A dan seri B harus mendekati sama; bila seri B berbeda jauh, periksa papan menyentuh pemandu atau beban tidak di tengah.
-7. **Verifikasi independen:** setelah `skala` dipasang, ukur massa yang **tidak** dipakai fitting (mis. 2 + 5 kg, atau 3 + 4 + 6 kg); catat galat.
-8. Laporan: RMSE dan MAE per titik `[sitasi]`, dibandingkan dengan lantai teoretis ±24 g (±34 g dengan suhu dan drift).
-
-### 8.7 Aturan orientasi
-Massa batang B ≈ 138 g di ujung bebas load cell menggeser offset bila orientasi berubah setelah tare. **Tare, kalibrasi, dan pengukuran dilakukan pada orientasi yang sama.** Karena setup kalibrasi terbalik dan posisi pakai bisa berbeda, tare ulang dilakukan sebelum mengukur, dan efeknya diperiksa pada uji akhir.
-
-### 8.8 Keselamatan kalibrasi
-- Turunkan dumbbell pelan-pelan; jangan dijatuhkan.
-- Tangan dan wajah tidak berada di bawah atau di antara tumpukan; berdiri di samping.
-- Tumpukan miring atau menyentuh pemandu → **berhenti**, angkat dari atas ke bawah.
-- Jangan melebihi 42 kg (tahap 1: 20 kg). Batas aman load cell dipegang di 120% kapasitas (96 kgf).
-- Jangan menekan papan dengan tangan saat membaca.
-- Jangan menjepit meja lab tanpa izin (tepinya tipis); alas karet menahan A.
-- Kotak penadah di lantai dan sepatu tertutup.
-
-### 8.9 Batasan yang dicatat di laporan
-1. Kalibrasi hanya sampai 42 kg; 42-70 kgf adalah ekstrapolasi.
-2. Beban statis di titik tengah; genggaman nyata memberi beban di empat jari dengan posisi sedikit berbeda.
-3. Massa acuan dari timbangan badan; ketelitiannya membatasi ketelitian kalibrasi.
-4. A bertumpu pada meja saat kalibrasi, jadi **lenturan A saat digenggam tidak teruji**; hanya celah sisi B yang teruji pada beban tinggi.
-5. Lebar bidang tumpu di antara dua ridge ≈ 22 mm; alas beban harus muat di situ (adaptor ditetapkan bila perlu).
+Tare, kalibrasi, dan pengukuran dilakukan pada posisi alat yang sama, dan spacer tidak dilepas di antaranya.
 
 ### 8.10 Hasil kalibrasi (4 Des. 2026)
 Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di timbangan dapur, resolusi 1 g) digantung di tas pada Spacer B. Dua seri naik-turun, 6 titik; tiap bacaan rata-rata 10 sampel mentah dikurangi bacaan tas kosong (R0) serinya. Suhu ruang 21 °C.
@@ -797,6 +738,7 @@ Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di tim
 | Faktor skala | **−42.192 counts/kg** (seri 1: −42.195; seri 2: −42.200) |
 | R² | 0,99999 |
 | Galat terbesar rata-rata titik | −10,1 g (titik 6); satu bacaan paling jauh 22 g |
+| RMSE / MAE keenam titik | 6,2 g / 5,3 g (dihitung dari tabel di atas) |
 | Histeresis terbesar | −0,022 kg (titik 4, seri 1) |
 | Drift (R-akhir − R0) | +0,003 kg |
 | Galat posisi (sling digeser ±2,5 mm, 3 kg) | +2,8 g |
@@ -1078,7 +1020,7 @@ Kelima sketsa memakai API yang sama di core 2.x dan 3.x (papan DOIT ESP32 DEVKIT
 1. Pasang Python 3 dan `pip install pyserial`.
 2. Dari folder repo, jalankan `python laptop/logger.py COM3 --dir ..\data` sebelum memulai sesi (CSV di folder `data` di samping repo, bukan di dalam repo). Membuka `logger.py` tidak me-reset ESP32 (langkah 10). Bila kabel USB dicabut atau alat mati, `logger.py` menunggu dan tersambung lagi sendiri (langkah 11, X5). Saat dibuka, beberapa baris `[INFO]` lama bisa muncul sekaligus: isi buffer chip USB-serial selama `logger.py` tertutup, bukan galat. Jangan membuka CSV sesi yang sedang berjalan di Excel (X14).
 3. Satu folder per sesi muncul di folder `--dir` (tanpa `--dir`: folder kerja), berisi `hgd_hasil_…`, `hgd_genggam_…`, dan bila ada galat `hgd_galat_…` (Bagian 9.3). Jangan membuka berkas genggaman di Excel selama sesi (X16); bila terlanjur, tutup lalu tunggu ≈ 5 s sampai `ditulis terlambat` muncul sebelum Ctrl+C.
-4. Untuk kalibrasi: `python kalibrasi.py <berkas-hasil>`.
+4. Untuk kalibrasi ulang: ikuti Bagian 8.6.
 
 ### 12.3 Uji cepat load cell
 Sketsa [`uji_hx711`](sketches/uji_hx711/uji_hx711.ino) (DT = 18, SCK = 19), menggantikan sketsa uji lokal sebelumnya: pembacaan 24 bit dengan pulsa ke-25, rata-rata 5 sampel dengan selisih terkecil dan terbesar, tare saat mulai dan lewat serial `t`, taksiran kg dengan 53.687 counts/kg, peringatan "NO RESPONSE" dan nilai macet, ditambah deteksi saturasi dan pencatatan lama tunggu DT. Dijalankan saat modul HX711 tiba.
@@ -1119,20 +1061,16 @@ Langkah 10c: antrean log 8 × (96 + 2) byte (baris diperpanjang dari 64 untuk pe
 | Satu threshold untuk onset/dilepas-awal/lepas | Konfigurasi | Satu eksperimen (E1) |
 | Baca HX711 dan tare non-blocking (v5) | Semua state | Baca hanya saat DT rendah (terukur ≈ 0,1 ms, interrupt dimatikan selama 25 pulsa); tare 10 sampel lintas `loop()`; tidak ada `delay()` di `loop()` (A5 selesai) |
 | Auto-tare tiap masuk `SIAP` | `SIAP` | Konsistensi titik nol antar percobaan |
-| Tare, kalibrasi, pengukuran pada orientasi sama | Kalibrasi | Massa B ≈ 138 g menggeser offset |
+| Tare, kalibrasi, pengukuran pada posisi sama | Kalibrasi | Berat Spacer B di ujung bebas ikut dinolkan saat tare |
 | Pemetaan kabel: eksitasi hitam/putih, sinyal merah/hijau | Load cell | Terukur; berbeda dari datasheet; jangan menyambung berdasarkan warna datasheet |
-| Polaritas sinyal belum diketahui | Uji bertegangan | Tertukar = tanda terbalik; tukar dua kabel sinyal atau skala negatif |
+| Polaritas sinyal: hijau A+, merah A−; panah stiker ke bawah | Load cell | Tekanan ke bawah membuat hitungan turun, jadi faktor skala bertanda minus. Tanda terbalik: penjaga nol menolkan ulang terus |
 | SDA/SCL ESP32 hanya ke sisi LV level shifter | Catu | Backpack di 5 V menarik SDA/SCL ke 4,93 V (terukur), di atas batas ESP32 ≈ 3,6 V |
 | Level logika DT HX711 | Catu HX711 | Modul dicatu 3,3 V supaya DT tidak melebihi batas GPIO |
 | `VIN` hanya keluaran 5 V dari USB | PCB | VIN mencatu LCD dan sisi HV level shifter; jangan menyambung catu luar ke VIN bersamaan dengan USB; tanpa baterai |
 | Antena modul bebas tembaga | PCB | Tembaga di bawah antena melemahkan radio |
 | Elektrolit + ke rail (3V3 atau 5V) | PCB | Polaritas kapasitor |
 | Hanya 6 pin proyek dipakai; GPIO 16/17 dihindari | Pin | PSRAM pada WROVER |
-| Lenturan Al 8 mm 0,56 mm < celah 3,0 mm (desain housing v16) | Housing | A dan B tidak boleh bersentuh |
-| Lenturan A saat digenggam tidak teruji di kalibrasi | Kalibrasi | A bertumpu pada meja |
-| Bidang tumpu ≈ 22 mm antar ridge | Kalibrasi | Alas beban harus muat; tumpukan tinggi goyah |
-| Jangan menekan papan dengan tangan saat membaca | Kalibrasi | Tangan menambah gaya |
-| Kabel load cell tertarik | Housing | Terbaca sebagai gaya; penjepit di A |
+| Kabel load cell tertarik | Kedua housing | Terbaca sebagai gaya. Inti kabel yang tertarik di dalam housing elektronik juga menyebabkan galat HX711 (X19); selubung kabel diikat cable tie (15 Des. 2026) |
 | Gaya > 96 kgf | Load cell | Di luar batas aman desain; tidak ada stop overload mekanis. Firmware hanya memberi tanda (`ERROR` di > 40 kg), tidak dapat menghentikan gaya |
 | Laptop host harus tersambung dan `logger.py` berjalan | Logging | Alat bukan data logger mandiri |
 | Hanya anggota tim yang diuji | Cakupan | Sesuai batas pengukuran non-invasif |
@@ -1140,204 +1078,30 @@ Langkah 10c: antrean log 8 × (96 + 2) byte (baris diperpanjang dari 64 untuk pe
 
 ---
 
-## 15. LAMPIRAN: ARSITEKTUR SISTEM DAN STATE MACHINE (DARI CATATAN PROYEK)
-> Lampiran lama dari catatan proyek; Bagian 6 dan 10 yang berlaku bila berbeda.
+## 15. DASAR TEORI TIAP KEPUTUSAN (PETA SITASI)
 
+Arti tiap kode ada di Bagian 1 [sitasi-hgd.md](../sitasi/sitasi-hgd.md). Tabel ini hanya menunjukkan keputusan mana yang memakai kode mana.
 
-> **Catatan v5:** lampiran ini adalah teks lama dan **tidak diperbarui baris per baris**. Bila berbeda, Bagian 1-14 yang berlaku. Yang sudah diganti di v5: aturan LED (Bagian 10.3; menggantikan S5), tare dan baca HX711 non-blocking tanpa library (Bagian 5.7-5.8, 6.4), batas rentang dengan cek live di `GENGGAM` (Bagian 6.2, 7.4; 40 kg sejak firmware 1.3.0), hitung mundur digambar ulang tiap 500 ms (mengubah S2), galat `READING_INVALID`, reset total, layar `GAGALSIMPAN` bergantian, dan konsol `logger.py` sebagai pengganti Serial Monitor (A8).
-
-Dirancang berlapis (hierarchical state, lihat §6.4) - bukan satu loop datar seperti draf awal. **Lapisan luar** menangani satu sesi (loop 3 percobaan + ringkasan). **Lapisan dalam** menangani satu percobaan tunggal (SIAP → GENGGAM → HITUNG → RESPON+ISTIRAHAT). `Istirahat` **bukan lagi state terpisah** di lapisan luar seperti draf sebelumnya - sudah melebur jadi sub-fase dalam `RESPON+ISTIRAHAT` di lapisan dalam (lihat §6.2), menyederhanakan hierarki.
-
-### 15.1 Lapisan luar (per sesi)
-
-Ada satu **transisi pengecualian** (dulu: interrupt transition) yang berlaku untuk seluruh isi kotak `SiklusPercobaan` - bukan transisi dari satu state tertentu di dalamnya:
-
-```
-[Siklus percobaan] --(pengecualian: kondisi error terdeteksi)--> [Error: tahan, tampilkan detail]
-[Error] --(tombol restart ditekan pengawas)--> kembali ke [Siklus percobaan]
-[Siklus percobaan] --(< 3 kali)--> kembali ke [Siklus percobaan] (siklus baru dari SIAP)
-[Siklus percobaan] --(= 3 kali)--> [Ringkasan: rata-rata & histori]
-[Ringkasan] --(ACK tidak diterima: data tidak terkonfirmasi tersimpan)--> [GagalSimpan: tahan, tampilkan data] --(tombol restart tekan-tahan)--> [Sesi baru dimulai]
-[Ringkasan] --(ACK diterima: data tertulis)--> [tombol RESTART ditekan] --> [Sesi baru dimulai]
-```
-
-- **Catatan tampilan LCD**: teks layar tiap state untuk jalur normal tercatat di Bagian 15.2c. Tampilan layar `Error` dan `GagalSimpan` baru berupa garis besar (jenis kesalahan dan nilai ADC mentah live); bentuk finalnya ditentukan setelah modul Error Handling Library (W2) benar-benar dikoding, bukan didesain visual lebih dulu.
-- **Error**: state "tahan" (hold) sungguhan - alat berhenti total, menampilkan jenis error dan pembacaan ADC mentah **secara live** supaya pengawas bisa memeriksa fisik alat. Layar tidak berubah sampai pengawas menekan tombol RESTART (tekan-tahan, lihat bawah) - pola **"Error Handling Library"** (W2), dipakai lagi di `GagalSimpan`. Percobaan yang error TIDAK dihitung sebagai salah satu dari 3. Audiens: pengawas (TA/tim riset), bukan partisipan - larangan "tidak boleh lihat angka mentah" di Bagian 16 sengaja dikecualikan di sini. **Dicatat OTOMATIS ke CSV** (jenis error + `T+mm:ss`) - **keputusan direvisi** dari rencana logbook manual sebelumnya, berdasarkan pengalaman lab langsung: logbook manual di tengah kesibukan sesi pengukuran ternyata kurang efektif/sering terlewat dalam praktik, jadi dipindah ke mekanisme otomatis. Reuse infrastruktur CSV yang sama dengan Fitur #5 (logging data pengukuran) - cuma jenis barisnya beda (baris event error, bukan baris hasil pengukuran). **Kondisi pemicu (hanya kegagalan sensor/hardware, BUKAN human error - lihat pembagian filosofi di §6.2):** HX711 gagal `is_ready()`, ADC mendekati saturasi, nilai `ref` di luar rentang fisik masuk akal (terdeteksi di titik masuk RESPON+ISTIRAHAT, lihat §6.2).
-- **Satu tombol fisik untuk semua fungsi** (START, NEXT, RESTART - label beda secara fungsional/dokumentasi, tombol fisik sama) - keputusan direvisi dari draf lama yang sempat pakai 2 tombol terpisah. Alasan: di v5 (Bagian 5 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)), yang menggenggam alat cuma anggota tim sendiri, jadi pembedaan "partisipan awam vs pengawas" yang jadi alasan 2-tombol dulu sudah tidak relevan. **`GagalSimpan` dan `Error` sama-sama dilabeli "RESTART" dan sama-sama butuh tekan-tahan ~1-2 detik** - direvisi dari rencana awal (`GagalSimpan` sempat cukup tap biasa dengan alasan "data sudah aman sebelum titik ini"). Itu **tidak lagi berlaku** sejak CSV jadi mekanisme logging inti (bukan cloud, lihat `Ringkasan` di bawah) - kalau CSV gagal ditulis, data **belum** aman, profil risikonya sama dengan `Error`.
-  - **Teknik implementasi tekan-tahan**: perpanjangan dari mekanisme debounce (modul praktikum GPIO) - sampling berkala + counter, ambang durasinya diperpanjang dari orde puluhan-ratusan ms (filter noise listrik) ke 1-2 detik (konfirmasi kesengajaan). Tidak ada sitasi buku spesifik untuk pola ini - sudah dicek ke Marwedel dan White, tidak dibahas eksplisit di keduanya. **Angka 1-2 detik masih tentatif (subject to change)** - perlu diuji fisik dulu. Sengaja tidak ditampilkan caranya di LCD - pengetahuan pengawas, bukan instruksi ke layar.
-- **Disiplin reset flag**: `tombolDitekan` (dan variabel durasi tekan terkait) wajib di-reset tiap masuk state yang akan menunggu tombol (`Siap`, `Error`, `GagalSimpan`, sub-fase 2 `Respon+Istirahat`) - supaya tekanan "nyasar" dari state lain tidak tersimpan diam-diam lalu tiba-tiba terkonsumsi di state lain yang sedang menunggu. Generalisasi dari aturan `volatile` (White bab 4) dan aturan modul praktikum pewaktuan "hapus flag sebelum kerja".
-- **Ringkasan**: terjadi satu kali saja, setelah percobaan ke-3. Hitung rata-rata 3 percobaan, ambil riwayat sesi lalu (sumbernya belum ditentukan, lihat Bagian 7 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)), lalu kirim hasil sebagai baris CSV lewat USB-Serial. Pembagian peran: ESP32 hanya `Serial.print()` baris CSV, sedangkan skrip Python `logger.py` (pyserial, modul `csv` bawaan, `f.flush()` tiap baris; modul praktikum) di laptop yang benar-benar menulis berkas. Cloud bukan requirement (stretch goal, asinkron).
-  - **Data tertulis**: tampilkan Peak HGS dan Avg HGS, tunggu tombol RESTART (tap biasa) untuk sesi baru.
-  - **Data tidak terkonfirmasi tersimpan**: kondisi merugikan (data pengukuran berisiko hilang), jadi memicu pola Error Handling Library (W2) dan masuk state `GagalSimpan`: hold, tampilan live, keluar dengan tekan-tahan 1-2 detik. Nilai selalu juga dicetak ke Serial Monitor sehingga pengawas bisa menyalinnya manual sebelum keluar. `GagalSimpan` langsung ke akhir sesi (data pengukurannya sendiri benar, hanya tidak tersimpan; setelah diselamatkan manual tidak perlu mengulang sesi).
-  - **Cara mendeteksi "tidak tersimpan": protokol acknowledgement (ACK).** Masalahnya, ESP32 tidak punya cara tahu apakah baris benar-benar tertulis di laptop. Dua opsi yang ditimbang: (A) hanya mendeteksi USB-Serial terputus. Sederhana, tetapi tidak mendeteksi skrip host yang mati atau lupa dijalankan, dan pada ESP32 DevKit dengan chip jembatan USB-UART status koneksi host kemungkinan tidak tersedia dari `Serial` (perlu diverifikasi di hardware). (B) `logger.py` membalas "ACK" per baris setelah tulis dan flush, dan ESP32 masuk `GagalSimpan` bila ACK tidak datang dalam batas waktu. Opsi A dipilih lebih dulu, lalu digantikan opsi B: Opsi B (ACK) dipilih sebagai mitigasi. Konsekuensi: `logger.py` perlu dimodifikasi dari contoh modul (tambah balasan ACK), firmware perlu timeout ACK (nilainya belum ditentukan, uji fisik), dan maksud "penulisan CSV gagal" tetap terpenuhi karena ACK tidak diterima berarti penulisan tidak terkonfirmasi.
-
-### 15.2 Lapisan dalam (satu siklus percobaan): SIAP -> GENGGAM -> HITUNG
-
-**[SIAP]**
-- Menunggu interrupt tombol (bukan polling `digitalRead()`). *(Alasan diperbarui v5, Bagian 5.3:)* interrupt menangkap awal tepat setiap tekanan (tepi turun) walau `loop()` sedang sibuk, sehingga tidak ada tekanan yang terlewat dan waktu tahan dihitung sejak tepi; tekanan tetap harus cukup lama untuk terbaca LOW sekali oleh `loop()`, yang dipenuhi setiap tap nyata (≥ 50 ms vs. putaran terlama ≤ 28 ms karena LCD menulis paling banyak satu baris per putaran; diukur, Bagian 5.3). ~~Alasan v4: loop bisa tertahan sampai ≈ 100 ms oleh pembacaan HX711 dan ≈ 1 s oleh tare, sehingga tap singkat bisa terlewat bila hanya di-polling.~~ (Sejak v5 tidak ada blocking di `loop()`.) Polling dengan `millis()` sendiri tetap non-blocking (modul praktikum GPIO), jadi "agar non-blocking" bukan alasannya. Debounce **software** - abaikan re-trigger < ~50ms sejak interrupt terakhir (dicek di dalam ISR pakai `millis()`), pola dari modul praktikum (contoh interrupt pin dengan debounce di dalam ISR).
-- **Pin tombol wajib pakai pull-up** (internal `INPUT_PULLUP`, bukan dibiarkan floating) - kalau pin input tidak disambung ke apapun saat tidak ditekan, sinyalnya "mengambang" dan bisa memicu interrupt palsu secara acak (RU2).
-- **Variabel yang diubah di dalam ISR (misal flag "tombol ditekan") wajib dideklarasikan `volatile`** - tanpa ini, compiler bisa meng-optimasi pembacaan variabel itu di loop utama seolah nilainya tidak pernah berubah dari luar, dan state machine bisa macet permanen di `Siap` walau tombol sudah ditekan (White bab 4; modul praktikum pewaktuan). Kalau nanti ada variabel multi-byte (misal timestamp `unsigned long`) yang dibaca ISR **dan** loop utama sekaligus, perlu hati-hati juga terhadap risiko "setengah lama-setengah baru" saat interrupt terjadi persis di tengah pembacaan (RU1) - untuk desain sekarang risiko ini belum relevan karena variabel debounce cuma diakses di dalam ISR sendiri, tapi perlu diingat kalau nanti ada variabel baru yang dishare ke loop utama.
-- Auto-tare, dijalankan tiap masuk state ini (termasuk setelah kembali dari siklus sebelumnya) - **keputusan desain kami sendiri** (bukan dari sumber eksternal manapun - tidak ada satupun dari 5 paper referensi yang membahas auto-tare per percobaan), diputuskan karena kami membandingkan 3 percobaan dalam satu sesi untuk dirata-ratakan, jadi konsistensi titik nol antar percobaan penting untuk validitas data. Dua langkah berurutan dalam state yang sama: (1) tampilkan `"Menyesuaikan nol..."` di LCD, jalankan fungsi `tare()` (**blocking, diputuskan eksplisit** - dan ini bukan pilihan independen: `tare()` secara internal memanggil fungsi baca library HX711 yang sama dengan `get_units()` untuk menentukan offset nol, jadi blocking-nya adalah konsekuensi langsung dari memakai library HX711, sama seperti di GENGGAM - bukan dua keputusan terpisah, satu akar sebab yang sama. Diterima karena durasinya singkat dan tare cuma terjadi sekali per siklus, bukan berulang tiap iterasi loop); (2) begitu selesai (~1 detik, angka pasti menunggu pengujian fisik), ganti tampilan jadi `"Siap - tekan tombol"`. Tidak perlu animasi/state terpisah - durasi tare cukup singkat untuk cukup ditandai teks statis.
-- Tidak ada jalur ke ERROR dari state ini.
-
-**[GENGGAM]** - dua fase di dalam satu state. ~~LED menyala menembus keduanya tanpa putus.~~ *(Diganti v5: LED menyala hanya selama plateau di fase 2; Bagian 10.3.)*
-
-*Fase 1 - Menunggu mulai:* begitu masuk dari SIAP, timer 3-5 detik **belum jalan**. LED menyala (lihat rasional LED di bawah), LCD menampilkan `"Menunggu genggaman"`. Sistem cuma menunggu fluktuasi gaya pertama melewati **threshold onset** (nilai pasti menunggu eksperimen - sama metodologi dengan threshold kestabilan: ukur noise alami load cell diam, threshold di atas itu).
-
-*Fase 2 - Menghitung:* begitu threshold onset terlampaui, timer 3-5 detik mulai, LCD ganti jadi `"Tahan selama 3-5 detik"` (teks berbeda dari Fase 1 supaya pengguna tahu timer sudah berjalan). Baca ADC dari HX711, terapkan `calibration_factor`. HX711 `get_units()` bersifat blocking (~100ms pada 10Hz) - **diterima apa adanya** (keputusan tim). Modul praktikum pewaktuan hanya membenarkan tunggu blocking sekali di `setup()`, saat belum ada tugas lain; dampaknya ke S2 dicatat di Bagian 18. **Smoothing + deteksi plateau** (circular buffer, W5+W6): simpan 5 pembacaan terakhir dalam buffer melingkar, bandingkan selisih (tertinggi-terendah) terhadap threshold kestabilan. Konsep "tunggu sampai plateau" sejalan dengan protokol Box 1 (V1): *"squeeze... until I say stop (when the needle stops rising)"*.
-
-**Threshold onset dan threshold "dilepas terlalu awal" adalah nilai yang SAMA, dicek dua arah** - naik melewati threshold saat Fase 1 = mulai (masuk Fase 2); turun kembali di bawah threshold itu **sebelum 3 detik** = dilepas terlalu awal. Ini simplifikasi sengaja - cuma butuh satu eksperimen kalibrasi, bukan dua threshold terpisah.
-
-**Filosofi pembagian error (keputusan tim):** error yang didokumentasikan (dicatat otomatis ke CSV, pola `Error` penuh) itu **cuma untuk kegagalan sensor/hardware murni** (HX711, ADC saturasi, nilai di luar rentang fisik). **Human error murni** (user tidak mengikuti instruksi, misal dilepas sebelum 3 detik) **TIDAK didokumentasikan** - dianggap kejadian ringan/wajar, bukan kegagalan alat.
-
-**Tiga jalur keluar dari GENGGAM:**
-1. **Dilepas sebelum 3 detik** → **auto-reset ringan, TIDAK masuk `Error`**: tampilkan pesan singkat, sistem otomatis kembali ke Fase 1 ("Menunggu genggaman...") - bukan pindah state, bukan hold, tidak dicatat sama sekali, tidak butuh pengawas. Percobaan ini otomatis diulang tanpa intervensi manual.
-2. **Plateau tercapai, durasi ≥3 detik** → HITUNG (jalur normal). *Diganti langkah 6d: pengguna yang memutuskan lepas antara 3 dan 5 detik (Bagian 6.2).*
-3. **Durasi mencapai 5 detik tanpa plateau** → sistem otomatis berhenti menerima gaya, langsung ke HITUNG memakai nilai buffer terbaik yang ada saat itu (batas 5 detik = force-stop, bukan pembatalan percobaan).
-
-Tidak ada kondisi "gaya turun ke ambang" generik lagi seperti draf sangat awal - sudah digantikan mekanisme onset/plateau/5-detik di atas (dicek juga ke R2 & G2: tidak ada satupun referensi yang pakai threshold gaya untuk deteksi akhir - tetapi onset dan early-release di sini beda kategori: threshold hanya menentukan kapan timer mulai dan kapan percobaan di-reset, sedangkan akhir genggaman tetap ditentukan oleh plateau atau batas 5 detik).
-
-Refresh rate LCD tetap dipisah dari sample rate sensor via timer terpisah (`millis()`). Metodologi penentuan angka: eksperimen E3 (angka berubah di LCD, coba 50-500 ms; tantangan Walking Light di modul praktikum GPIO adalah bar LED per tekanan tombol, bukan uji refresh LCD) + ~20ms buffer kompensasi I2C (**estimasi teknis kami sendiri**). Batas dari modul praktikum ADC dan serial: tidak lebih cepat dari dua kali per detik. **Angka final masih menunggu hasil eksperimen.**
-
-**Rasional LED v5 (berlaku, keputusan kami sendiri, bukan sitasi eksternal; menggantikan S5):** LED menyala tetap selama genggaman stabil (plateau) di fase 2 `GENGGAM`, tetap menyala bila percobaan selesai lewat plateau sampai genggaman dilepas, berkedip 5 detik di `SIAP` setelah tiap restart, dan (sejak v6, 27 Okt. 2026) berkedip cepat 5 Hz terus di `ERROR` dan `GAGALSIMPAN`. Alasan: LED memberi dua sinyal yang mudah diikuti mata tanpa membaca LCD yang sengaja lambat (500 ms): "genggaman stabil" dan "restart". Rincian di Bagian 10.3.
-
-~~**Rasional LED lama (v4, tidak berlaku):** LED menyala sepanjang GENGGAM (kedua fase) sampai keluar (ke HITUNG atau ERROR). Alasannya murni aksesibilitas - refresh LCD **sengaja dilambatkan** (angka pasti belum ditentukan; kisaran uji 50-500 ms, lihat paragraf refresh rate di atas) supaya mata manusia bisa mengikuti angka yang berubah, tapi ini berarti pengguna belum tentu bisa "keep up" secara visual dengan LCD saat itu juga. LED jadi sinyal biner sederhana ("sedang aktif direkam") yang jauh lebih mudah diikuti mata dibanding membaca angka fluktuatif - pelengkap LCD, bukan pengganti.~~
-
-**[HITUNG]**
-- One-shot (bukan loop), dieksekusi sekali begitu GENGGAM selesai jalur normal (`ref` = rata-rata buffer stabil, atau nilai buffer terbaik kalau exit via batas 5 detik). Simpan ke posisi percobaan ke-1/2/3.
-- **Tidak ada tampilan LCD sama sekali di state ini** (murni komputasi internal) - tampilan hasil pengukuran ada di RESPON+ISTIRAHAT.
-- Sengaja TIDAK menghitung relative HGS (V3) di sini - dipindah ke analisis data pasca-pengukuran (Bagian 6 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)).
-- Smoothing sudah selesai di GENGGAM - alasannya murni kualitas pengalaman, bukan soal larangan nilai mentah di Bagian 16.
-- Nilai float mentah tetap disimpan di memori sebelum dibulatkan untuk LCD nanti, supaya presisi tidak hilang untuk analisis akurasi (M5).
-- Transisi keluar: langsung ke RESPON+ISTIRAHAT (lihat bawah) - **validasi rentang nilai `ref` terjadi tepat di titik masuk RESPON+ISTIRAHAT ini, bukan di dalam HITUNG sendiri** (reject kalau `ref` > 100kg atau `ref` < 0 - **angka 100kg dari data Gotthelf (G1)**, angka ambang pasti menunggu pengujian fisik). Kalau valid → masuk RESPON+ISTIRAHAT normal. Kalau invalid (overshoot/undershoot) → transisi pengecualian ke ERROR dari batas SiklusPercobaan (§6.1) - ini kategori **kegagalan sensor**, jadi TETAP didokumentasikan penuh (beda dari early-release GENGGAM yang human error).
-
-**[RESPON+ISTIRAHAT]** - satu state, dua sub-fase berurutan (pola sama seperti GENGGAM dua fase).
-
-*Sub-fase 1 - Lepaskan genggaman + istirahat:* LCD tampilkan "PENGUKURAN X", nilai ADC/tegangan/kg/N, dan pesan "Lepaskan genggaman - masuk ke fase istirahat (XX detik)". Begitu gaya turun di bawah threshold onset (reuse threshold yang sama dari GENGGAM, simetris), angka detik pada pesan ini mulai berjalan mundur secara real-time dari 60 ke 0, diperbarui tiap 100ms (`millis()`, non-blocking) - tanpa berganti tampilan layar. Exit sub-fase begitu hitung mundur mencapai 0.
-
-*Sub-fase 2 - Tunggu lanjut:* LCD berganti, tampilkan kembali hasil pengukuran + "Tekan tombol NEXT untuk lanjut" (atau "...untuk melihat ringkasan" khusus di percobaan ke-3). Tunggu tombol NEXT/START ditekan.
-
-Transisi keluar (ke lapisan luar): percobaan < 3 → kembali ke SIAP (siklus baru); percobaan = 3 → RINGKASAN.
-
-**Buzzer sudah dihapus dari scope sejak awal** - LED cukup, diikat ke durasi GENGGAM (bukan momen "selesai" terpisah). Keputusan tim kami sendiri (Bagian 6 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)) - alat riset kecil-kecilan yang diawasi langsung tidak butuh sinyal audio berlebihan.
-
-### 15.2b Diagram Mermaid (gabungan lapisan luar & dalam)
-
-```mermaid
-stateDiagram-v2
-    [*] --> SiklusPercobaan
-
-    state SiklusPercobaan {
-        [*] --> SIAP
-        SIAP --> GENGGAM: tombol ditekan (START)
-        GENGGAM --> GENGGAM: dilepas sebelum 3 detik (auto-reset ringan, tidak untuk didokumentasikan)
-        GENGGAM --> HITUNG: plateau tercapai (min 3 detik) / durasi 5 detik tercapai
-        HITUNG --> RESPON_ISTIRAHAT: nilai valid
-        RESPON_ISTIRAHAT --> [*]: tombol ditekan (NEXT)
-    }
-
-    SiklusPercobaan --> Error: pengecualian - HX711 gagal / ADC saturasi / nilai di luar rentang (kegagalan sensor, untuk didokumentasikan di CSV error log)
-    Error --> SiklusPercobaan: tombol ditekan & tahan 1-2 detik (RESTART)
-
-    SiklusPercobaan --> SiklusPercobaan: percobaan < 3 (siklus baru dimulai dari SIAP)
-    SiklusPercobaan --> RINGKASAN: percobaan = 3
-
-    RINGKASAN --> [*]: data tertulis (ACK diterima), tombol ditekan (RESTART) - sesi baru dimulai (cloud opsional/async, stretch goal)
-    RINGKASAN --> GagalSimpan: ACK tidak diterima (data tidak terkonfirmasi tersimpan)
-    GagalSimpan --> [*]: tombol ditekan-tahan 1-2 detik (RESTART) - sesi baru dimulai
-```
-
-*`Error` dan `GagalSimpan` memakai pola yang sama (tahan layar, live/tidak berubah sampai pengawas selesai menyelamatkan/mencatat data, keluar lewat tekan-tahan 1-2 detik) - cukup diimplementasikan sebagai satu fungsi/modul kode yang dipanggil dari dua titik berbeda di firmware, meski keduanya tetap dua state FSM terpisah karena tujuan keluarnya berbeda.*
-
-*Satu tombol fisik untuk SEMUA transisi di diagram ini (mulai, next, restart) - lihat Bagian 15.1. Cara tekannya yang beda: tap biasa di semua tempat, KECUALI keluar dari `Error` yang butuh tekan-tahan 1-2 detik (tentatif, subject to change). Kalau ada label "tombol X ditekan" di panah manapun, itu selalu tombol fisik yang sama - bukan tombol terpisah per state.*
-
-*Render otomatis di GitHub. Untuk versi draw.io (dokumen formal), gunakan shape UML State Machine dengan composite state untuk `SiklusPercobaan` dan guard condition `[percobaan < 3]` / `[percobaan = 3]` pada label transisi keluar.*
-
-### 15.2c Tabel state lengkap (referensi kerja)
-
-*Ini versi paling lengkap untuk kerja internal kami. Kolom "Status" menandai mana yang closed vs masih open item.*
-
-| State | Yang terjadi (entry + loop) | Variabel kunci | Kondisi keluar → tujuan | Mekanisme waktu | Sitasi/basis | Status |
-|---|---|---|---|---|---|---|
-| SIAP | Entry: LCD "Menyesuaikan nol...", jalankan `tare()` (**blocking** - sama akar sebab dengan `get_units()`, dua-duanya panggilan library HX711). Setelah ~1s, LCD → "Siap - tekan tombol". Tunggu interrupt tombol. | `volatile bool tombolDitekan`; timestamp debounce di ISR | Tombol ditekan (lolos debounce ~50ms) → GENGGAM | `tare()` blocking ~1s (konsekuensi library HX711, bukan pilihan terpisah dari GENGGAM); sisanya interrupt-driven non-blocking | Modul praktikum GPIO dan pewaktuan, RU1, RU2, White bab 4 | Closed |
-| GENGGAM - Fase 1 | Entry: LED on, LCD "Menunggu genggaman". Polling ADC, bandingkan ke `thresholdOnset`. | `thresholdOnset` (TBD) | Force > `thresholdOnset` → lanjut Fase 2 (internal, state sama) | Non-blocking, belum ada timer aktif | Keputusan kami sendiri | Angka threshold masih open |
-| GENGGAM - Fase 2 | Mulai timer, LCD ganti "Tahan selama 3-5 detik". Baca HX711, isi circular buffer 5 sampel, cek stabilitas, update LCD tiap refresh interval. | `buffer[5]`, `thresholdStabilitas` (TBD), `startTime`, `elapsed` | (a) elapsed<3000ms & force<thresholdOnset → **auto-reset ringan ke Fase 1** (human error, TIDAK didokumentasikan, TIDAK masuk ERROR). (b) elapsed≥3000ms & buffer stabil → HITUNG. (c) elapsed≥5000ms → HITUNG paksa (force-stop) | Campuran: loop non-blocking; `get_units()` blocking ~100ms/baca | V1, W5+W6, R2+G2 | thresholdStabilitas dan refresh rate LCD masih pending eksperimen |
-| HITUNG | Simpan `ref` ke slot percobaan ke-n. **Tidak ada tampilan LCD.** Validasi rentang (0<ref≤100kg) terjadi di TITIK MASUK RESPON+ISTIRAHAT, bukan di sini. | `ref` (float presisi penuh), `percobaanKe` | → RESPON+ISTIRAHAT (kalau valid). Invalid → ERROR (kategori kegagalan sensor, didokumentasikan) | Non-blocking, one-shot | G1, M5, V3 | Angka ambang pasti (selain placeholder 100kg) masih pending fisik |
-| RESPON+ISTIRAHAT | Satu state, 2 sub-fase: (1) tampilkan hasil + "lepaskan genggaman" (exit: force<thresholdOnset, reuse simetris), lalu pesan yang sama menampilkan countdown 60 detik berjalan mundur di tempat (refresh 100ms, tanpa ganti layar). (2) tampilkan hasil lagi + "tekan NEXT" (tunggu tombol). | `startTime`, reuse `thresholdOnset`, hasil percobaan | Sub-fase 1→2 berurutan. Tombol NEXT di sub-fase 2 → percobaan<3: SIAP (siklus baru); percobaan=3: RINGKASAN | Non-blocking sepanjang (threshold check, timer, tombol) | V1 | Closed - menggabungkan fungsi ISTIRAHAT lama + tampilan hasil |
-| RINGKASAN | **Satu kali saja, setelah percobaan ke-3.** Hitung rata-rata 3 percobaan, ambil riwayat sesi lalu (sumber belum ditentukan), kirim hasil sebagai baris CSV lewat USB-Serial (`Serial.print()`); `logger.py` di laptop yang menulis berkas dan membalas ACK. Cloud (stretch goal): async. | `rataRata`, `riwayatSesiLalu`, status ACK | ACK diterima → tampilkan Peak/Avg, tunggu tombol RESTART (tap biasa) → sesi baru. ACK tidak diterima dalam batas waktu → GAGALSIMPAN | Kirim serial: non-blocking (asumsi, belum diverifikasi). Menunggu ACK: timeout (nilai TBD, uji fisik). Cloud: async | V2 | Sumber riwayat dan nilai timeout ACK masih open; `logger.py` perlu dimodifikasi untuk ACK |
-| ERROR | Tampilkan jenis error (3 kondisi: HX711 timeout, ADC saturasi, nilai di luar rentang - kegagalan sensor SAJA, dilepas <3 detik BUKAN di sini lagi sejak v17) + ADC mentah live. Tunggu tombol RESTART (tekan-tahan 1-2 detik, khusus pengawas). Dicatat otomatis ke CSV. | `jenisError`, waktu masuk (T+mm:ss) | Tombol RESTART (hold) → SIAP (counter percobaan TIDAK berubah) | Interrupt masuk (3 sumber), non-blocking menunggu restart | W2 | Closed secara pola |
-| GAGALSIMPAN | Tampilkan data yang tidak terkonfirmasi tersimpan, live/tahan. Pola sama ERROR (reuse modul). Nilai tetap tercetak ke Serial Monitor untuk diselamatkan manual. | `dataGagalSimpan` | Tombol RESTART tekan-tahan 1-2 detik → selesai (langsung akhir sesi, beda dari ERROR) | Sama seperti ERROR, termasuk tekan-tahan (direvisi dari tap biasa) | W2 | Closed secara pola; syarat masuk bergantung pada protokol ACK |
-
-### 15.3 Diagram blok komponen
-
-`Load cell -> HX711 (amplifier + ADC 24-bit, bit-bang GPIO DOUT/SCK) -> ESP32 -> {LCD 16x2 (I2C), LED (GPIO output), tombol (GPIO interrupt), USB-Serial ke laptop (logging CSV), WiFi (cloud, stretch goal)}`
-
-Pin dan antarmuka ada di Bagian 2 dan 8 di [desain-pcb-hgd.md](../pcb/desain-pcb-hgd.md) (netlist PCB `hgd-v1`). Pembagian hardware: load cell dan grip berada di housing terpisah ([desain housing](../housing-load-cell/desain-housing-load-cell.md#hl1-dua-housing-terpisah)); ESP32 DevKit V1 duduk di PCB kustom lewat dua soket betina 1x15 (bukan disolder langsung), bersama tombol, LED, dan resistor; modul HX711 dan level shifter dicolok ke soket betina di PCB, LCD tersambung lewat kabel jumper betina-jantan ke J2 (Bagian 7 dan 8 di [desain-pcb-hgd.md](../pcb/desain-pcb-hgd.md)). Cara menyambung kabel load cell ke modul HX711 belum diputuskan.
-
-### 15.4 Referensi teori
-
-*Isi lengkap tiap kode ada di Bagian 1 di [sitasi-hgd.md](../sitasi/sitasi-hgd.md) (Library Sitasi). Daftar di bawah cuma peta cepat: kode mana dipakai di keputusan mana.*
-
-- Formalisasi hierarki dua lapisan (§6, §6.1): **M1**
-- Justifikasi platform ESP32 (Bagian 17): **M2**
-- Pipeline sensor/ADC (GENGGAM): **M3**
-- Aktuator/PWM (dasar teori, meski buzzer akhirnya dilepas - LED di GENGGAM): **M4**
-- Metodologi validasi akurasi (Bagian 7 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)): **M5**
-- Metodologi daftar risiko (Bagian 7 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)): **M6**
-- Debounce tombol (SIAP): modul praktikum GPIO dan pewaktuan; Russell soal 6.3 (bukan W1, lihat §4.1)
-- Pull-up internal, hindari floating pin (SIAP): **RU2**
-- Kebenaran teknis ISR-loop utama, salinan atomik (SIAP): **RU1**; `volatile`: White bab 4
-- Pola shared-module Error/GagalSimpan (§6.1): **W2**
-- Cara implementasi kode state machine (belum dikerjakan; diputuskan saat implementasi firmware): **W3**
-- Watchdog: **W4** ✔ langkah 11 (`enableLoopWDT()`, Bagian 4.9, X18)
-- Smoothing nilai puncak (GENGGAM): **W5, W6** (bagian median W6 belum terverifikasi)
-- Event-driven vs data-driven, dasar kenapa GENGGAM "terasa beda": **W7**
-- Durasi tahan, rest antar percobaan (GENGGAM, Istirahat): **V1**
-- Deteksi plateau (GENGGAM): **V1**
-- Argumen pengukuran serial (Fitur #5, Bagian 16): **V2**
-- Kapasitas load cell & ambang validasi (HITUNG, Bagian 7 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)): **G1**
-- Tidak ada threshold gaya untuk deteksi akhir di referensi manapun (GENGGAM): **R2, G2**
-
----
-
-## 16. LAMPIRAN: NARASI PENGALAMAN PENGGUNA (DARI CATATAN PROYEK)
-> Lampiran lama dari catatan proyek; Bagian 6 dan 10 yang berlaku bila berbeda.
-
-
-> **Catatan v5:** narasi ini teks lama. Aturan LED (menyala saat plateau, kedip restart; Bagian 10.3) dan reset total ada di Bagian 10.4, yang berlaku bila berbeda.
-
-*Alur pengalaman pengguna, disintesis dari pola UX di referensi (tombol fisik dan LCD+indikator di Ramadhani (R1), instruksi sederhana di Gotthelf (G3), riwayat sesi di Becerra (B1)) dan disesuaikan dengan kebutuhan proyek ini. Teks LCD final per state ada di Bagian 10.2.*
-
-- Pengguna: anggota tim sendiri (v5), tidak diasumsikan awam; posisi duduk, siku 90 derajat (protokol V1).
-- Persiapan: ESP32 tersambung USB ke laptop dan `logger.py` sudah berjalan sebelum sesi dimulai.
-- Memulai (SIAP): LCD menampilkan "Menyesuaikan nol...", lalu "Tekan tombol START".
-- Meremas (GENGGAM): LED menyala. LCD menampilkan "Menunggu genggaman..." lalu "Tahan selama 3-5 detik", dengan nilai ADC/tegangan dan kg/N real-time menurut rancangan layar. Refresh LCD sengaja diperlambat supaya terbaca mata, dan LED menjadi sinyal biner yang lebih mudah diikuti.
-- Selesai satu percobaan (RESPON+ISTIRAHAT): LED mati; LCD menampilkan hasil dan hitung mundur istirahat 60 detik, lalu "Tekan tombol NEXT untuk lanjut".
-- Akhir sesi (RINGKASAN): "Peak HGS" dan "Avg HGS", lalu "Tekan tombol RESTART untuk memulai ulang pengukuran".
-- Antar sesi: riwayat tersimpan di berkas CSV di laptop. Inti nilai alat adalah pencatatan serial otomatis (V2: nilai klinis HGS datang dari pengukuran berulang, bukan sekali baca). Visualisasi tren (dashboard) adalah stretch goal; perbandingan "lebih kuat dari sesi lalu" di layar menunggu keputusan sumber riwayat (Bagian 7 di [catatan-proyek-hgd.md](../catatan-proyek-hgd.md)).
-- Yang dihindari: pengguna tidak melihat angka mentah yang belum terkalibrasi (dikecualikan untuk pengawas di state Error dan GagalSimpan, Bagian 15.1); kegagalan pembacaan tidak boleh senyap (rubrik penilaian "ketahanan uji adversarial").
-
----
-
-## 17. LAMPIRAN: CATATAN PLATFORM, ESP32 VS RASPBERRY PI (DARI CATATAN PROYEK)
-> Lampiran lama dari catatan proyek; Bagian 6 dan 10 yang berlaku bila berbeda.
-
-
-- Dokumen formal pertama jatuh tempo minggu 5-6; Raspberry Pi baru diajarkan minggu 10 (topik kuliah) - artinya arsitektur inti proyek **realistisnya harus ESP32-only** pada tahap itu
-- Raspberry Pi dicatat sebagai **kemungkinan ekstensi pasca-minggu 10** (mis. sebagai local data hub/dashboard), bukan kebutuhan wajib
-- Edge AI (minggu 11, topik kuliah) dinilai **tidak relevan** dipaksakan ke proyek ini - tidak ada tugas inferensi on-device yang bermakna untuk dynamometer
-
-**Justifikasi ESP32 (M2):**
-> "Embedded systems are information processing systems embedded into enclosing products." - ESP32 di dalam alat genggam ini persis memenuhi definisi ini.
-
-| Kriteria (M2) | Embedded (ESP32) | PC-like |
+| Keputusan | Bagian di dokumen ini | Kode |
 |---|---|---|
-| Arsitektur | Kompak, heterogen | Tidak kompak, homogen |
-| Tujuan optimasi | Energi, ukuran | Performa rata-rata |
-| Relevansi real-time | Sering penting | Jarang |
-| Safety-critical | Mungkin | Biasanya tidak |
+| State machine berlapis (sesi di luar, percobaan di dalam) | 1.3, 6.1 | M1 |
+| Memakai ESP32, bukan komputer umum | penjelasan di bawah tabel | M2 |
+| Rantai sensor ke ADC | 7.1, 7.2 | M3 |
+| RMSE dan MAE sebagai ukuran galat | 8.10 | M5 |
+| Daftar risiko gaya FMEA | Bagian 10 di [catatan proyek](../catatan-proyek-hgd.md) | M6 |
+| `volatile` dan salinan atomik antara ISR dan `loop()` | 2 (variabel bersama), 4.3 | RU1 |
+| Pull-up internal supaya pin tombol tidak mengambang | 4.2 | RU2 |
+| Satu modul untuk semua galat | 4.6 | W2 |
+| Cara menulis state machine di C (`switch` + handler) | 1.3 | W3 |
+| Watchdog | 4.9 | W4 |
+| Buffer melingkar dan rata-rata jendela | 5.9, 5.11 | W5, W6 |
+| `GENGGAM` digerakkan data, state lain digerakkan kejadian | 1.2 | W7 |
+| Tahan 3-5 detik, tiga percobaan, istirahat | 3.1, 6.2 | V1 |
+| Pencatatan tiap sesi, karena nilai HGS datang dari pengukuran berulang | 9 | V2 |
+| Kapasitas load cell terhadap kekuatan genggam tertinggi di literatur | 7.4 | G1 |
+| Akhir genggaman ditentukan waktu dan pelepasan; alat di literatur tidak memakai ambang gaya | 6.2 | R2, G2 |
 
-Argumen: alat genggam butuh ukuran kompak, daya rendah, dan pewaktuan yang bisa diprediksi (non-blocking) - ESP32 cocok, PC/laptop tidak.
+**Kenapa ESP32.** Menurut M2, embedded system adalah sistem pemroses informasi yang tertanam di dalam produk. Alat ini butuh ukuran kecil, daya rendah dari USB, dan waktu yang bisa diperkirakan (baca sensor, tombol, dan layar tanpa saling menahan). Semua itu cukup dengan ESP32, dan tidak ada tugas yang membutuhkan Raspberry Pi: penyimpanan dikerjakan `logger.py` di laptop.
 
 ---
 

@@ -3,7 +3,7 @@ title: Desain PCB dan Skema - Hand Grip Dynamometer
 
 ---
 
-# Desain PCB dan Skema - Hand Grip Dynamometer (v11)
+# Desain PCB dan Skema - Hand Grip Dynamometer (v12)
 **Proyek akhir - embedded system**
 
 > Skema dan PCB (skema termasuk): komponen, alokasi pin, rantai sinyal, load cell, catu daya, keputusan catu LCD, wiring antarmodul, PCB `hgd-v1` (KiCad), netlist, usulan penempatan, pemeriksaan load cell, dan status akhir. Berkas netlist dan daftar komponen: `pcb_netlist.xlsx`; berkas KiCad: [kicad/](kicad/README.md); PDF skema: [kicad/pdf/skema-hgd-v1.pdf](kicad/pdf/skema-hgd-v1.pdf); gambar penempatan: [gambar/penempatan-pcb-hgd.svg](gambar/penempatan-pcb-hgd.svg); tangkapan ERC, DRC, Assign Footprints, dan render papan di [gambar/](gambar/); log langkah KiCad: [log-kerja-kicad-hgd.md](log-kerja-kicad-hgd.md). Firmware ada di [alur-program-hgd.md](../firmware/alur-program-hgd.md); induk: [catatan-proyek-hgd.md](../catatan-proyek-hgd.md).
@@ -72,7 +72,7 @@ ESP32  ── (raw − offset) / skala = kg ── state machine
 | Resistansi (multimeter, rentang 2k) | hitam-putih 393 ohm; merah-hijau 347 ohm; pasangan silang 260-306 ohm. Dua kali pengukuran, sama |
 | Perbandingan datasheet | masukan 401 ±10 ohm (terukur 393 ✔), keluaran 350 ±5 ohm (terukur 347 ✔) |
 | **Pemetaan warna** | **Eksitasi = hitam dan putih; sinyal = merah dan hijau**. Berbeda dari datasheet (merah/hitam eksitasi). Penyambungan memakai pemetaan terukur ini, bukan warna datasheet |
-| Polaritas E+/E−, S+/S− | Tertukar hanya membalik tanda; sketsa uji punya perintah `n` untuk membalik tanda |
+| Polaritas E+/E−, S+/S− | Tertukar hanya membalik tanda; sketsa `uji_bench_hgd` punya perintah `n` untuk membalik tanda. Yang terpasang: hitam E+, putih E−, hijau A+, merah A− |
 | Noise diam (E1, 15 Okt. 2026) | σ = 38,2 counts = 0,0007 kg; peak-to-peak 206 counts = 0,004 kg (706 sampel / 60 s). Rinci di Bagian 7 di [alur-program-hgd.md](../firmware/alur-program-hgd.md) |
 | Penyimpanan | Kotak kedap udara, bungkus gelembung (sisi gelembung ke sel), silika gel di luar bungkus, laci bawah lemari; jauh dari kulkas; kabel diberi label (selotip kertas), ujung telanjang ditutup isolasi PVC atau selongsong susut |
 
@@ -167,7 +167,7 @@ Semua modul dicolok ke **soket betina** di sisi bawah PCB (Bagian 8).
 | Gerber + bor | Diekspor ulang 12 Nov. 2026 11:14 (KiCad 10.0.6; sebelumnya 26 Okt. 2026 20:35), Revision 2 (title block papan, tanggal 2026-11-12), 12 berkas dalam `Gerber_Kelompok-01_hgd-v1.zip`: 2 lapis, 1,6 mm, 80 x 55 mm (job file: 80,05 x 55,05 termasuk tebal garis outline); aturan desain di job file: jalur minimum 0,3 mm, jarak pad/jalur 0,2 mm, jarak ke pour 0,5 mm. Dicek di JLCDFM 12 Nov. 2026: 0 sudut tajam, jarak antarjalur minimum 0,2 mm, cincin tembaga 0,25 mm, solder mask dan bor tanpa masalah; silkscreen ke pad 0 temuan (minimum 0,19 mm; 26 Okt.: 5 bahaya + 2 peringatan), tebal garis silkscreen 76 peringatan (Bagian 8.5.8). Dikumpulkan ulang 12 Nov. 2026 (pengumpulan PCB final) dan diteruskan ke pabrik. Disetujui; ZIP di [kicad/gerber/](kicad/gerber/Gerber_Kelompok-01_hgd-v1.zip) |
 | Render | Tampak atas dan bawah, papan saja ([atas](gambar/pcb-atas-hgd-v1.png), [bawah](gambar/pcb-bawah-hgd-v1.png)) dan model 3D ([atas](gambar/pcb-3d-atas-hgd-v1.png), [bawah](gambar/pcb-3d-bawah-hgd-v1.png)), dari papan 26 Okt. 2026: D2 dan garis silkscreen footprint masih versi lama |
 | Berkas | [kicad/proyek/](kicad/proyek/): proyek (`.kicad_pro`), skema, papan, STEP rakitan (12 Nov. 2026, dari papan Revision 2; tanpa soket 1x15 DevKit, tidak memengaruhi desain housing); PDF skema [kicad/pdf/skema-hgd-v1.pdf](kicad/pdf/skema-hgd-v1.pdf); langkah kerja di [log-kerja-kicad-hgd.md](log-kerja-kicad-hgd.md) |
-| Belum | Persetujuan; unggah Gerber; BOM |
+| Hasil fisik | Disetujui dan dicetak pabrik; papan tiba 25 Nov. 2026, papan nomor 1 disolder 2 Des. 2026 (3V3 3,29 V, VIN 5,0 V); BOM di Bagian 7.1 [catatan proyek](../catatan-proyek-hgd.md) |
 
 ### 8.1 Keputusan desain
 | Hal | Keputusan | Alasan |
@@ -427,6 +427,7 @@ Penyimpanan: kotak kedap udara dengan gelembung plastik (sisi gelembung menghada
 
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| v12 | 18 Des. 2026 | Baris "Belum" di bukti Bagian 8 diganti hasil fisik; polaritas kabel yang terpasang ditulis di Bagian 4 |
 | v11 | 16 Des. 2026 | Status akhir: papan tiba 25 Nov. 2026, papan nomor 1 disolder 2 Des. 2026 dan dipakai sampai demo UAS; LED, tombol, housing grip di Bagian 1; Bagian 10 "Sisa pekerjaan" menjadi "Status akhir" |
 | v10 | 16 Nov. 2026 | Status: PCB disetujui, Gerber Revision 2 diteruskan ke pabrik (Bagian 1, 8, 10 butir 8); `hgd-v1.step` diganti versi 12 Nov. 2026; lubang D2 di lid sudah dipindah (butir 13); ZIP Gerber Revision 2 masuk repo (`kicad/gerber/`) |
 | v9 | 12 Nov. 2026 | Revisi papan 12 Nov. 2026: garis silkscreen footprint D1, D2, R1, R2 yang dekat pad dihapus; D2 digeser 0,52 mm (segaris SW1) dengan dua segmen jalur GND; tiga via jahit di tepi bawah digeser; uji `lib_footprint_mismatch` dan `lib_symbol_mismatch` diatur ignore (pengecualian dihapus); ERC dan DRC ulang; Gerber diekspor ulang dan dicek di JLCDFM (silkscreen ke pad 0 temuan); gambar penempatan disesuaikan; render dan STEP belum dibuat ulang |

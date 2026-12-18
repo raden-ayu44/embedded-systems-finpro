@@ -3,7 +3,7 @@ title: Desain Housing Elektronik - Hand Grip Dynamometer
 
 ---
 
-# Desain Housing Elektronik - Hand Grip Dynamometer (v12)
+# Desain Housing Elektronik - Hand Grip Dynamometer (v13)
 **Proyek akhir - embedded system**
 
 > Housing elektronik: wadah PCB, ESP32, modul HX711, level shifter, LCD, tombol, dan LED. Housing grip (load cell) ada di [desain-housing-load-cell.md](../housing-load-cell/desain-housing-load-cell.md); ukuran komponen di [tabel-pengukuran-hgd.xlsx](../pengukuran/tabel-pengukuran-hgd.xlsx); PCB di [desain-pcb-hgd.md](../pcb/desain-pcb-hgd.md); parameter Fusion di [fusion/](fusion/); model 3D terbaru (lid + body dengan bibir, snap-fit, dan slot-U kabel, ekspor Fusion 30 Okt. 2026): [fusion/electronics_housing_lipped.step](fusion/electronics_housing_lipped.step); model PCB untuk cek pas: [../pcb/kicad/proyek/hgd-v1.step](../pcb/kicad/proyek/hgd-v1.step); induk: [catatan-proyek-hgd.md](../catatan-proyek-hgd.md).
@@ -171,6 +171,7 @@ Housing grip (load cell) ada di [desain-housing-load-cell.md](../housing-load-ce
 ## 7. Perubahan
 | Versi | Tanggal | Perubahan |
 |---|---|---|
+| v13 | 18 Des. 2026 | Berkas yang dicetak ditambahkan di `stl/` (`Body.stl`, `Lid.stl`); pengaturan cetak di [membuat-ulang-hgd.md](../membuat-ulang-hgd.md) Bagian 4 |
 | v12 | 16 Des. 2026 | Status akhir: dicetak dan dirakit 2 Des. 2026, dipakai sampai demo UAS; tombol pendek ditekan lewat lubang lid; cable tie kabel load cell 15 Des. 2026; Bagian 6 "Sisa pekerjaan" menjadi status akhir; Bagian 7 lama (housing grip) dihapus |
 | v11 | 17 Nov. 2026 | 4 tiang PCB di lid (Bagian 6 butir 6), STEP baru dicek; parameter `post_od`, `post_bore`, `post_h` di CSV; peringatan ring di H1 (jalur GPIO27); kupon kedua (sudut lid dengan satu tiang). Gambar PDF Fusion diekspor ulang 17 Nov. 2026 (21 + 5 lembar) |
 | v10 | 17 Nov. 2026 | Desain v1 disetujui; Bagian 6 butir 7 menjadi kupon uji pas (fit coupon) sesuai modul cetak 3D |

@@ -167,7 +167,7 @@ Rahang baja klem C menekan Clamp_Pad, bukan aluminium. Bibir membuat pad duduk s
 
 ## Aturan cetak yang dipakai
 
-- PLA, **infill 100 %**: Spacer A menahan gaya terbesar (lihat perhitungan di protokol kalibrasi).
+- PLA, **5 dinding, infill 80 %** (yang dicetak 24 Nov. 2026; rencana awal 100 %): Spacer A menahan gaya terbesar (lihat perhitungan di protokol kalibrasi), jadi jangan dikurangi.
 - Lubang bulat PLA memakai kompensasi `comp_hole` (Ø7,6 di model, tercetak ±Ø6,6). Bukaan dan celah pas memakai `comp_xy` dan `fit_cl` (muka dalam 0,5 dari load cell di model).
 - Kantong dan takik berbentuk persegi panjang, bukan slot bulat.
 - Arah cetak:
@@ -180,5 +180,5 @@ Rahang baja klem C menekan Clamp_Pad, bukan aluminium. Bibir membuat pad duduk s
 
 1. Sebelum mencetak: STEP sudah dicek (ukuran dan tumpang tindih), dan tim sudah setuju.
 2. Setelah mencetak: ukur tebal Spacer A (14), tebal Spacer B di ridge (15,5 dari muka load cell ke puncak ridge), dan kepala baut tenggelam 0,5-0,7 di kantong. Hasilnya dicatat di Laporan Kalibrasi Tabel 8.
-3. Saat merakit: flange bolt M6 x 25 **tanpa ring**, panah stiker menghadap ke bawah, kabel diikat zip tie lewat terowongan. Baut lebih panjang dari 25 atau ditambah ring bisa mentok di muka seberang load cell.
+3. Saat merakit: flange bolt M6 x 25 **tanpa ring**, panah stiker menghadap ke bawah, kabel diikat zip tie lewat terowongan (di cetakan kami terowongan tertutup support, jadi kabel hanya duduk di takik). Baut lebih panjang dari 25 atau ditambah ring bisa mentok di muka seberang load cell.
 4. Sebelum kalibrasi: ikuti [protokol kalibrasi](../../kalibrasi/protokol-kalibrasi-hgd.md).
