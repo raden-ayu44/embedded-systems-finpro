@@ -30,6 +30,14 @@ Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmwa
 6. [`laptop/logger.py`](laptop/logger.py): pencatat di laptop (CSV, ACK/NAK).
 7. [`laptop/panduan-menjalankan-hgd.md`](laptop/panduan-menjalankan-hgd.md): cara menjalankan dari nol di laptop mana pun (pasang, flash, logger, uji bench satu sesi, buka CSV, grafik genggaman).
 
+**Istilah yang perlu diketahui sebelum membaca:**
+
+- **Genggam** = tekanan telapak pada ujung bebas load cell. Nama lama dari rencana awal dua pelat, yang tidak dipakai.
+- **Nama state** di dokumen berbahasa Indonesia, di kode berbahasa Inggris: `SIAP` = `READY`, `GENGGAM` = `GRIP`, `HITUNG` = `COMPUTE`, `RESPON_ISTIRAHAT` = `REST`, `RINGKASAN` = `SUMMARY`, `ERROR` = `FAULT`, `GAGALSIMPAN` = `SAVE_FAILED`. Nama lain ada di Bagian 1.4a alur program.
+- **Tare** = menolkan bacaan. **Plateau** = lima sampel terakhir stabil (selisih ≤ 0,5 kg); LED menyala. **`ref`** = hasil satu percobaan. **TAP / TAHAN** = tombol ditekan sebentar / ditahan 1,5 detik.
+- **"Langkah 6d", S1, U9, X21, P13** dan kode sejenis dijelaskan di Bagian 1.4b alur program.
+- **Target dan hasil berbeda:** 20-70 kg dan posisi duduk adalah target proposal; hasil akhirnya ada di Bagian 9.1 catatan proyek.
+
 **Tidak diperlukan untuk memahami firmware:** `housing-load-cell/`, `housing-elektronik/`, `kalibrasi/` (hasil kalibrasi 4 Des. 2026 ada di Bagian 8.10 alur program), `sitasi/`, PDF datasheet di `datasheet/pdf/`, dan sketsa uji lama di `firmware/sketches/` (hanya untuk uji modul awal).
 
 **Ingin membuat alat yang sama dari nol?** Ikuti [`membuat-ulang-hgd.md`](membuat-ulang-hgd.md): urutan lengkap dari menyalin repo, membeli komponen, PCB, cetak 3D, solder, nyala pertama, firmware, sampai kalibrasi ulang.
@@ -47,7 +55,7 @@ Urutan baca untuk memahami purwarupa (firmware, logger, layar), dari nol. Firmwa
 | [`pcb/`](pcb/) | `desain-pcb-hgd.md` (schematic and PCB design), `pcb_netlist.xlsx` (components with official part names, KiCad symbols and footprints, netlist), `gambar/` (placement drawing, SVG), and [`kicad/`](pcb/kicad/README.md), the hub for KiCad files (project, 3D model `proyek/hgd-v1.step`, schematic PDF, Gerber ZIP in `gerber/`) |
 | [`housing-load-cell/`](housing-load-cell/) | Final grip housing design (palm press: Spacer A with cable clamp, Spacer B, Clamp_Pad) and a short history of the earlier plate design; in `fusion/`: Fusion 360 parameters, work instructions and the model `load_cell_housing.step`; in `stl/`: the three printed parts as they were printed |
 | [`housing-elektronik/`](housing-elektronik/) | Electronics housing design (LCD on the lid, shrink compensation, print rules), Fusion 360 parameters, instructions and the model `electronics_housing_lipped.step` in `fusion/`, drawings in `gambar/` (SVG, plus the Fusion PDF drawing and exploded view), and the printed `Body.stl` and `Lid.stl` in `stl/` |
-| [`kalibrasi/`](kalibrasi/) | Calibration protocol v5 (palm press, 0–6 kg bag calibration done on 4 Dec 2026, force and pressure calculation; results in section 8.10 of the program-flow document), `hgd_perhitungan.xlsx` (electrical calculations and the calibration regression, with formulas), dumbbell dimensions, calibration pictures and the free-body diagram in `gambar/` (PNG) |
+| [`kalibrasi/`](kalibrasi/) | Calibration protocol v7 (palm press, 0–6 kg bag calibration done on 4 Dec 2026, force and pressure calculation; results in section 8.10 of the program-flow document), `hgd_perhitungan.xlsx` (electrical calculations and the calibration regression, with formulas), dumbbell dimensions, calibration pictures and the free-body diagram in `gambar/` (PNG) |
 | [`pengukuran/`](pengukuran/) | `tabel-pengukuran-hgd.xlsx`: caliper measurements, one tab per component, with official numbers where a datasheet gives them; `e1-noise-hgd.xlsx`: load cell noise test data; `hasil-multimeter-hgd.md`: every multimeter reading in one place, by date; `protokol-arus-rail-hgd.md`: how to measure the current on each rail with one multimeter (results in `pcb/desain-pcb-hgd.md` §5.1), with the breadboard wiring drawing `gambar/wiring-breadboard-hgd.png` (Wokwi, picture only; source `wokwi/diagram.json`) |
 | [`datasheet/`](datasheet/) | Datasheet notes per component with the arrival checks; the datasheet PDFs are in `pdf/` |
 | [`sitasi/`](sitasi/) | Book and paper notes, local citation codes and the IEEE reference list; the open-access papers are in `pdf/` |
