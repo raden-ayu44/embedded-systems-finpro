@@ -3,9 +3,11 @@ title: Alur Program - Hand Grip Dynamometer
 
 ---
 
-# Alur Program - Hand Grip Dynamometer (v18)
+# Alur Program - Hand Grip Dynamometer (v19)
 **Proyek akhir - embedded system**
 
+> **v19 (19 Des. 2026): koreksi verifikasi 5 kg di Bagian 8.10.** Selisih 20 g adalah galat alat, bukan berat tas. Firmware tidak berubah.
+>
 > **v18 (19 Des. 2026): koreksi angka X21.** Latensi LED demo UAS mencakup saat LED mati: 0,13-0,34 ms (n = 12). Firmware tidak berubah.
 >
 > **v17 (18 Des. 2026): diperjelas untuk pembaca baru.** Ditambah Bagian 1.4b (arti "langkah 0-11" dan kode lain). Dibetulkan supaya sama dengan kode 1.4.1: akhir genggaman (dilepas atau batas 5 s, bukan plateau), LED berkedip saat galat, urutan `loop()`, batas 40 kg, jendela offset, nomor sesi setelah USB dicabut, dan diagram lapisan fisik tanpa pelat. Firmware tidak berubah.
@@ -793,7 +795,7 @@ Susunan tekan telapak dijepit di meja, dumbbell 1, 2, dan 3 kg (ditimbang di tim
 - **Cek tekan telapak** (penekan berdiri di timbangan badan; gaya = penurunan angka timbangan): 6,4 / 13,4 / 17,4 kg terbaca 6,6 / 13,0 / 16,8 kg, selisih +3,3 / −3,2 / −3,5 %. Angkanya dibaca bulat, jadi ini pemeriksaan, bukan kalibrasi.
 - **Batasan:** garis kalibrasi hanya 0-6 kg; di atasnya perpanjangan garis. Susunan sempat bergoyang saat ditekan telapak sambil berdiri, tetapi ujung tetap tidak terangkat (uji kertas lolos).
 - **Sesi tekan telapak pertama dengan firmware 1.3.0 (4 Des. 2026, satu orang, tiga percobaan):** 9,99 / 13,33 / 14,94 kg, puncak sesaat 17,30 kg. Menyimpang dari protokol: penekan **berdiri**, bukan duduk, karena tepi Spacer B terasa menggigit telapak; percobaan 1 dan 3 memakai lapisan lengan baju, percobaan 2 tidak. Jadi naiknya hasil antarpercobaan tidak boleh dibaca sebagai perubahan kekuatan saja. Susunan tidak bergeser ke samping. Nol sebelum dan sesudah tiga percobaan berbeda 75 counts (±2 g), jadi tidak ada tanda load cell berubah bentuk atau susunan bergeser. Di Clamp_Pad ada bekas klem berupa cincin halus berwarna lebih muda, tanpa lekukan; Spacer A dan load cell tanpa bekas.
-- **Verifikasi 8 Des. 2026 ✔ (lab, firmware 1.4.0, spacer tidak dilepas):** beban lab 5 kg terbaca 20 g lebih; 20 g itu berat tasnya, jadi bebannya sendiri terbaca tepat. Dumbbell 1 + 2 kg dengan tas terbaca +38 g (4 Des.: +10 g), sedikit di luar ±30 g, kemungkinan karena tas masih berayun saat dibaca.
+- **Verifikasi 8 Des. 2026 ✔ (lab, firmware 1.4.0, spacer tidak dilepas):** beban lab 5 kg (nominal, tidak ditimbang sendiri) dengan tas terbaca 5,28 kg. Dikurangi tas, karabiner, dan sling 256 g menjadi 5,02 kg, jadi alat membaca 20 g lebih, sesuai dengan galat di alat di atas (terbesar 20,6 g). Dumbbell 1 + 2 kg dengan tas terbaca +38 g (4 Des.: +10 g), sedikit di luar ±30 g, kemungkinan karena tas masih berayun saat dibaca.
 - **Nilai kg sebelum tanggal ini** (uji bench Okt. 2026, UTS) memakai skala nominal, jadi terbaca sekitar 21 % lebih kecil.
 
 ---
