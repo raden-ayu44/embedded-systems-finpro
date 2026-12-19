@@ -115,7 +115,7 @@ Dengan load cell lain, firmware bisa terus menampilkan `Nol ulang: lepas` lalu g
 4. Jalankan protokol kalibrasi 0-6 kg, masukkan rata-ratanya ke blok Kalibrasi di [hgd_perhitungan.xlsx](kalibrasi/hgd_perhitungan.xlsx), dan ambil faktor skalanya **beserta tandanya** (count/g x 1000).
 5. Di [`config.h`](firmware/hgd/hgd/config.h) ubah `SCALE_COUNTS_PER_KG` dan `OFFSET_EXPECTED`, unggah lagi firmware utama, lalu timbang satu beban yang tidak dipakai di regresi.
 
-Nilai unit kami untuk perbandingan: −42.192 counts/kg, nol −43.700, R² 0,99999, galat titik terbesar 10 g. Jangan memakai angka ini untuk load cell lain.
+Nilai unit kami untuk perbandingan: −42.192 counts/kg, nol −43.700, R² 0,99999, galat titik terbesar 10 g terhadap garis (21 g di alat). Jangan memakai angka ini untuk load cell lain.
 
 ## 9. Uji akhir
 
